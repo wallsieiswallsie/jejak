@@ -1,0 +1,85 @@
+<dialog id="stickerDialog" class="sticker-dialog">
+  <div class="modalhead">
+    <div>
+      <div class="eyebrow">KREASI PRIBADI</div>
+      <h2>Studio stiker</h2>
+    </div>
+    <button id="closeSticker" class="icon-btn" aria-label="Tutup studio stiker">×</button>
+  </div>
+  <div class="studio-tabs" id="stickerModes">
+    <button data-sticker-mode="image" class="active">Dari gambar</button
+    ><button data-sticker-mode="draw">Gambar sendiri</button
+    ><button data-sticker-mode="text">Stiker teks</button>
+  </div>
+  <div class="sticker-work">
+    <div class="sticker-preview">
+      <canvas id="stickerCanvas" width="512" height="512" aria-label="Area desain stiker"></canvas>
+      <div id="stickerEmpty">
+        <b>Tambahkan gambar</b><span>PNG transparan, foto, atau ilustrasi buatanmu.</span
+        ><button id="pickSticker" class="btn green">Pilih gambar</button>
+      </div>
+    </div>
+    <div class="sticker-settings">
+      <div id="imageSettings">
+        <button id="replaceSticker" class="btn outlined full" hidden>Ganti gambar</button
+        ><label class="field"
+          >Atau pilih foto arsip<select id="stickerArchivePhoto">
+            <option value="">Pilih foto pribadi</option>
+          </select></label
+        ><label class="field"
+          ><input type="checkbox" id="removeBackground" /> Hapus warna latar di tepi</label
+        ><label class="field" id="bgToleranceLabel" hidden
+          >Toleransi warna <input type="range" id="bgTolerance" min="10" max="220" value="65"
+        /></label>
+        <p class="subtle">Untuk latar warna solid. Transparansi PNG asli tetap dipertahankan.</p>
+        <button id="eraseMode" class="btn outlined full">Hapus manual</button
+        ><label class="field"
+          >Ukuran penghapus<input id="imageEraseSize" type="range" min="5" max="100" value="25"
+        /></label>
+      </div>
+      <div id="drawSettings" hidden>
+        <label class="field">Warna kuas<input id="brushColor" type="color" value="#56735c" /></label
+        ><label class="field"
+          >Ukuran kuas<input id="brushSize" type="range" min="3" max="60" value="16"
+        /></label>
+        <div class="choice-row">
+          <button id="brushMode" class="choice active">Kuas</button
+          ><button id="drawingErase" class="choice">Penghapus</button>
+        </div>
+        <button id="clearDrawing" class="btn outlined full">Bersihkan kanvas</button>
+      </div>
+      <div id="textSettings" hidden>
+        <label class="field"
+          >Teks<textarea id="stickerText" rows="3" placeholder="Tulis kata atau simbol sendiri">
+my little memory</textarea></label
+        ><label class="field">Jenis huruf<select id="stickerFont"></select></label
+        ><label class="field"
+          >Gaya huruf<select id="stickerFontStyle">
+            <option value="regular">Regular</option>
+            <option value="bold" selected>Bold</option>
+            <option value="italic">Italic</option>
+            <option value="bold-italic">Bold italic</option>
+          </select></label
+        ><label class="field"
+          >Warna teks<input type="color" id="stickerColor" value="#365f42" /></label
+        ><label class="field"
+          >Ukuran huruf<input type="range" id="stickerTextSize" min="24" max="120" value="70"
+        /></label>
+      </div>
+      <label class="field"
+        >Outline putih<input type="range" id="stickerOutline" min="0" max="22" value="8" /></label
+      ><button id="undoSticker" class="btn outlined full">Urungkan goresan</button
+      ><label class="field"
+        >Nama stiker<input id="stickerName" placeholder="Mis. Kopi favorit" maxlength="80" /></label
+      ><label class="field checkbox-field"
+        ><input type="checkbox" id="stickerPlace" checked /> Tempel di halaman aktif</label
+      >
+    </div>
+  </div>
+  <div class="sticker-save-bar">
+    <button id="downloadDraftSticker" class="btn outlined">Unduh PNG</button
+    ><button id="saveSticker" class="btn green">Simpan dan tempel</button>
+  </div>
+  <input type="file" id="stickerFile" accept="image/*" hidden />
+</dialog>
+<div id="toast" role="status"></div>

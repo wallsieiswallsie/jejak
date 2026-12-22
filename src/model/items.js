@@ -1,0 +1,97 @@
+import { clone, uid } from '../shared/helpers.js';
+
+// A group belongs to a single spread. Keep links to media but give copies new identities.
+export function copyItems(items, nextId = uid) {
+  const groups = new Map();
+  return clone(items).map((item) => {
+    item.id = nextId();
+    if (item.group) {
+      if (!groups.has(item.group)) groups.set(item.group, nextId());
+      item.group = groups.get(item.group);
+    }
+    return item;
+  });
+}
+
+export const textItem = (
+  page,
+  x,
+  y,
+  w,
+  text,
+  size = 8,
+  font = 'hand',
+  color = '#514739',
+  rot = 0,
+) => ({
+  id: uid(),
+  type: 'text',
+  page,
+  x,
+  y,
+  w,
+  text,
+  size,
+  font,
+  color,
+  rot,
+});
+
+export const photoItem = (page, x, y, w, photo, caption = '', rot = 0, frame = 'polaroid') => ({
+  id: uid(),
+  type: 'photo',
+  page,
+  x,
+  y,
+  w,
+  photo,
+  caption,
+  rot,
+  frame,
+});
+
+export const tapeItem = (page, x, y, w, color = '#ccb98e', rot = 0) => ({
+  id: uid(),
+  type: 'tape',
+  page,
+  x,
+  y,
+  w,
+  color,
+  rot,
+});
+
+export const customStickerItem = (page, stickerId) => ({
+  id: uid(),
+  type: 'customSticker',
+  page,
+  x: 30,
+  y: 32,
+  w: 38,
+  rot: 0,
+  stickerId,
+  opacity: 100,
+});
+
+export const labelItem = (page, x, y, w, text, color = '#6d8262', rot = 0) => ({
+  id: uid(),
+  type: 'label',
+  page,
+  x,
+  y,
+  w,
+  text,
+  color,
+  rot,
+});
+
+export function newSpread(title = 'Halaman baru') {
+  return {
+    id: uid(),
+    title,
+    items: [
+      textItem(0, 10, 8, 80, 'Dear journal...', 10, 'hand', '#587151'),
+      textItem(0, 10, 24, 80, 'Tuliskan ceritamu di sini.', 7, 'hand', '#71654f'),
+    ],
+  };
+}

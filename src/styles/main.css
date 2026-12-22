@@ -1,0 +1,40 @@
+@import './base.css';
+@import './editor.css';
+@import './reader.css';
+@import './layout.css';
+@import './archive.css';
+@import './tools.css';
+@import './fonts.css';
+@import './albums.css';
+
+.account-locked > :not(#accountGate) {
+  visibility: hidden !important;
+}
+#accountGate::backdrop {
+  background: #223d31;
+}
+#accountGate h2 {
+  margin: 8px 0 16px;
+}
+#migrationPanel {
+  overflow-wrap: anywhere;
+}
+#migrationSummary {
+  padding: 12px;
+  border-radius: 10px;
+  background: #edf1e8;
+  line-height: 1.6;
+}
+#migrationReview h3 {
+  margin-top: 18px;
+}
+#accountGate button.full,
+#accountToggle {
+  margin-top: 12px;
+}
+#accountGate .dialog-actions:not(:has(button:not([hidden]))) {
+  margin: 0;
+}
+.photo-art.sample-photo {
+  background-image: url('../assets/travel-samples.png');
+}

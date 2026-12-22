@@ -1,0 +1,64 @@
+<main id="archiveView" class="archive hidden">
+  <nav id="folderNav" aria-label="Lokasi album" hidden></nav>
+  <div class="archive-top">
+    <div class="folder-intro">
+      <button id="folderMini" aria-label="Ubah sampul" hidden></button>
+      <div>
+        <div class="eyebrow">LIFE ARCHIVE</div>
+        <h1 id="archiveTitle" tabindex="-1"></h1>
+        <p id="archiveSub"></p>
+      </div>
+    </div>
+    <div class="folder-actions">
+      <button id="folderManage" class="btn outlined" aria-label="Kelola album" hidden>⋯</button
+      ><button id="createAlbum" class="btn outlined hidden">+ Album baru</button>
+      <button id="uploadAlbum" class="btn green">+ Tambah foto</button>
+    </div>
+  </div>
+  <div id="folderTools" hidden>
+    <input
+      id="folderSearch"
+      type="search"
+      aria-label="Cari album dan subalbum"
+      placeholder="Cari album"
+    /><select aria-label="Urutkan album" id="folderSort">
+      <option value="default">Urutan awal</option>
+      <option value="name">Nama A–Z</option>
+    </select>
+  </div>
+  <section id="folderSection" hidden></section>
+  <h2 id="herePhotos" hidden>Foto di album ini</h2>
+  <div id="archiveControls" class="archive-controls" hidden>
+    <input
+      id="archiveSearch"
+      type="search"
+      aria-label="Cari nama foto"
+      placeholder="Cari nama foto"
+    /><select id="archiveSort" aria-label="Urutkan foto">
+      <option value="new">Terbaru</option>
+      <option value="old">Terlama</option>
+      <option value="name">Nama A–Z</option></select
+    ><button id="archiveMulti" class="btn outlined">Pilih banyak</button>
+  </div>
+  <div id="archiveContent"></div>
+  <div id="archiveActions" class="archive-actions" hidden>
+    <div>
+      <strong id="archiveSelectedCount">0 dipilih</strong
+      ><button id="archiveAll" class="btn outlined">Pilih semua hasil</button
+      ><button id="archiveCancel" class="btn outlined">Batal</button>
+    </div>
+    <div>
+      <button id="archiveMove" class="btn outlined">Pindahkan ke album</button
+      ><button id="archiveNewAlbum" class="btn outlined">Buat album</button
+      ><button id="archivePaste" class="btn green">Tempel ke jurnal</button
+      ><button id="archiveUndo" class="btn outlined">Urungkan</button>
+    </div>
+  </div>
+  <button id="archiveUndoSingle" class="btn outlined archive-undo">Urungkan</button>
+</main>
+<input type="file" id="upload" accept="image/*" multiple hidden /><input
+  type="file"
+  id="restore"
+  accept=".json,application/json"
+  hidden
+/>

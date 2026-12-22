@@ -1,0 +1,180 @@
+<div id="journalView" class="studio">
+  <aside class="library">
+    <div class="drawer-head">
+      <strong>Jurnal & halaman</strong
+      ><button class="icon-btn" id="closeLibrary" aria-label="Tutup daftar jurnal">×</button>
+    </div>
+    <div class="sidebar-heading">
+      <span>JURNAL SAYA</span
+      ><button class="icon-btn" id="newJournal" title="Buat jurnal" aria-label="Buat jurnal baru">
+        +
+      </button>
+    </div>
+    <div id="journalList"></div>
+    <div class="side-divider"></div>
+    <div class="sidebar-heading">
+      <span>HALAMAN</span
+      ><button class="icon-btn" id="newSpread" aria-label="Tambah 2 halaman">+</button>
+    </div>
+    <div id="spreadList"></div>
+    <button id="addSpread" class="outlined full">+ Tambah 2 halaman</button>
+    <div class="sidebar-bottom">
+      <button id="newBlank" class="text-button">Buat jurnal kosong</button>
+    </div>
+  </aside>
+  <main class="workspace">
+    <div class="workspace-title">
+      <div class="journal-heading">
+        <button
+          class="icon-btn panel-toggle"
+          id="toggleLibrary"
+          aria-label="Daftar jurnal dan halaman"
+          aria-expanded="false"
+        >
+          ▤
+        </button>
+        <div class="journal-title-text">
+          <div class="breadcrumb">
+            JURNAL PRIBADI <span> / </span> <span id="journalSubtitle"></span>
+          </div>
+          <h1 id="journalTitle"></h1>
+          <button class="text-button" id="renameJournal" aria-label="Ubah nama jurnal">
+            Edit nama
+          </button>
+        </div>
+      </div>
+      <div class="view-actions">
+        <button id="copyDemo" class="btn outlined" data-action="copyDemo">
+          Salin sebagai jurnal saya</button
+        ><button id="journalOptions" class="btn outlined" aria-label="Opsi jurnal">Lainnya</button
+        ><button id="reader" class="btn green">Baca</button
+        ><button
+          id="toggleInspector"
+          class="icon-btn panel-toggle"
+          aria-label="Buka panel edit"
+          aria-expanded="false"
+        >
+          ▥
+        </button>
+      </div>
+    </div>
+    <div class="canvas-toolbar">
+      <div class="spread-pager">
+        <button class="icon-btn" id="prevSpread" aria-label="Halaman sebelumnya">‹</button
+        ><span id="pageIndicator"></span
+        ><button class="icon-btn" id="nextSpread" aria-label="Halaman berikutnya">›</button>
+      </div>
+      <div class="canvas-tools">
+        <button data-add="text" class="tool">Aa <span>Teks</span></button
+        ><button data-add="photo" class="tool">▧ <span>Foto</span></button
+        ><button data-add="shape" class="tool">▱ <span>Bentuk</span></button
+        ><button id="openSticker" class="tool">✂ <span>Buat stiker</span></button
+        ><button data-add="tape" class="tool">▰ <span>Tape</span></button>
+      </div>
+    </div>
+    <div class="context-toolbar" id="contextToolbar" aria-label="Toolbar pengeditan"></div>
+    <div class="book-area" id="bookArea"><div id="book" class="book"></div></div>
+    <section
+      id="readerExperience"
+      class="reader-experience"
+      hidden
+      aria-label="Mode membaca jurnal"
+    >
+      <div class="reader-header">
+        <div>
+          <div class="breadcrumb">RUANG BACA</div>
+          <h1 id="readerTitle"></h1>
+          <p id="readerSpreadName"></p>
+        </div>
+        <button id="leaveReader" class="btn outlined">← Kembali ke editor</button>
+      </div>
+      <div class="reader-shelf">
+        <div
+          class="reader-stage"
+          id="readerStage"
+          tabindex="0"
+          role="region"
+          aria-label="Halaman jurnal, geser untuk membalik halaman"
+        ></div>
+      </div>
+      <div class="reader-navigation">
+        <button
+          id="readerPrev"
+          class="reader-arrow"
+          aria-label="Halaman sebelumnya"
+          title="Halaman sebelumnya"
+        >
+          ‹
+        </button>
+        <div class="reader-position">
+          <div id="readerPosition" aria-live="polite"></div>
+          <div
+            class="reader-progress"
+            role="progressbar"
+            id="readerProgress"
+            aria-label="Posisi membaca"
+            aria-valuemin="0"
+          >
+            <span></span>
+          </div>
+        </div>
+        <button
+          id="readerNext"
+          class="reader-arrow"
+          aria-label="Halaman berikutnya"
+          title="Halaman berikutnya"
+        >
+          ›
+        </button>
+      </div>
+      <p class="reader-instruction">
+        Geser halaman atau gunakan tombol panah untuk membalik kertas.
+      </p>
+    </section>
+    <div class="book-footer">
+      <div class="canvas-status" id="canvasStatus">Pilih elemen di halaman untuk mengedit.</div>
+      <div class="small-actions">
+        <button class="mini-btn" id="undo" aria-label="Urungkan" title="Urungkan (Ctrl+Z)">↶</button
+        ><button
+          class="mini-btn"
+          id="redo"
+          aria-label="Ulangi perubahan"
+          title="Ulangi (Ctrl+Shift+Z)"
+        >
+          ↷</button
+        ><label class="zoom-field"
+          >Zoom
+          <select id="zoom" aria-label="Zoom kanvas">
+            <option value="fit" selected>Pas di layar</option>
+            <option value="75">75%</option>
+            <option value="100">100%</option>
+            <option value="125">125%</option>
+            <option value="150">150%</option>
+          </select></label
+        >
+      </div>
+    </div>
+    <div class="keyboard-hint">
+      Shift + klik untuk memilih beberapa objek · Ctrl/⌘ + Z untuk urungkan · Tombol panah untuk
+      geser
+    </div>
+  </main>
+  <aside class="inspector">
+    <div class="panel-heading">
+      <div>
+        <div class="eyebrow">STUDIO</div>
+        <h2>Desain jurnal</h2>
+      </div>
+      <div class="panel-window-actions">
+        <button id="expandInspector" class="icon-btn" aria-label="Perluas panel">⌃</button
+        ><button id="closeInspector" class="icon-btn" aria-label="Tutup panel editor">×</button>
+      </div>
+    </div>
+    <div class="tabs" id="inspectorTabs">
+      <button data-panel="style" class="active">Gaya</button
+      ><button data-panel="element">Edit</button><button data-panel="photos">Foto</button
+      ><button data-panel="layers">Lapisan</button><button data-panel="stickers">Stiker</button>
+    </div>
+    <div id="panel"></div>
+  </aside>
+</div>

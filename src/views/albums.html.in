@@ -1,0 +1,73 @@
+<dialog id="folderMenu" class="folder-dialog" aria-labelledby="folderMenuName">
+  <div class="modalhead">
+    <h2 id="folderMenuName"></h2>
+    <button class="icon-btn" data-close-folder aria-label="Tutup menu album">×</button>
+  </div>
+  <p id="folderMenuPath"></p>
+  <div class="folder-links">
+    <button id="folderMenuCover">Ubah sampul</button>
+    <button id="folderMenuNew">Buat subalbum</button>
+    <button id="folderMenuUpload">Tambah foto</button>
+    <button id="folderMenuEdit">Atur nama, warna &amp; lokasi</button>
+    <button id="folderMenuRemove">Hapus album kosong</button>
+  </div>
+</dialog>
+<dialog id="folderEditor" class="folder-dialog" aria-labelledby="folderTitle">
+  <form id="folderForm">
+    <div class="modalhead">
+      <h2 id="folderTitle"></h2>
+      <button type="button" class="icon-btn" data-close-folder aria-label="Tutup pengaturan">
+        ×
+      </button>
+    </div>
+    <label class="field"
+      >Nama album<input
+        id="folderName"
+        required
+        maxlength="90"
+        placeholder="Misalnya, Bandung"
+        autocomplete="off"
+    /></label>
+    <label class="field">Simpan di<select id="folderParent"></select></label>
+    <p id="folderLocation"></p>
+    <fieldset>
+      <legend>Warna album</legend>
+      <div id="folderColors"></div>
+    </fieldset>
+    <div class="dialog-actions">
+      <button type="button" class="btn outlined" data-close-folder>Batal</button
+      ><button class="btn green" id="folderSubmit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="albumCoverDialog" class="folder-dialog" aria-labelledby="coverTitle">
+  <div class="modalhead">
+    <h2 id="coverTitle">Ubah sampul</h2>
+    <button class="icon-btn" data-close-folder aria-label="Tutup pemilih sampul">×</button>
+  </div>
+  <p id="coverTarget"></p>
+  <div id="coverStage"></div>
+  <div id="coverSliders">
+    <label>Perbesar<input id="coverZoom" type="range" min="1" max="2.5" step="0.05" /></label
+    ><label>Kiri–kanan<input id="coverX" type="range" min="0" max="100" /></label
+    ><label>Atas–bawah<input id="coverY" type="range" min="0" max="100" /></label>
+  </div>
+  <p role="status" id="coverHint"></p>
+  <div class="cover-tools">
+    <button class="btn outlined" id="coverDevice">Dari perangkat</button
+    ><button class="btn outlined" id="coverAuto">Otomatis</button>
+  </div>
+  <input
+    hidden
+    id="coverFile"
+    type="file"
+    accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+  />
+  <h3>Foto dalam album</h3>
+  <p id="coverEmpty">Belum ada foto. Kamu tetap bisa memilih sampul dari perangkat.</p>
+  <div id="coverChoices"></div>
+  <div class="dialog-actions">
+    <button class="btn outlined" data-close-folder>Batal</button
+    ><button class="btn green" id="coverApply">Simpan sampul</button>
+  </div>
+</dialog>

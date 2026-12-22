@@ -1,0 +1,764 @@
+/* Self-hosted Google Fonts open-source typefaces. License notices: ../assets/fonts/. */
+@font-face {
+  font-family: 'JEJAK Caveat';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/caveat-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Caveat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/caveat-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Playfair Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/playfair-display-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Playfair Display';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/playfair-display-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Playfair Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/playfair-display-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Playfair Display';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/playfair-display-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Cormorant Garamond';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/cormorant-garamond-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Cormorant Garamond';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/cormorant-garamond-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Cormorant Garamond';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/cormorant-garamond-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Cormorant Garamond';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/cormorant-garamond-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/lora-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/lora-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/lora-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Lora';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/lora-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Merriweather';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/merriweather-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Merriweather';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/merriweather-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Merriweather';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/merriweather-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Merriweather';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/merriweather-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Bodoni Moda';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/bodoni-moda-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Bodoni Moda';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/bodoni-moda-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Bodoni Moda';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/bodoni-moda-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Bodoni Moda';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/bodoni-moda-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Fraunces';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Fraunces';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Fraunces';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Fraunces';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Eczar';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/eczar-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Eczar';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/eczar-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Noto Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/noto-serif-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Noto Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/noto-serif-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Noto Serif';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/noto-serif-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Noto Serif';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/noto-serif-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Roboto';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/roboto-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Roboto';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/roboto-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Roboto';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/roboto-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Roboto';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/roboto-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Open Sans';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-300.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Open Sans';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-300-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Open Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Open Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Open Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Open Sans';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-600-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Open Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Open Sans';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Open Sans';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-800.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Open Sans';
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../assets/fonts/open-sans-800-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/inter-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Inter';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/inter-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/inter-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Inter';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/inter-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/montserrat-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Montserrat';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/montserrat-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Montserrat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/montserrat-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Montserrat';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/montserrat-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Lato';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/lato-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Lato';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/lato-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Lato';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/lato-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Lato';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/lato-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Nunito';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/nunito-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Nunito';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/nunito-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Nunito';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/nunito-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Nunito';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/nunito-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK DM Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/dm-sans-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK DM Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/dm-sans-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK DM Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/dm-sans-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK DM Sans';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/dm-sans-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Raleway';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/raleway-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Raleway';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/raleway-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Raleway';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/raleway-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Raleway';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/raleway-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/manrope-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/manrope-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Work Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/work-sans-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Work Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/work-sans-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Work Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/work-sans-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Work Sans';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/work-sans-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-sans-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK IBM Plex Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-sans-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK IBM Plex Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-sans-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK IBM Plex Sans';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/ibm-plex-sans-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Jost';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/jost-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Jost';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/jost-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Jost';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/jost-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Jost';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/jost-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Space Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/space-grotesk-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Space Grotesk';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/space-grotesk-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Carlito';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/carlito-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Carlito';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/carlito-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Carlito';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/carlito-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Carlito';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/carlito-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Noto Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/noto-sans-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Noto Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/noto-sans-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Noto Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/noto-sans-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Noto Sans';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/noto-sans-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Barlow Condensed';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-condensed-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Barlow Condensed';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-condensed-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-condensed-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Barlow Condensed';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/barlow-condensed-700-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/bebas-neue-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Oswald';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/oswald-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Oswald';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/oswald-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK DM Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/dm-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK DM Mono';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/dm-mono-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Noto Sans Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/noto-sans-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JEJAK Noto Sans Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/noto-sans-mono-700.woff2') format('woff2');
+}

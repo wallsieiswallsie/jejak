@@ -1,0 +1,25 @@
+<header class="topbar">
+  <button class="header-menu icon-btn" id="navMenu" aria-label="Buka menu navigasi">☰</button
+  ><a class="brand" href="#" data-view="journal">jejak<span>.</span><small>life archive</small></a>
+  <nav class="topnav" aria-label="Navigasi">
+    <button data-view="journal" class="active">Jurnal</button
+    ><button data-view="inbox">Ruang Tunggu <span id="inboxCount" class="count">0</span></button
+    ><button data-view="albums">Album</button><button data-view="timeline">Linimasa</button>
+  </nav>
+  <div class="top-actions">
+    <span id="saveStatus" class="save-status" role="status" aria-live="polite">Memuat…</span
+    ><button class="btn ghost" id="backup">Cadangan</button
+    ><button class="btn ghost" id="profileButton" hidden>Akun</button
+    ><button class="btn cream header-read" id="headerRead">Baca</button
+    ><button class="header-menu icon-btn" id="siteOptions" aria-label="Opsi jurnal">⋯</button>
+  </div>
+</header>
+<section id="saveWarning" class="save-warning" role="alert" hidden>
+  <strong id="saveMessage">Perubahan belum tersimpan. Jangan tutup tab ini.</strong>
+  <div>
+    <button id="retrySave" class="btn outlined">Coba lagi</button
+    ><button id="warningDownload" class="btn green">Unduh cadangan</button>
+  </div>
+</section>
+<div id="importProgress" role="status" class="import-progress" hidden></div>
+<button id="retryImport" class="btn outlined retry-import" hidden></button>

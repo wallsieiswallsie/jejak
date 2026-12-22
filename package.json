@@ -1,0 +1,51 @@
+{
+  "name": "jejak",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JEJAK — Life Archive",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "api": "node scripts/api.js",
+    "media:cleanup": "node scripts/cleanup-media.js",
+    "build": "node scripts/build.js",
+    "preview": "node scripts/dev.js --browser",
+    "knex": "knex --knexfile ./src/database/knexfile.js",
+    "migrate": "knex migrate:latest --knexfile ./src/database/knexfile.js",
+    "migrate:make": "knex migrate:make --knexfile ./src/database/knexfile.js",
+    "migrate:list": "knex migrate:list --knexfile ./src/database/knexfile.js",
+    "migrate:rollback": "knex migrate:rollback --knexfile ./src/database/knexfile.js",
+    "migrate:rollback:all": "knex migrate:rollback --all --knexfile ./src/database/knexfile.js",
+    "migrate:up": "knex migrate:up --knexfile ./src/database/knexfile.js",
+    "migrate:down": "knex migrate:down --knexfile ./src/database/knexfile.js",
+    "seed": "knex seed:run --knexfile ./src/database/knexfile.js",
+    "seed:make": "knex seed:make --knexfile ./src/database/knexfile.js",
+    "test:db": "node --test scripts/database.integration.js",
+    "test:browser": "node --test scripts/browser.integration.js",
+    "test:api": "node --test tests/api.test.js tests/media.test.js tests/gallery-api.test.js tests/journal-api.test.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test",
+    "test:postgres": "node --test scripts/postgres.integration.js",
+    "check": "npm run format:check && npm test && node scripts/build.js --check",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@hapi/boom": "^10.0.1",
+    "@hapi/hapi": "^21.4.14",
+    "argon2": "^0.45.3",
+    "dotenv": "^18.0.10",
+    "knex": "^3.3.0",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "validator": "^13.15.35"
+  }
+}

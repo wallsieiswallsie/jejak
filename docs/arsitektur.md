@@ -1,0 +1,79 @@
+# Arsitektur aplikasi
+
+## Gambaran umum
+
+JEJAK menyimpan arsip melalui server Node dan PostgreSQL saat dijalankan dengan `npm run dev`. HTML mandiri dan `npm run preview` menggunakan IndexedDB. Kode aplikasi berada di `src/`. `preview.html` dihasilkan dari proses build.
+
+```mermaid
+flowchart LR
+  T[Templat dan aset di src/] --> B[Build Node: scripts/compile.js]
+  B --> H[preview.html mandiri]
+  H --> U[Antarmuka browser]
+  U --> S[session.state]
+  S -->|Mandiri| I[(IndexedDB lokal)]
+  S -->|Server| A[API arsip Node]
+  A --> P[(PostgreSQL)]
+  S -->|Akun| HAPI[API Hapi]
+  HAPI --> L[(life_archive dan media privat)]
+  S --> J[Cadangan JSON]
+  J --> S
+```
+
+Server menandai mode PostgreSQL pada HTML respons. Klien memakai GET dan PUT ke `/api/archive` pada asal yang sama. API memeriksa Host, Origin bila ada, dan header khusus. Server dibatasi pada loopback dan tidak menyediakan akun atau isolasi pengguna. Jika database gagal dibaca, aplikasi menampilkan peringatan dan menahan penulisan untuk melindungi arsip lama.
+
+[Backend akun Hapi](backend.md) berjalan sebagai proses terpisah melalui `npm run api`. Modul `auth/` memakai identitas `life_archive.users`, sesi PostgreSQL dan strategi autentikasi bawaan server. `ownership.js` mengambil ID internal dari kredensial yang divalidasi Hapi. Modul `profile/` memakai ID tersebut untuk membatasi pembacaan dan perubahan nama pada baris `users` milik pemegang sesi. Browser memilih jalur penyimpanan dari halaman yang disajikan server. Kedua proses Node memakai modul Knex yang sama, masing-masing dengan satu pool sendiri.
+
+## Mode akun dan batas sesi
+
+`scripts/api.js` membangun HTML akun di memori. `src/account/main.js` memeriksa sesi, memuat profil dan membaca data sebelum memanggil `mount` di `src/main.js`. HTML mandiri memakai entry point lokal dan tidak memuat klien Hapi. Kedua jalur memakai editor, histori, antrean simpan, serta ekspor yang sama.
+
+- `src/storage/account/client.js` menangani JSON, byte gambar, cookie same-origin, header sesi, batas waktu dan kesalahan. Cookie tetap HttpOnly. Pergantian sesi mengunci editor. Hanya masuk kembali sebagai pemilik yang sama dapat melanjutkan pekerjaan lama. Keluar memuat ulang dokumen untuk membersihkan histori, clipboard dan gambar.
+- `src/storage/account/store.js` menyalin state untuk setiap giliran simpan. Adapter membuat album dan referensi media, menyimpan perubahan jurnal, lalu menghapus referensi yang tidak dipakai setelah undo. Setiap respons memperbarui peta ID dan revisi secara terpisah. Perubahan saat operasi berlangsung mendapat giliran berikutnya. Konflik tidak diselesaikan dengan menimpa revisi server.
+- Setiap permintaan tulis akun merupakan transaksi tersendiri. Ketika koneksi gagal, sebagian operasi mungkin sudah berhasil. Jika hasil mutasi koleksi tidak diketahui, adapter memeriksa ulang daftar beserta revisi atau metadata sebelum mencoba lagi. Perbedaan menghentikan penulisan untuk mencegah kiriman ganda. Cadangan versi 3 dibuat dari state lengkap tab, termasuk media dalam memori. Muat ulang membuka posisi awal migrasi jika masih tersedia, atau jurnal pertama. Posisi baca, zoom, pilihan dan histori hanya berlaku selama sesi editor.
+
+`src/account/migration.js` menangani pilihan sumber dan pemeriksaan hasil. `src/server/account/migration/` menyimpan seluruh [migrasi akun](migrasi-akun.md) dalam satu transaksi arsip dengan pencatatan khusus untuk pemulihan media.
+
+## Peta modul
+
+| Lokasi                                                          | Peran                                                                                         |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/main.js`                                                   | Mendaftarkan pengendali fitur dan memulai pemuatan arsip.                                     |
+| `src/model/core.js`, `defaults.js`, `items.js`                  | Operasi model yang dapat diuji tanpa DOM, data awal, dan pembuat objek halaman.               |
+| `src/model/session.js`, `history.js`, `queries.js`              | State aktif, histori perubahan, dan akses data lintas fitur.                                  |
+| `src/journal/`, `src/editor/`, `src/reader/`                    | Navigasi jurnal, editor halaman, dan mode baca.                                               |
+| `src/albums/`, `src/photos/`                                    | Hierarki album, impor, arsip foto, tanggal, dan penempatan ke jurnal.                         |
+| `src/stickers/`, `src/fonts/`                                   | Pembuatan stiker dan pilihan font.                                                            |
+| `src/storage/`                                                  | Antrean simpan, klien HTTP, IndexedDB, ekspor dan pemulihan JSON.                             |
+| `src/server/api.js`, `src/server/archive.js`                    | API lokal dan akses transaksional ke arsip JSONB.                                             |
+| `src/server/account/`                                           | Factory Hapi, siklus hidup, respons dan modul fitur backend akun.                             |
+| `src/server/account/media/`                                     | [Media privat](media.md), validasi gambar, metadata, adapter lokal dan S3, serta pembersihan. |
+| `src/database/`                                                 | Koneksi Knex bersama dan migrasi kedua skema PostgreSQL.                                      |
+| `src/ui/`, `src/shared/`                                        | Render, dialog, menu, notifikasi, serta utilitas bersama.                                     |
+| `src/shell.html.in`, `src/views/`, `src/styles/`, `src/assets/` | Templat tampilan, CSS, font, lisensi, dan gambar contoh.                                      |
+| `scripts/`, `tests/`                                            | Build, server lokal, konfigurasi Node, dan tes otomatis.                                      |
+
+## Aliran perubahan data
+
+1. Interaksi pengguna masuk melalui pengendali fitur di `src/`.
+2. Perubahan yang dapat diurungkan umumnya melalui `change()` di `src/model/history.js`: state disalin ke histori, mutasi diterapkan, `save()` dipanggil, lalu tampilan dirender ulang.
+3. `src/storage/archive.js` mengantrekan penyimpanan `session.state` dan memperbarui status setelah transaksi selesai. PUT membawa state dan nomor revisi hasil pembacaan atau penyimpanan terakhir. Konflik menghasilkan HTTP 409. State UI sementara, revisi, koneksi database, pilihan objek, dan histori tidak masuk cadangan.
+4. `src/storage/backup.js` mengunduh `session.state` sebagai JSON atau memvalidasi JSON masuk sebelum mengganti state aktif.
+
+Jalur impor foto membaca berkas menjadi data URL di browser dan membuat thumbnail. Karena data gambar ikut dalam state, ukuran arsip dapat meningkat seiring jumlah foto; pengukuran batas praktis masih menjadi pekerjaan produk.
+
+Jalur media akun memakai autentikasi Hapi dan `media_assets` di `life_archive`. Modul `src/shared/image-settings.js` menyamakan ukuran dan kualitas JPEG untuk impor lokal dan server. Konfigurasi adapter serta pemrosesan Sharp hanya ada pada proses Node.
+
+Modul `src/server/account/albums/` dan `photos/` memakai transaksi bersama di `collection.js` untuk mengurutkan penulisan per akun. Keduanya memakai ID dari strategi sesi. Modul murni `src/model/gallery.js` berbagi palet, aturan perbandingan nama, pengurutan foto dan kelompok Linimasa dengan browser. Data contoh berasal dari `src/model/defaults.js`. Lihat [kontrak album dan foto](album-dan-foto.md).
+
+Modul `src/server/account/journals/` dan `stickers/` menggunakan transaksi pemilik yang sama. Revisi jurnal meliputi semua spread dan item. Revisi stiker berdiri sendiri. `src/model/items.js` menyediakan template awal dan penyalinan grup bagi browser dan server. [Kontrak jurnal dan editor](jurnal-dan-editor.md) menjelaskan pemetaan ID publik, layer dan gaya. Histori serta pilihan editor tetap lokal.
+
+## Build dan batas kepercayaan
+
+- `scripts/compile.js` membundel `src/main.js` dan `src/styles/main.css` dengan esbuild, menyisipkannya ke templat HTML, lalu menanam font serta gambar contoh sebagai data URL.
+- Build hanya menerima input dari `src/` dan menolak berkas `.env`. Tes memastikan HTML tidak memuat variabel proses Node atau tautan CSS/JavaScript eksternal.
+- `scripts/config.cjs` memuat `.env` sekali per proses Node. Server membaca `JEJAK_PORT`. `src/database/knexfile.js` memvalidasi konfigurasi PostgreSQL. Mode pratinjau tidak membuka koneksi database. Modul server tidak boleh masuk bundle browser.
+- `preview.html` ditulis atomik oleh build. Jalankan `npm run build` setelah mengubah `src/`; perubahan manual pada hasil build akan tertimpa.
+
+## Aturan saat menambah fitur
+
+Tempatkan perilaku pada modul fitur yang relevan, gunakan `src/shared/` hanya untuk utilitas yang dipakai lintas fitur, dan pertahankan impor tanpa siklus. Tambah atau ubah templat di `src/views/`, CSS di `src/styles/`, dan aset di `src/assets/`. Setiap perubahan antarmuka, logika, atau aset harus diikuti pembaruan `preview.html` melalui build dan pemeriksaan di [rencana pengujian](rencana-pengujian.md).

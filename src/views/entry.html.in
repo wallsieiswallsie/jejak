@@ -1,0 +1,14 @@
+<dialog id="entryDialog">
+  <form id="entryForm">
+    <div class="modalhead">
+      <h2 id="entryTitle"></h2>
+      <button class="icon-btn" type="button" id="closeDialog">×</button>
+    </div>
+    <label for="entryName" id="entryLabel">Nama</label
+    ><input required id="entryName" maxlength="90" autofocus />
+    <div class="dialog-actions">
+      <button type="button" class="btn outlined" id="cancelDialog">Batal</button
+      ><button class="btn green" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Jejak — a personal archive and scrapbook studio" />
+    <title>JEJAK — Journal Studio</title>
+    <!-- styles -->
+  </head>
+  <body>
+    <!-- view:header -->
+    <!-- view:journal -->
+    <!-- view:archive -->
+    <!-- view:entry -->
+    <!-- view:stickers -->
+    <!-- view:dialogs -->
+    <!-- view:albums -->
+    <!-- script -->
+  </body>
+</html>

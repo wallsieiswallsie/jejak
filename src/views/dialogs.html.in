@@ -1,0 +1,134 @@
+<div id="drawerBackdrop" hidden></div>
+<dialog id="navigationDialog" aria-label="Menu navigasi">
+  <div class="modalhead">
+    <h2>JEJAK</h2>
+    <form method="dialog"><button class="icon-btn" aria-label="Tutup menu">×</button></form>
+  </div>
+  <div class="nav-dialog-list">
+    <button class="btn outlined" data-view="journal">Jurnal</button
+    ><button class="btn outlined" data-view="inbox">Ruang Tunggu</button
+    ><button class="btn outlined" data-view="albums">Album</button
+    ><button class="btn outlined" data-view="timeline">Linimasa</button
+    ><button class="btn outlined" id="menuLibrary">Daftar jurnal & halaman</button
+    ><button class="btn outlined" id="menuBackup">Cadangan</button>
+    <button class="btn outlined" id="menuProfile" hidden>Akun saya</button>
+  </div>
+</dialog>
+<dialog id="optionsDialog" aria-label="Opsi">
+  <div class="modalhead">
+    <h2>Opsi</h2>
+    <form method="dialog"><button class="icon-btn" aria-label="Tutup opsi">×</button></form>
+  </div>
+  <div class="nav-dialog-list">
+    <button id="coverView" class="btn outlined">Lihat sampul</button
+    ><button id="print" class="btn outlined">Cetak halaman</button
+    ><button id="duplicateSpread" class="btn outlined">Duplikat 2 halaman</button
+    ><button id="menuCopyDemo" class="btn outlined" data-action="copyDemo">
+      Salin sebagai jurnal saya</button
+    ><button id="optionsBackup" class="btn outlined">Cadangan</button>
+  </div>
+</dialog>
+<dialog id="moveAlbumDialog" aria-labelledby="moveAlbumHeading">
+  <h2 id="moveAlbumHeading">Pindahkan foto</h2>
+  <p id="moveAlbumCount"></p>
+  <label class="field">Album tujuan<select id="moveAlbumSelect"></select></label
+  ><label id="moveParentLabel" class="field" hidden
+    >Simpan di<select id="moveParent"></select></label
+  ><label id="moveAlbumNewLabel" class="field" hidden
+    >Nama album<input id="moveAlbumNewName" maxlength="90"
+  /></label>
+  <div class="dialog-actions">
+    <form method="dialog"><button class="btn outlined">Batal</button></form>
+    <button class="btn green" id="moveAlbumConfirm">Pindahkan</button>
+  </div>
+</dialog>
+<dialog id="photoPreviewDialog" class="photo-preview-dialog" aria-label="Pratinjau foto">
+  <div class="modalhead">
+    <h2 id="photoPreviewName"></h2>
+    <form method="dialog"><button class="icon-btn" aria-label="Tutup foto">×</button></form>
+  </div>
+  <div id="photoPreviewImage"></div>
+  <p id="photoDateInfo"></p>
+  <label class="field"
+    >Tanggal pengambilan (koreksi manual)<input type="date" id="photoDate"
+  /></label>
+  <div class="dialog-actions">
+    <button class="btn outlined" id="previewCover">Jadikan sampul</button
+    ><button id="photoDateSave" class="btn outlined">Simpan tanggal</button
+    ><button id="photoPreviewMove" class="btn outlined">Pindahkan</button
+    ><button id="photoPreviewPaste" class="btn green">Tempel ke jurnal</button
+    ><button id="photoPreviewDownload" class="btn outlined">Unduh foto asli</button>
+  </div>
+</dialog>
+<dialog id="fontDialog" class="font-dialog" aria-labelledby="fontHeading">
+  <div class="modalhead">
+    <h2 id="fontHeading">Pilih jenis huruf</h2>
+    <form method="dialog"><button class="icon-btn" aria-label="Tutup pemilih font">×</button></form>
+  </div>
+  <input
+    type="search"
+    id="fontSearch"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-controls="fontList"
+    aria-expanded="true"
+    aria-label="Cari font"
+    placeholder="Cari font atau gaya"
+  />
+  <div id="fontList" role="listbox" aria-label="Daftar font"></div>
+  <button id="fontNative" class="text-button">Gunakan pemilih standar</button>
+</dialog>
+<dialog id="backupDialog" aria-labelledby="backupHeading">
+  <div class="modalhead">
+    <h2 id="backupHeading">Cadangan</h2>
+    <form method="dialog"><button class="icon-btn" aria-label="Tutup cadangan">×</button></form>
+  </div>
+  <p id="backupLocation">
+    Foto, jurnal, album dan stiker disimpan di browser ini. Unduh cadangan berkala agar arsip tetap
+    aman.
+  </p>
+  <div class="dialog-actions">
+    <button id="backupRestore" class="btn outlined">Pulihkan cadangan</button
+    ><button id="backupDownload" class="btn green">Unduh cadangan</button>
+  </div>
+</dialog>
+<dialog id="restoreDialog" aria-labelledby="restoreHeading">
+  <h2 id="restoreHeading">Pulihkan cadangan?</h2>
+  <p id="restoreSummary"></p>
+  <p>Arsip saat ini akan diganti. Unduh arsip saat ini terlebih dahulu jika ingin menyimpannya.</p>
+  <button id="restoreCurrentDownload" class="btn outlined full">Unduh arsip saat ini</button>
+  <div class="dialog-actions">
+    <form method="dialog"><button class="btn outlined">Batal</button></form>
+    <button id="restoreConfirm" class="btn green">Ganti dengan cadangan</button>
+  </div>
+</dialog>
+<dialog id="uploadTargetDialog" aria-labelledby="uploadTargetHeading">
+  <h2 id="uploadTargetHeading">Tambahkan foto ke</h2>
+  <label class="field">Tujuan<select id="uploadDestination"></select></label>
+  <div class="dialog-actions">
+    <button id="uploadTargetCancel" class="btn outlined">Batal</button
+    ><button id="uploadTargetConfirm" class="btn green">Pilih foto</button>
+  </div>
+</dialog>
+<dialog id="placementDialog" class="placement-dialog" aria-labelledby="placementHeading">
+  <div class="modalhead">
+    <h2 id="placementHeading">Tempel ke jurnal</h2>
+    <span id="placementCount"></span>
+  </div>
+  <div id="placementPhotos" class="placement-photos"></div>
+  <label class="field">Jurnal tujuan<select id="placementJournal"></select></label
+  ><label id="placementNewLabel" class="field" hidden
+    >Nama jurnal<input id="placementNewName" maxlength="90"
+  /></label>
+  <h3>Halaman tujuan</h3>
+  <div id="placementPages" class="destination-pages"></div>
+  <label class="field checkbox-field"
+    ><input id="placementFresh" type="checkbox" /> Susun di halaman baru</label
+  >
+  <div id="placementPlan" class="placement-plan" role="status"></div>
+  <div id="placementLayout" class="placement-layout" aria-label="Pratinjau susunan foto"></div>
+  <div class="dialog-actions">
+    <button id="placementCancel" class="btn outlined">Batal</button
+    ><button id="confirmPlacement" class="btn green">Tempel di halaman 1</button>
+  </div>
+</dialog>
