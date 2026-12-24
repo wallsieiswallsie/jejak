@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { accountJourney } from '../src/storage/account/journey.js';
 import { accountStore } from '../src/storage/account/store.js';
 import { apiClient } from '../src/storage/account/client.js';
 import { compile } from '../scripts/compile.js';
+
+const emptyJourney = { revision: 0, places: [], visits: [], tracks: [] };
 
 test('Build akun hanya menyertakan UI dan API browser', () => {
   const html = compile({ account: true });
@@ -55,7 +58,13 @@ test('Perubahan setelah baca, kegagalan parsial dan retry hanya menyimpan spread
   const calls = [];
   const store = accountStore(async (path, method, body) => {
     if (!method || method === 'GET')
-      return { journals: [journal], 'journals/j': journal }[path] ?? [];
+      return (
+        {
+          journals: [journal],
+          'journals/j': journal,
+          journey: emptyJourney,
+        }[path] ?? []
+      );
     calls.push([path, method, body.revision]);
     if (calls.length === 2) throw new TypeError('offline');
     const spread = spreads.find((s) => path.endsWith('/' + s.public_id));
@@ -82,6 +91,7 @@ test('Perubahan setelah baca, kegagalan parsial dan retry hanya menyimpan spread
 test('Respons pembuatan jurnal yang hilang tidak menghasilkan kiriman ganda', async () => {
   let attempts = 0;
   const store = accountStore(async (path, method) => {
+    if (path === 'journey') return emptyJourney;
     if (!method)
       return path === 'journals' && attempts ? [{ public_id: 'server', revision: 1 }] : [];
     attempts++;
@@ -96,4 +106,94 @@ test('Respons pembuatan jurnal yang hilang tidak menghasilkan kiriman ganda', as
   await assert.rejects(store.write(state), /offline/);
   await assert.rejects(store.write(state), { status: 409 });
   assert.equal(attempts, 1);
+});
+
+test('ID foto sumber ikut diterjemahkan saat server memberi ID baru', async () => {
+  const sent = [];
+  const photos = new Map([['lokal', { public_id: 'server' }]]);
+  const store = accountJourney(
+    async (path, method, body) => {
+      sent.push(body);
+      return { revision: 1 };
+    },
+    photos,
+    new Map(),
+  );
+  const visit = { id: 'v', source: 'photo', sourceId: 'lokal', photos: ['lokal'], journals: [] };
+  const google = { ...visit, id: 'g', source: 'google', sourceId: 'lokal', photos: [] };
+  const gone = { ...visit, id: 'h', sourceId: 'hilang', photos: [] };
+  await store.write({ places: [], visits: [visit, google, gone], tracks: [] });
+  const [a, b, c] = sent[0].visits.put;
+  assert.deepEqual([a.sourceId, a.photos], ['server', ['server']]);
+  assert.deepEqual([b.sourceId, c.sourceId], ['lokal', 'hilang']);
+});
+
+test('Perjalanan akun hanya mengirim baris berubah dan melanjutkan sesudah gagal', async () => {
+  const row = { id: 'p1', name: 'Rumah', region: '', lat: -6.9, lon: 107.6 };
+  const place = { ...row, provider: null, providerId: null };
+  const visit = {
+    id: 'v1',
+    place: 'p1',
+    start: '2026-05-12',
+    end: null,
+    precision: 'date',
+    zone: null,
+    source: 'manual',
+    sourceId: null,
+    note: '',
+    photos: [],
+    journals: [],
+  };
+  const journal = {
+    public_id: 'j',
+    name: 'Uji',
+    revision: 1,
+    spreads: [{ public_id: 's', title: 'a', pageOverrides: {}, items: [] }],
+  };
+  let revision = 4,
+    fail = false;
+  const calls = [];
+  const store = accountStore(async (path, method, body) => {
+    if (!method)
+      return (
+        {
+          journals: [journal],
+          'journals/j': journal,
+          journey: { revision, places: [place], visits: [visit], tracks: [] },
+        }[path] ?? []
+      );
+    calls.push(body);
+    if (fail) throw new TypeError('offline');
+    assert.equal(body.revision, revision);
+    return { revision: ++revision };
+  });
+  const state = await store.read();
+  await store.write(state);
+  assert.equal(calls.length, 0);
+  state.visits = [{ ...visit, note: 'koreksi' }];
+  state.places = [...state.places, { ...place, id: 'p2' }];
+  fail = true;
+  await assert.rejects(store.write(state), /offline/);
+  fail = false;
+  calls.length = 0;
+  await store.write(state);
+  assert.deepEqual(calls, [
+    { revision: 4, places: { put: [state.places[1]] } },
+    { revision: 5, visits: { put: state.visits } },
+  ]);
+  calls.length = 0;
+  state.visits = [];
+  state.places = [];
+  await store.write(state);
+  assert.deepEqual(calls, [
+    { revision: 6, visits: { remove: ['v1'] } },
+    { revision: 7, places: { remove: ['p1', 'p2'] } },
+  ]);
+  // Respons hilang dan revisi server ternyata berubah: jangan menimpa.
+  fail = true;
+  state.places = [place];
+  await assert.rejects(store.write(state), /offline/);
+  revision++;
+  fail = false;
+  await assert.rejects(store.write(state), { status: 409 });
 });

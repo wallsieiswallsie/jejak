@@ -6,6 +6,8 @@ import { journal } from '../model/queries.js';
 import { session } from '../model/session.js';
 import { renderArchive } from '../photos/archive.js';
 import { renderReader } from '../reader/reader.js';
+import { syncTheme } from '../reader/themes.js';
+import { renderTimeline, showingMonths } from '../timeline/stage.js';
 import { byId, queryAll } from '../shared/helpers.js';
 
 export function render() {
@@ -17,7 +19,6 @@ export function render() {
     b.setAttribute('aria-current', b.dataset.view === session.view ? 'page' : 'false');
   });
   byId('coverView').textContent = session.coverMode ? 'Buka buku' : 'Lihat sampul';
-  byId('reader').textContent = session.readMode ? 'Kembali ke editor' : 'Baca';
   byId('print').hidden = session.view !== 'journal';
   byId('coverView').hidden = session.view !== 'journal';
   byId('duplicateSpread').hidden = session.view !== 'journal';
@@ -34,5 +35,7 @@ export function render() {
       renderContext();
       renderPanel();
     }
-  } else renderArchive();
+  } else if (session.view !== 'timeline' || showingMonths()) renderArchive();
+  renderTimeline();
+  syncTheme();
 }

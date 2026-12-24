@@ -29,7 +29,7 @@ Server menandai mode PostgreSQL pada HTML respons. Klien memakai GET dan PUT ke 
 
 - `src/storage/account/client.js` menangani JSON, byte gambar, cookie same-origin, header sesi, batas waktu dan kesalahan. Cookie tetap HttpOnly. Pergantian sesi mengunci editor. Hanya masuk kembali sebagai pemilik yang sama dapat melanjutkan pekerjaan lama. Keluar memuat ulang dokumen untuk membersihkan histori, clipboard dan gambar.
 - `src/storage/account/store.js` menyalin state untuk setiap giliran simpan. Adapter membuat album dan referensi media, menyimpan perubahan jurnal, lalu menghapus referensi yang tidak dipakai setelah undo. Setiap respons memperbarui peta ID dan revisi secara terpisah. Perubahan saat operasi berlangsung mendapat giliran berikutnya. Konflik tidak diselesaikan dengan menimpa revisi server.
-- Setiap permintaan tulis akun merupakan transaksi tersendiri. Ketika koneksi gagal, sebagian operasi mungkin sudah berhasil. Jika hasil mutasi koleksi tidak diketahui, adapter memeriksa ulang daftar beserta revisi atau metadata sebelum mencoba lagi. Perbedaan menghentikan penulisan untuk mencegah kiriman ganda. Cadangan versi 3 dibuat dari state lengkap tab, termasuk media dalam memori. Muat ulang membuka posisi awal migrasi jika masih tersedia, atau jurnal pertama. Posisi baca, zoom, pilihan dan histori hanya berlaku selama sesi editor.
+- Setiap permintaan tulis akun merupakan transaksi tersendiri. Ketika koneksi gagal, sebagian operasi mungkin sudah berhasil. Jika hasil mutasi koleksi tidak diketahui, adapter memeriksa ulang daftar beserta revisi atau metadata sebelum mencoba lagi. Perbedaan menghentikan penulisan untuk mencegah kiriman ganda. Cadangan versi 4 dibuat dari state lengkap tab, termasuk media dalam memori. Muat ulang membuka posisi awal migrasi jika masih tersedia, atau jurnal pertama. Posisi baca, zoom, pilihan dan histori hanya berlaku selama sesi editor.
 
 `src/account/migration.js` menangani pilihan sumber dan pemeriksaan hasil. `src/server/account/migration/` menyimpan seluruh [migrasi akun](migrasi-akun.md) dalam satu transaksi arsip dengan pencatatan khusus untuk pemulihan media.
 
@@ -40,7 +40,7 @@ Server menandai mode PostgreSQL pada HTML respons. Klien memakai GET dan PUT ke 
 | `src/main.js`                                                   | Mendaftarkan pengendali fitur dan memulai pemuatan arsip.                                     |
 | `src/model/core.js`, `defaults.js`, `items.js`                  | Operasi model yang dapat diuji tanpa DOM, data awal, dan pembuat objek halaman.               |
 | `src/model/session.js`, `history.js`, `queries.js`              | State aktif, histori perubahan, dan akses data lintas fitur.                                  |
-| `src/journal/`, `src/editor/`, `src/reader/`                    | Navigasi jurnal, editor halaman, dan mode baca.                                               |
+| `src/journal/`, `src/editor/`, `src/reader/`                    | Navigasi jurnal, editor halaman, dan mode baca dengan [tema desktop](tema-mode-baca.md).      |
 | `src/albums/`, `src/photos/`                                    | Hierarki album, impor, arsip foto, tanggal, dan penempatan ke jurnal.                         |
 | `src/stickers/`, `src/fonts/`                                   | Pembuatan stiker dan pilihan font.                                                            |
 | `src/storage/`                                                  | Antrean simpan, klien HTTP, IndexedDB, ekspor dan pemulihan JSON.                             |
@@ -77,3 +77,9 @@ Modul `src/server/account/journals/` dan `stickers/` menggunakan transaksi pemil
 ## Aturan saat menambah fitur
 
 Tempatkan perilaku pada modul fitur yang relevan, gunakan `src/shared/` hanya untuk utilitas yang dipakai lintas fitur, dan pertahankan impor tanpa siklus. Tambah atau ubah templat di `src/views/`, CSS di `src/styles/`, dan aset di `src/assets/`. Setiap perubahan antarmuka, logika, atau aset harus diikuti pembaruan `preview.html` melalui build dan pemeriksaan di [rencana pengujian](rencana-pengujian.md).
+
+## Linimasa bumi
+
+Ada dua entry browser untuk penyimpanan lokal. `src/main.js` menjadi `preview.html`. `src/main-online.js` menambahkan `src/timeline/online/` dan hanya dilayani `scripts/dev.js`. Entry akun juga mendaftarkannya. Konfigurasi dan layanan rute berada di `src/server/maps/`. Lihat [peta jalan](peta-daring.md).
+
+`render.js` memanggil `src/timeline/stage.js`, yang memasang satu loop render saat Linimasa terlihat dan melepas semua sumber daya saat ditinggalkan. Wadahnya terpisah dari `archiveContent`. Pustaka 3D dan pembaca metadata foto masuk lewat `src/vendor/`, bukan dari `node_modules`. Pembagian modul dan langkah vendor ada di [Linimasa bumi](linimasa-bumi.md).

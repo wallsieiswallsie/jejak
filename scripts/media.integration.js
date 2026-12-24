@@ -11,6 +11,7 @@ import { createMediaService } from '../src/server/account/media/service.js';
 import { mediaKey } from '../src/server/account/media/storage/keys.js';
 import { localStorage } from '../src/server/account/media/storage/local.js';
 import { checkGallery } from './gallery.integration.js';
+import { checkJourney } from './journey.integration.js';
 import { checkJournals } from './journals.integration.js';
 
 export async function checkMedia(t, db, { origin, headers, first, second, alice }) {
@@ -189,6 +190,11 @@ export async function checkMedia(t, db, { origin, headers, first, second, alice 
       cover: cover.result.data,
       foreign: foreign.result.data,
     });
+  });
+  await t.test('Perjalanan: revisi, pemilik dan relasi lintas tabel', async () => {
+    const photo = (await post('photo')).result.data;
+    const foreign = (await post('photo', second)).result.data;
+    await checkJourney(api, db, { headers, first, second, photo, foreign });
   });
   await t.test('Jurnal dan stiker melalui sesi Hapi', async (t) => {
     const sticker = (await post('sticker')).result.data;

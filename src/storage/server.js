@@ -1,13 +1,17 @@
 import { validateBackup } from '../model/core.js';
+import { copyJourney } from '../model/journey.js';
 
-// Gallery entries are flat. Keep a snapshot without cloning the image strings.
+// Gallery entries are flat, journey rows are never mutated. Keep a snapshot without cloning the image strings.
 function gallerySnapshot(state) {
-  return Object.fromEntries(
-    ['photos', 'albums', 'stickers'].map((key) => [
-      key,
-      (state[key] ?? []).map((row) => ({ ...row })),
-    ]),
-  );
+  return {
+    ...Object.fromEntries(
+      ['photos', 'albums', 'stickers'].map((key) => [
+        key,
+        (state[key] ?? []).map((row) => ({ ...row })),
+      ]),
+    ),
+    ...copyJourney(state),
+  };
 }
 function unchanged(rows, previous) {
   return (

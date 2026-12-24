@@ -12,6 +12,8 @@
     "api": "node scripts/api.js",
     "media:cleanup": "node scripts/cleanup-media.js",
     "build": "node scripts/build.js",
+    "vendor": "node scripts/vendor.js",
+    "vendor:check": "node scripts/vendor.js --check",
     "preview": "node scripts/dev.js --browser",
     "knex": "knex --knexfile ./src/database/knexfile.js",
     "migrate": "knex migrate:latest --knexfile ./src/database/knexfile.js",
@@ -25,6 +27,7 @@
     "seed:make": "knex seed:make --knexfile ./src/database/knexfile.js",
     "test:db": "node --test scripts/database.integration.js",
     "test:browser": "node --test scripts/browser.integration.js",
+    "test:timeline": "node --test scripts/timeline.integration.js scripts/street-map.integration.js",
     "test:api": "node --test tests/api.test.js tests/media.test.js tests/gallery-api.test.js tests/journal-api.test.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -35,7 +38,9 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "prettier": "^3.10.3"
+    "exifr": "7.1.3",
+    "prettier": "^3.10.3",
+    "three": "0.188.0"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",

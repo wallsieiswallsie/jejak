@@ -13,7 +13,7 @@ Dokumen ini mendeskripsikan bentuk data yang digunakan saat ini. Ini bukan kontr
 | Cadangan unduhan           | JSON `{ "version": 3, "state": ... }`.                             |
 | Pemulihan yang diterima    | Versi cadangan `2` dan `3`, jika `state` lolos `validateBackup()`. |
 
-Mode akun membaca data relasional melalui Hapi. Adapter memuat foto, miniatur, sampul dan stiker sebagai data URL dalam memori untuk editor dan ekspor portabel versi 3. ID sesi, revisi dan peta aset berada di luar state. Penggantian arsip melalui JSON tersedia pada dua mode lokal. [Migrasi akun](migrasi-akun.md) menerima salinan dari IndexedDB atau JSON versi 2 dan 3 dengan konfirmasi pada akun kosong.
+Mode akun membaca data relasional melalui Hapi. Adapter memuat foto, miniatur, sampul dan stiker sebagai data URL dalam memori untuk editor dan ekspor portabel versi 4. ID sesi, revisi dan peta aset berada di luar state. Penggantian arsip melalui JSON tersedia pada dua mode lokal. [Migrasi akun](migrasi-akun.md) menerima salinan dari IndexedDB atau JSON versi 2 dan 3 dengan konfirmasi pada akun kosong.
 
 ## Skema PostgreSQL
 
@@ -53,3 +53,15 @@ Cadangan hanya memuat `session.state`. Pilihan objek, mode baca, posisi dialog, 
 6. Perbarui PRD, alur pengguna, rencana pengujian, dan petunjuk rilis pada perubahan yang sama.
 
 Fixture pengujian harus berupa data buatan; jangan simpan cadangan pribadi di repositori atau paket distribusi.
+
+## Tempat, kunjungan dan lintasan (versi 4)
+
+Arsip menambah tiga koleksi yang divalidasi oleh `src/model/journey.js`. Cadangan versi 2 dan 3 tetap dapat dipulihkan dan menghasilkan koleksi kosong. Versi 4 ditolak oleh aplikasi lama.
+
+| Koleksi  | Isi                                                                                                                         |
+| -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `places` | `id`, `name`, `region`, `lat`, `lon` (WGS84), `provider` dan `providerId`                                                   |
+| `visits` | `id`, `place`, `start`, `end`, `precision` (`time` atau `date`), `zone`, `source`, `sourceId`, `note`, `photos`, `journals` |
+| `tracks` | `id`, `source`, `sourceId` dan `points` berisi `[milidetik UTC, lintang, bujur, akurasi]`                                   |
+
+Baris tidak diubah di tempat. Setiap koreksi mengganti objeknya, sehingga undo dan penghitungan perubahan cukup membandingkan referensi. Menghapus foto atau jurnal hanya memutus tautannya. Berkas cadangan dapat memuat riwayat lokasi pribadi.

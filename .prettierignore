@@ -2,3 +2,4 @@ node_modules/
 src/assets/
 preview.html
 package-lock.json
+src/vendor/

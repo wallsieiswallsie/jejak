@@ -38,6 +38,9 @@ export const demos = [
 ];
 
 export const defaultState = () => ({
+  places: [],
+  visits: [],
+  tracks: [],
   photos: clone(demos),
   albums: [
     { ...demoAlbum },

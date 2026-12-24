@@ -7,6 +7,9 @@ Dokumen di folder ini adalah rancangan kerja untuk JEJAK — Life Archive. Bagia
 | [PRD](PRD.md)                                         | Masalah, tujuan, ruang lingkup, kebutuhan, kriteria penerimaan, dan keputusan terbuka. |
 | [Alur pengguna](alur-pengguna.md)                     | Langkah utama serta kondisi gagal yang harus terlihat oleh pengguna.                   |
 | [Arsitektur](arsitektur.md)                           | Batas modul, aliran data, dan proses pembuatan HTML mandiri.                           |
+| [Tema Mode Baca](tema-mode-baca.md)                   | Enam suasana baca desktop, modul adegan dan perilaku cadangannya.                      |
+| [Linimasa bumi](linimasa-bumi.md)                     | Bumi interaktif, tur kunjungan, sumber data geografi, privasi lokasi dan impor.        |
+| [Peta jalan](peta-daring.md)                          | Peta OpenStreetMap luring, Google Maps, kunci, CSP, perkiraan rute dan privasi.        |
 | [Migrasi ke akun](migrasi-akun.md)                    | Pemindahan sukarela dari IndexedDB atau JSON, konflik, pemeriksaan dan pemulihan.      |
 | [Backend akun](backend.md)                            | Kontrak Hapi, autentikasi, sesi, profil, kepemilikan dan penghentian proses.           |
 | [Media privat](media.md)                              | Unggah dan baca gambar, konfigurasi lokal dan S3 serta pembersihan file yatim.         |

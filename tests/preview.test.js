@@ -5,7 +5,26 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import { Script } from 'node:vm';
-import { compile, root } from '../scripts/compile.js';
+import { compile, root, validateBrowserInputs } from '../scripts/compile.js';
+
+test('Shader lokal boleh masuk, modul Node dan konfigurasi tetap di luar HTML', () => {
+  const client = { 'src/reader/coast-shaders.js': {}, 'src/main.js': {} };
+  assert.doesNotThrow(() => validateBrowserInputs(client));
+  for (const path of [
+    'src/server/api.js',
+    'src/database/knexfile.js',
+    'src\\server\\archive.js',
+    'src/reader/../database/index.js',
+    'src/.env',
+    'src/reader/.env.local',
+    '.env',
+    'node_modules/three/build/three.module.js',
+    'src/node_modules/dotenv/index.js',
+    'scripts/dev.js',
+  ]) {
+    assert.throws(() => validateBrowserInputs({ ...client, [path]: {} }), /modul klien/, path);
+  }
+});
 
 test('HTML mandiri memuat semua aset tanpa menyertakan konfigurasi Node', (t) => {
   const marker = randomUUID();

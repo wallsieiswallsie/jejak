@@ -35,7 +35,8 @@ Tahap 8 menghubungkan editor dengan autentikasi dan sesi Hapi. Pengguna yang sud
 
 - **Sudah ada:** jurnal contoh dan jurnal baru, spread dua halaman, editor objek, undo/redo, mode baca, serta cetak melalui dialog browser.
 - **Sudah ada:** impor gambar dari perangkat, Ruang Tunggu, album dan subalbum, sampul album, pencarian dan urutan foto, serta Linimasa per bulan berdasarkan tanggal foto.
-- **Sudah ada:** studio stiker lokal, status penyimpanan akun, PostgreSQL lokal dan IndexedDB, unduh cadangan versi 3, dan pemulihan cadangan versi 2 atau 3 dengan ringkasan sebelum penggantian.
+- **Sudah ada:** [Linimasa bumi](linimasa-bumi.md) dengan tempat, kunjungan, filter waktu, tur, rekaman lokasi, metadata foto dan impor Google Maps Timeline.
+- **Sudah ada:** studio stiker lokal, status penyimpanan akun, PostgreSQL lokal dan IndexedDB, unduh cadangan versi 4, dan pemulihan cadangan versi 2 sampai 4 dengan ringkasan sebelum penggantian.
 - **Batas saat ini:** satu arsip per database PostgreSQL lokal, maksimal 64 MiB per permintaan simpan. IndexedDB terikat pada browser, profil, alamat dan port. Ketiga mode tidak saling menyinkronkan.
 
 Rincian perilaku dan pengecualian ada di [alur pengguna](alur-pengguna.md), sedangkan sumber data ada di [model data dan cadangan](model-data-dan-cadangan.md).
@@ -44,17 +45,17 @@ Rincian perilaku dan pengecualian ada di [alur pengguna](alur-pengguna.md), seda
 
 Status **Ada** berarti jalur utama sudah tampak di source; kriteria penerimaan tetap harus diperiksa saat rilis.
 
-| ID   | Kebutuhan                     | Status | Kriteria penerimaan                                                                                                                                                              |
-| ---- | ----------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F-01 | Membuat dan mengelola jurnal  | Ada    | Pengguna dapat membuat serta menamai jurnal, menambah dan menduplikasi spread; jurnal selalu mempunyai sedikitnya satu spread.                                                   |
-| F-02 | Menyusun halaman visual       | Ada    | Pengguna dapat menambah teks, foto, bentuk, tape, dan stiker; memilih serta mengubah objek; perubahan yang didukung bisa diurungkan dan diulangi.                                |
-| F-03 | Mengimpor dan menata foto     | Ada    | Gambar yang valid dapat masuk ke Ruang Tunggu, album, atau jurnal; kegagalan membaca berkas ditampilkan dan berkas gagal dapat dicoba lagi.                                      |
-| F-04 | Mengelola album bertingkat    | Ada    | Album dapat dibuat, dinamai ulang, diberi warna/sampul, dan dipindah; pemindahan tidak membentuk siklus; hanya album kosong dapat dihapus melalui UI.                            |
-| F-05 | Menelusuri arsip              | Ada    | Foto pribadi dapat dicari/diurutkan; Linimasa mengelompokkan menurut bulan; tanggal foto dapat dikoreksi secara manual.                                                          |
-| F-06 | Membaca dan mencetak jurnal   | Ada    | Mode baca memungkinkan perpindahan halaman dan kembali ke editor; fungsi cetak membuka dialog cetak browser.                                                                     |
-| F-07 | Menjaga dan memindahkan arsip | Ada    | Indikator mengikuti hasil simpan akun, PostgreSQL atau IndexedDB. Cadangan versi 3 dapat diunduh. Berkas versi 2/3 yang valid dapat ditinjau lalu dipulihkan setelah konfirmasi. |
-| F-08 | Membuat stiker pribadi        | Ada    | Pengguna dapat membuat stiker dari gambar, gambar tangan, atau teks dan menyimpannya sebagai aset arsip lokal.                                                                   |
-| F-09 | Mendistribusikan aplikasi     | Ada    | Build menghasilkan satu HTML yang memuat CSS, JavaScript, font, dan gambar contoh tanpa permintaan aset tambahan.                                                                |
+| ID   | Kebutuhan                     | Status | Kriteria penerimaan                                                                                                                                                                |
+| ---- | ----------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-01 | Membuat dan mengelola jurnal  | Ada    | Pengguna dapat membuat serta menamai jurnal, menambah dan menduplikasi spread; jurnal selalu mempunyai sedikitnya satu spread.                                                     |
+| F-02 | Menyusun halaman visual       | Ada    | Pengguna dapat menambah teks, foto, bentuk, tape, dan stiker; memilih serta mengubah objek; perubahan yang didukung bisa diurungkan dan diulangi.                                  |
+| F-03 | Mengimpor dan menata foto     | Ada    | Gambar yang valid dapat masuk ke Ruang Tunggu, album, atau jurnal; kegagalan membaca berkas ditampilkan dan berkas gagal dapat dicoba lagi.                                        |
+| F-04 | Mengelola album bertingkat    | Ada    | Album dapat dibuat, dinamai ulang, diberi warna/sampul, dan dipindah; pemindahan tidak membentuk siklus; hanya album kosong dapat dihapus melalui UI.                              |
+| F-05 | Menelusuri arsip              | Ada    | Foto pribadi dapat dicari/diurutkan; Linimasa mengelompokkan menurut bulan; tanggal foto dapat dikoreksi secara manual.                                                            |
+| F-06 | Membaca dan mencetak jurnal   | Ada    | Mode baca memungkinkan perpindahan halaman dan kembali ke editor; fungsi cetak membuka dialog cetak browser.                                                                       |
+| F-07 | Menjaga dan memindahkan arsip | Ada    | Indikator mengikuti hasil simpan akun, PostgreSQL atau IndexedDB. Cadangan versi 4 dapat diunduh. Berkas versi 2/3/4 yang valid dapat ditinjau lalu dipulihkan setelah konfirmasi. |
+| F-08 | Membuat stiker pribadi        | Ada    | Pengguna dapat membuat stiker dari gambar, gambar tangan, atau teks dan menyimpannya sebagai aset arsip lokal.                                                                     |
+| F-09 | Mendistribusikan aplikasi     | Ada    | Build menghasilkan satu HTML yang memuat CSS, JavaScript, font, dan gambar contoh tanpa permintaan aset tambahan.                                                                  |
 
 ## Kebutuhan mutu
 

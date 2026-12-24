@@ -1,3 +1,4 @@
+import { sampleJourney } from '../src/timeline/sample.js';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { defaultState } from '../src/model/defaults.js';
@@ -30,6 +31,8 @@ export async function syntheticArchive() {
     thumb: jpeg,
   });
   state.photos.push({ id: 'inbox', name: 'Ruang tunggu', album: '', date: '2023-11-12', data });
+  Object.assign(state, sampleJourney(['p', 'inbox']));
+  state.visits[1] = { ...state.visits[1], journals: ['cerita'] };
   state.stickers = [{ id: 'st', name: 'Stiker uji', data, date: '2023-09-09', archived: true }];
   const item = { page: 1, x: -1.1234, y: 25.75, w: 60, rot: -13.25, group: 'g' };
   state.journals.push({
@@ -127,7 +130,7 @@ export async function checkMigration(t, db) {
     };
   }
   const a = await login('migrasi-a@example.org');
-  const input = { confirmed: true, backup: { version: 3, state: await syntheticArchive() } };
+  const input = { confirmed: true, backup: { version: 4, state: await syntheticArchive() } };
   const post = (payload = input, auth = a) => call('migration', auth, payload);
   async function empty() {
     for (const name of [
@@ -139,6 +142,8 @@ export async function checkMigration(t, db) {
       'journal_spreads',
       'journal_items',
       'media_assets',
+      'places',
+      'visits',
     ])
       assert.equal(await db('life_archive.' + name).first('id'), undefined, name);
     assert.equal(files.size, 0);
@@ -155,6 +160,7 @@ export async function checkMigration(t, db) {
     (s) => (s.journals[1].spreads[1].items[1].frame = 'invalid'),
     (s) => (s.photos[0].data = 'data:image/png;base64,YQ=='),
     (s) => (s.active = 'missing'),
+    (s) => (s.visits[0].photos = ['missing']),
   ]) {
     const bad = structuredClone(input);
     corrupt(bad.backup.state);

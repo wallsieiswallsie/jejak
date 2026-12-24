@@ -3,9 +3,9 @@
 ## Menyalin arsip
 
 1. Siapkan PostgreSQL dan penyimpanan privat akun, jalankan `npm run migrate` dan mulai ulang `npm run api`. Masuk ke akun kosong. Pilih **Salin arsip lama ke akun** pada layar **Jurnal pertama**. Membuka akun saja tidak mengunggah arsip.
-2. JEJAK membaca `current` dalam store `archive` pada IndexedDB `jejak-life-archive-v1` versi 1 dengan transaksi baca saja. Database yang belum ada tidak dibuat. Bila browser, profil atau origin berbeda, unduh JSON di aplikasi asal dengan **Cadangan → Unduh cadangan**. Pilih berkas versi 2 atau 3 di akun tujuan. Port 4173 dan 4174 adalah origin berbeda.
-3. Periksa akun tujuan dan jumlah jurnal, spread, objek, album, subalbum, sampul, foto dan stiker. **Unduh cadangan sumber** menyimpan salinan versi 3. **Kembali** membatalkan sebelum pengiriman.
-4. Pilih **Konfirmasi dan salin ke akun**. Foto asli termasuk metadata dikirim. Biarkan tab terbuka sampai aplikasi selesai membaca ulang. Setelah membuka akun, muat ulang dan unduh cadangan versi 3 untuk memeriksa hasil. Simpan sumber sampai yakin data lengkap.
+2. JEJAK membaca `current` dalam store `archive` pada IndexedDB `jejak-life-archive-v1` versi 1 dengan transaksi baca saja. Database yang belum ada tidak dibuat. Bila browser, profil atau origin berbeda, unduh JSON di aplikasi asal dengan **Cadangan → Unduh cadangan**. Pilih berkas versi 2, 3 atau 4 di akun tujuan. Port 4173 dan 4174 adalah origin berbeda.
+3. Periksa akun tujuan dan jumlah jurnal, spread, objek, album, subalbum, sampul, foto, stiker dan riwayat perjalanan bila ada. **Unduh cadangan sumber** menyimpan salinan versi 4. **Kembali** membatalkan sebelum pengiriman.
+4. Pilih **Konfirmasi dan salin ke akun**. Foto asli termasuk metadata dikirim. Biarkan tab terbuka sampai aplikasi selesai membaca ulang. Setelah membuka akun, muat ulang dan unduh cadangan versi 4 untuk memeriksa hasil. Simpan sumber sampai yakin data lengkap.
 
 ## Kontrak dan integritas
 

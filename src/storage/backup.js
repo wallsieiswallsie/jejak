@@ -30,7 +30,7 @@ export function downloadBackup(state) {
 
 function doBackup() {
   downloadBackup(session.state);
-  notify('Backup mencakup jurnal, album, dan foto pribadi.');
+  notify('Backup mencakup jurnal, album, foto pribadi, dan riwayat lokasi bila ada.');
 }
 
 let pendingRestore = null;
@@ -62,7 +62,16 @@ export function bindStorageBackup() {
         state.albums.length +
         ' album · ' +
         (state.stickers || []).length +
-        ' stiker';
+        ' stiker' +
+        (state.visits.length || state.tracks.length
+          ? ' · ' +
+            state.places.length +
+            ' tempat · ' +
+            state.visits.length +
+            ' kunjungan · ' +
+            state.tracks.length +
+            ' lintasan'
+          : '');
       byId('restoreDialog').showModal();
     } catch {
       notify('Cadangan tidak valid. Arsip lama tetap utuh.');

@@ -1,3 +1,5 @@
+import { copyJourney, validJourney } from './journey.js';
+
 const PAGE_RATIO = 0.76;
 
 export const localDate = (value = new Date()) => {
@@ -24,6 +26,7 @@ export const copyState = (s) => ({
   stickers: (s.stickers || []).map((a) => ({
     ...a,
   })),
+  ...copyJourney(s),
 });
 
 export const basicState = (s) =>
@@ -119,7 +122,7 @@ export function validateBackup(s) {
     )
   )
     return false;
-  if (!validFolders(s.albums, s.photos)) return false;
+  if (!validFolders(s.albums, s.photos) || !validJourney(s)) return false;
   return s.journals.every(
     (j) =>
       typeof j.name === 'string' &&

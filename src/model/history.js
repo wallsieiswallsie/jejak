@@ -1,5 +1,6 @@
 import { setSelection } from '../editor/selection.js';
 import { copyState } from './core.js';
+import { dropMissingLinks } from './journey.js';
 import { session, storage } from './session.js';
 import { resetArchiveSelection } from '../photos/archive.js';
 import { save } from '../storage/archive.js';
@@ -16,6 +17,7 @@ export function change(fn, { refresh = true, remember = true } = {}) {
   if (storage.loadingArchive) return;
   if (remember) checkpoint();
   fn();
+  dropMissingLinks(session.state);
   save();
   if (refresh) render();
 }

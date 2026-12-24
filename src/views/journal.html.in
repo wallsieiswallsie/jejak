@@ -1,4 +1,5 @@
 <div id="journalView" class="studio">
+  <div id="readerScenery" class="reader-scenery" aria-hidden="true"></div>
   <aside class="library">
     <div class="drawer-head">
       <strong>Jurnal & halaman</strong
@@ -38,17 +39,47 @@
             JURNAL PRIBADI <span> / </span> <span id="journalSubtitle"></span>
           </div>
           <h1 id="journalTitle"></h1>
-          <button class="text-button" id="renameJournal" aria-label="Ubah nama jurnal">
-            Edit nama
+          <button
+            type="button"
+            class="icon-btn"
+            id="renameJournal"
+            aria-label="Ubah nama jurnal"
+            aria-haspopup="dialog"
+            title="Ubah nama jurnal"
+          >
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1 1-5Z" />
+              <path d="m14 6 4 4" />
+            </svg>
           </button>
         </div>
       </div>
       <div class="view-actions">
+        <button
+          id="journalOptions"
+          class="btn outlined journal-action"
+          aria-label="Lainnya"
+          aria-haspopup="dialog"
+        >
+          <svg aria-hidden="true"><use href="#iconMore" /></svg>
+        </button>
         <button id="copyDemo" class="btn outlined" data-action="copyDemo">
-          Salin sebagai jurnal saya</button
-        ><button id="journalOptions" class="btn outlined" aria-label="Opsi jurnal">Lainnya</button
-        ><button id="reader" class="btn green">Baca</button
-        ><button
+          Salin sebagai jurnal saya
+        </button>
+        <button id="reader" class="btn green journal-action" aria-label="Baca">
+          <svg aria-hidden="true"><use href="#iconRead" /></svg>
+        </button>
+        <button
           id="toggleInspector"
           class="icon-btn panel-toggle"
           aria-label="Buka panel edit"
@@ -86,7 +117,23 @@
           <h1 id="readerTitle"></h1>
           <p id="readerSpreadName"></p>
         </div>
-        <button id="leaveReader" class="btn outlined">← Kembali ke editor</button>
+        <div class="reader-actions">
+          <div class="reader-theme" id="readerThemePicker">
+            <button
+              type="button"
+              id="readerThemeButton"
+              class="outlined"
+              aria-expanded="false"
+              aria-controls="readerThemePanel"
+            >
+              Tema <span id="readerThemeName"></span>
+            </button>
+            <fieldset id="readerThemePanel" hidden>
+              <legend>Pilih tema</legend>
+            </fieldset>
+          </div>
+          <button id="leaveReader" class="btn outlined">← Kembali ke editor</button>
+        </div>
       </div>
       <div class="reader-shelf">
         <div

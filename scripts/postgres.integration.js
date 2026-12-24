@@ -7,6 +7,7 @@ import { exportBackup, importBackup } from '../src/model/backup.js';
 import { defaultState } from '../src/model/defaults.js';
 import { archiveApi } from '../src/server/api.js';
 import localArchive from '../src/database/migrations/20261220134529_create_local_archive.js';
+import { sampleJourney } from '../src/timeline/sample.js';
 import { serverStore } from '../src/storage/server.js';
 import { checkMigration } from './migration.integration.js';
 
@@ -32,6 +33,7 @@ test('PostgreSQL — migrasi, pemulihan v2/v3, konflik dan rollback', async (t) 
       'albums_id_cover_photo_fkey',
       'albums_parent_id_fkey',
       'photos_album_id_fkey',
+      'visits_place_id_fkey',
     ]);
     await assert.rejects(
       db('jejak.albums').insert({ document: { id: 'a', parentId: 'missing' }, position: 1 }),
@@ -69,10 +71,35 @@ test('PostgreSQL — migrasi, pemulihan v2/v3, konflik dan rollback', async (t) 
       y: 6,
       w: 10,
     });
+    Object.assign(loaded, sampleJourney(['p']));
     const restored = importBackup(exportBackup(loaded));
     await tab.write(restored);
     assert.deepEqual(importBackup(exportBackup(await serverStore().read())), restored);
     await assert.rejects(tab.write({ ...restored, photos: [] }), { status: 400 });
+    await t.test(
+      'Perjalanan: koleksi yang sama dilewati, tempat dan kunjungan diganti bersama',
+      async () => {
+        const bodies = [];
+        const send = globalThis.fetch;
+        t.mock.method(globalThis, 'fetch', (url, options) => {
+          if (options?.method === 'PUT') bodies.push(JSON.parse(options.body));
+          return send(url, options);
+        });
+        await tab.write(restored);
+        assert.ok(['places', 'visits', 'tracks'].every((key) => bodies[0].reuse.includes(key)));
+        const [first] = restored.places;
+        const moved = {
+          ...restored,
+          places: [{ ...first, id: 'baru' }],
+          visits: [{ ...restored.visits[0], place: 'baru' }],
+        };
+        await tab.write(moved);
+        assert.deepEqual((await serverStore().read()).visits, moved.visits);
+        await assert.rejects(tab.write({ ...moved, places: [] }), { status: 400 });
+        await tab.write(restored);
+        assert.deepEqual(await serverStore().read(), restored);
+      },
+    );
     await t.test('Adopsi memeriksa riwayat dan mempertahankan data beserta revisinya', async () => {
       await assert.rejects(db.transaction(localArchive.down), /sudah terisi/);
       await assert.rejects(db.transaction(localArchive.up), /tanpa riwayat/);

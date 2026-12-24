@@ -43,7 +43,7 @@ async function backup(page, button = '#backupDownload') {
   const pending = page.waitForEvent('download');
   await page.click(button);
   const raw = await readFile(await (await pending).path(), 'utf8');
-  assert.equal(JSON.parse(raw).version, 3);
+  assert.equal(JSON.parse(raw).version, 4);
   return importBackup(raw);
 }
 async function rename(page, name) {

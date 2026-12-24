@@ -1,8 +1,11 @@
+import { randomBytes } from 'node:crypto';
 import { watchPreview } from './watch.js';
 import { createServer } from 'node:http';
 import { readPort } from './config.cjs';
-import { writePreview } from './compile.js';
+import { compile, writePreview } from './compile.js';
 import { archiveApi } from '../src/server/api.js';
+import { mapsConfig, mapsPolicy, withNonce } from '../src/server/maps/config.js';
+import { createMapsApi, mapsPaths } from '../src/server/maps/local.js';
 
 const port = readPort();
 const db = process.argv.includes('--browser')
@@ -25,9 +28,13 @@ const liveReload = `<script>
     location.reload();
   };
 </script>`;
-let preview = writePreview();
-const watcher = watchPreview((html) => {
-  preview = html;
+const maps = mapsConfig();
+const mapsApi = createMapsApi(maps);
+// Berkas preview.html tetap mandiri. Halaman dari server memuat juga adapter peta daring.
+writePreview();
+let page = compile({ online: true });
+const watcher = watchPreview(() => {
+  page = compile({ online: true });
   for (const client of clients) client.write('data: reload\n\n');
 });
 
@@ -36,6 +43,7 @@ const server = createServer((req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
   if (db && req.url === '/api/archive') return archiveApi(req, res, db);
+  if (mapsPaths.includes(req.url)) return mapsApi(req, res);
   if (req.method === 'GET' && req.url === '/changes') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream' });
     res.write(': ready\n\n');
@@ -44,17 +52,25 @@ const server = createServer((req, res) => {
     return;
   }
   if (['GET', 'HEAD'].includes(req.method) && ['/', '/preview.html'].includes(req.url)) {
+    let html = db ? page.replace('<body>', '<body data-storage="postgres">') : page;
+    html = html.replace('</body>', () => liveReload + '</body>');
+    if (maps.browserKey) {
+      const nonce = randomBytes(16).toString('base64');
+      html = withNonce(html, nonce);
+      res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; " + mapsPolicy(nonce));
+    }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    const html = db ? preview.replace('<body>', '<body data-storage="postgres">') : preview;
-    res.end(
-      req.method === 'HEAD' ? undefined : html.replace('</body>', () => liveReload + '</body>'),
-    );
+    res.end(req.method === 'HEAD' ? undefined : html);
     return;
   }
   res.writeHead(404).end();
 });
 server.listen(port, '127.0.0.1', () =>
-  console.log('JEJAK tersedia di http://127.0.0.1:' + port, db ? '(PostgreSQL)' : '(IndexedDB)'),
+  console.log(
+    'JEJAK tersedia di http://127.0.0.1:' + port,
+    db ? '(PostgreSQL)' : '(IndexedDB)',
+    maps.browserKey ? 'dengan peta Google' : 'tanpa peta Google',
+  ),
 );
 
 function shutdown() {

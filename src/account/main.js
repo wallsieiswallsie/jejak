@@ -4,7 +4,10 @@ import { byId, uid } from '../shared/helpers.js';
 import { apiClient, describeError } from '../storage/account/client.js';
 import { accountStore } from '../storage/account/store.js';
 import { bindMigration, restoreBookmark } from './migration.js';
+import { enableOnlineMap } from '../timeline/online/index.js';
 import { discardAndReload, hasChanges, isSaving, save } from '../storage/archive.js';
+
+enableOnlineMap();
 
 const gate = byId('accountGate');
 const profile = byId('profileDialog');

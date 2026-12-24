@@ -29,6 +29,9 @@ function describe(s) {
     s.covers + ' sampul',
     s.photos + ' foto',
     s.stickers + ' stiker',
+    ...(s.visits || s.places || s.tracks
+      ? [s.places + ' tempat', s.visits + ' kunjungan', s.tracks + ' lintasan']
+      : []),
   ].join(' · ');
 }
 
@@ -65,7 +68,7 @@ export function bindMigration({ screen, firstJournal, request, current, reload, 
     try {
       const backup = source
         ? JSON.parse(await source.text())
-        : { version: 3, state: await readExistingArchive() };
+        : { version: 4, state: await readExistingArchive() };
       if (generation !== selected) return;
       if (!source && backup.state == null) {
         origin.textContent =

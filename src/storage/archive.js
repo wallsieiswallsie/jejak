@@ -1,4 +1,5 @@
 import { basicState } from '../model/core.js';
+import { copyJourney } from '../model/journey.js';
 import { journal, stickerAssets } from '../model/queries.js';
 import { session, storage } from '../model/session.js';
 import { byId } from '../shared/helpers.js';
@@ -77,7 +78,7 @@ export async function start(render, account) {
     store = account.store;
     savedLabel = 'Tersimpan di akun';
     byId('backupLocation').textContent =
-      'Cadangan versi 3 menyertakan gambar, jurnal, album dan stiker. Pulihkan di pratinjau, arsip lokal atau akun kosong. Migrasi tidak dapat menimpa akun ini.';
+      'Cadangan versi 4 menyertakan gambar, jurnal, album, stiker dan riwayat lokasi di Linimasa. Pulihkan di pratinjau, arsip lokal atau akun kosong. Migrasi tidak dapat menimpa akun ini.';
     session.state = account.state;
     session.pageTarget = session.state.leafSide === 1 ? 1 : 0;
     storage.loadingArchive = false;
@@ -103,7 +104,8 @@ export async function start(render, account) {
       empty = true;
     } else {
       if (!basicState(state)) throw new Error('Arsip tidak valid.');
-      session.state = state;
+      // Arsip lama belum punya koleksi perjalanan.
+      session.state = { ...state, ...copyJourney(state) };
       session.state.spread = Math.max(0, Math.min(state.spread || 0, journal().spreads.length - 1));
       session.pageTarget = state.leafSide === 1 ? 1 : 0;
       stickerAssets();

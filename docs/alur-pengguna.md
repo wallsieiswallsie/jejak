@@ -4,14 +4,14 @@ Dokumen ini menjabarkan alur yang sudah tersedia di antarmuka saat ini. Nama kon
 
 ## Mode akun
 
-Masuk melalui `npm run api`. Akun kosong juga dapat memilih **Salin arsip lama ke akun** sebelum membuat jurnal atau memasang contoh Bandung. [Periksa ringkasan, unduh cadangan dan konfirmasi penyalinan](migrasi-akun.md). **Akun** membuka profil dan tombol keluar. Bila sesi berakhir, masuk lagi dengan akun semula untuk meneruskan perubahan di tab. Saat konflik, unduh cadangan versi 3 sebelum memuat ulang. Pulihkan JSON di mode lokal.
+Masuk melalui `npm run api`. Akun kosong juga dapat memilih **Salin arsip lama ke akun** sebelum membuat jurnal atau memasang contoh Bandung. [Periksa ringkasan, unduh cadangan dan konfirmasi penyalinan](migrasi-akun.md). **Akun** membuka profil dan tombol keluar. Bila sesi berakhir, masuk lagi dengan akun semula untuk meneruskan perubahan di tab. Saat konflik, unduh cadangan versi 4 sebelum memuat ulang. Pulihkan JSON di mode lokal.
 
 ## 1. Membuat dan membaca jurnal
 
 1. Buka **Jurnal**. Jurnal contoh Bandung tersedia sebagai materi awal.
 2. Pilih **Buat jurnal kosong** atau tombol tambah jurnal, beri nama, lalu tambah spread dua halaman bila perlu.
 3. Tambahkan teks, foto, bentuk, tape, atau stiker. Pilih objek untuk mengeditnya. Gunakan **Urungkan/Ulangi** untuk perubahan yang tercatat di histori.
-4. Pilih **Baca** untuk berpindah halaman tanpa alat edit; gunakan panah, geser halaman, atau tombol navigasi. Kembali ke editor lewat **Kembali ke editor**.
+4. Pilih **Baca** untuk berpindah halaman tanpa alat edit; gunakan panah, geser halaman, atau tombol navigasi. Di layar desktop lanskap, pilih suasana lewat **Tema**. Kembali ke editor lewat **Kembali ke editor**.
 5. Pilih **Cetak halaman** bila memerlukan keluaran melalui dialog cetak browser.
 
 **Kondisi tepi:** spread terakhir tidak dapat dihapus. Jurnal contoh dapat disalin menjadi jurnal pribadi. Histori undo/redo berada di sesi browser dan tidak ikut dalam berkas cadangan.
@@ -29,7 +29,7 @@ Masuk melalui `npm run api`. Akun kosong juga dapat memilih **Salin arsip lama k
 
 1. Di **Album**, buat album utama atau subalbum. Atur nama, lokasi, warna, dan sampul.
 2. Cari album lewat nama; di dalam tampilan foto, cari nama foto atau ubah urutan.
-3. Buka **Linimasa** untuk melihat foto dikelompokkan per bulan. Bila tanggal berkas tidak cocok dengan tanggal pengambilan, buka pratinjau foto dan koreksi tanggalnya.
+3. Buka **Linimasa**, lalu **Foto per bulan** untuk melihat foto menurut bulan. Bumi dan kunjungan dijelaskan di [Linimasa bumi](linimasa-bumi.md). Bila tanggal berkas tidak cocok dengan tanggal pengambilan, buka pratinjau foto dan koreksi tanggalnya.
 
 **Kondisi tepi:** nama album yang sama tidak diterima pada induk yang sama. Pemindahan album ke turunannya ditolak. Hanya album kosong yang dapat dihapus dari antarmuka. Foto berada dalam satu album langsung; subalbum tidak membuat salinan foto.
 

@@ -1,0 +1,133 @@
+/* Garden scene: a photograph, three swaying cutouts and two occasional visitors. */
+@media screen and (min-width: 1200px) and (orientation: landscape) {
+  .garden-base {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 60%;
+  }
+  .garden-flower {
+    position: absolute;
+    animation: garden-sway var(--sway-time) ease-in-out var(--sway-delay) infinite;
+    animation-play-state: paused;
+  }
+  .moving .garden-flower {
+    animation-play-state: running;
+    will-change: transform;
+  }
+  .garden-cutout {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .garden-asters {
+    left: -2vw;
+    bottom: -3vh;
+    width: clamp(270px, 23vw, 480px);
+    --sway: 1deg;
+    --sway-time: 11s;
+    --sway-delay: -3s;
+  }
+  .garden-asters-front {
+    left: -1.5vw;
+    bottom: -4vh;
+    width: clamp(180px, 15vw, 320px);
+    --sway: 1.4deg;
+    --sway-time: 8.5s;
+    --sway-delay: -6s;
+  }
+  .garden-white-flowers {
+    right: -3.4vw;
+    bottom: 17vh;
+    width: clamp(200px, 17vw, 350px);
+    --sway: 0.8deg;
+    --sway-time: 13s;
+    --sway-delay: -8s;
+  }
+  .garden-insect {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    filter: drop-shadow(3px 5px 3px #2b1f1259);
+  }
+  .garden-insect.visible {
+    visibility: visible;
+  }
+  .garden-butterfly {
+    width: clamp(36px, 2.7vw, 48px);
+    --fold: 0.22;
+    --beat: 0.17s;
+  }
+  .garden-dragonfly {
+    width: clamp(40px, 3vw, 54px);
+    --fold: 0.8;
+    --beat: 0.07s;
+    filter: brightness(1.3) drop-shadow(3px 5px 3px #2b1f1259);
+  }
+  .garden-insect-part {
+    position: absolute;
+    inset: 0;
+    background: var(--insect) center / 100% 100% no-repeat;
+  }
+  /* The same picture is shown three times, clipped at the hinges, so the anatomy never drifts. */
+  .garden-body {
+    clip-path: inset(0 calc(100% - var(--hinge-right)) 0 var(--hinge-left));
+  }
+  .garden-wing-left {
+    clip-path: inset(0 calc(100% - var(--hinge-left)) 0 0);
+    transform-origin: var(--hinge-left) 50%;
+  }
+  .garden-wing-right {
+    clip-path: inset(0 0 0 var(--hinge-right));
+    transform-origin: var(--hinge-right) 50%;
+  }
+  .garden-butterfly :is(.garden-wing-left, .garden-wing-right) {
+    transform: scaleX(0.72);
+  }
+  .moving .garden-insect.visible :is(.garden-wing-left, .garden-wing-right) {
+    animation: garden-rest 3.4s ease-in-out infinite alternate;
+  }
+  .moving .garden-insect.visible.flying :is(.garden-wing-left, .garden-wing-right) {
+    animation: garden-flap var(--beat) ease-in-out infinite alternate;
+  }
+}
+@keyframes garden-sway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--sway) * -0.4));
+  }
+  28% {
+    transform: rotate(var(--sway));
+  }
+  52% {
+    transform: rotate(calc(var(--sway) * 0.15));
+  }
+  76% {
+    transform: rotate(calc(var(--sway) * -0.75));
+  }
+}
+@keyframes garden-flap {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(var(--fold));
+  }
+}
+@keyframes garden-rest {
+  from {
+    transform: scaleX(0.92);
+  }
+  to {
+    transform: scaleX(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-flower,
+  .garden-insect.visible .garden-insect-part {
+    animation: none !important;
+  }
+}

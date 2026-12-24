@@ -1,0 +1,78 @@
+{
+  "places": [
+    {
+      "id": "taman",
+      "name": "Taman contoh",
+      "region": "",
+      "lat": -6.9,
+      "lon": 107.6,
+      "provider": null,
+      "providerId": null
+    },
+    {
+      "id": "pasar",
+      "name": "Pasar contoh",
+      "region": "",
+      "lat": -6.904,
+      "lon": 107.607,
+      "provider": null,
+      "providerId": null
+    },
+    {
+      "id": "jauh",
+      "name": "Pantai contoh",
+      "region": "",
+      "lat": -6.1,
+      "lon": 106.7,
+      "provider": null,
+      "providerId": null
+    }
+  ],
+  "photos": [
+    { "id": "f1", "name": "satu.png", "color": "#c25b4a" },
+    { "id": "f2", "name": "dua.png", "color": "#4a7dc2" },
+    { "id": "f3", "name": "tiga.png", "color": "#c2a24a" },
+    { "id": "f4", "name": "empat.png", "color": "#7a4ac2" }
+  ],
+  "visits": [
+    {
+      "id": "sumber",
+      "place": "taman",
+      "start": "2026-05-12T02:20:00.000Z",
+      "end": null,
+      "precision": "time",
+      "zone": "+07:00",
+      "source": "photo",
+      "sourceId": "f2",
+      "note": "",
+      "photos": ["f1", "f2", "f3"],
+      "journals": []
+    },
+    {
+      "id": "kosong",
+      "place": "pasar",
+      "start": "2026-05-12T03:00:00.000Z",
+      "end": "2026-05-12T03:30:00.000Z",
+      "precision": "time",
+      "zone": "+07:00",
+      "source": "manual",
+      "sourceId": null,
+      "note": "",
+      "photos": [],
+      "journals": []
+    },
+    {
+      "id": "ulang",
+      "place": "taman",
+      "start": "2026-05-12T09:00:00.000Z",
+      "end": null,
+      "precision": "time",
+      "zone": "+07:00",
+      "source": "gps",
+      "sourceId": null,
+      "note": "",
+      "photos": ["f4"],
+      "journals": []
+    }
+  ]
+}

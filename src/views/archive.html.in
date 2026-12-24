@@ -1,4 +1,5 @@
 <main id="archiveView" class="archive hidden">
+  <button id="timelineBack" class="btn outlined" type="button" hidden>← Kembali ke bumi</button>
   <nav id="folderNav" aria-label="Lokasi album" hidden></nav>
   <div class="archive-top">
     <div class="folder-intro">

@@ -5,13 +5,17 @@ import { defaultState } from '../src/model/defaults.js';
 import { session, storage } from '../src/model/session.js';
 import { bindStorageArchive, save, start } from '../src/storage/archive.js';
 
-test('Cadangan v2 dan v3 dapat diekspor ulang. Versi asing dan referensi rusak ditolak', () => {
+test('Cadangan v2, v3 dan v4 dapat diekspor ulang. Versi asing dan referensi rusak ditolak', () => {
   const state = defaultState();
-  for (const version of [2, 3]) {
+  for (const version of [2, 3, 4]) {
     const restored = importBackup(JSON.stringify({ version, state }));
-    assert.deepEqual(JSON.parse(exportBackup(restored)), { version: 3, state });
+    assert.deepEqual(JSON.parse(exportBackup(restored)), { version: 4, state });
   }
-  assert.throws(() => importBackup(JSON.stringify({ version: 4, state })));
+  assert.throws(() => importBackup(JSON.stringify({ version: 5, state })));
+  // Arsip lama tanpa koleksi perjalanan dipulihkan dengan koleksi kosong.
+  const { places, visits, tracks, ...old } = state;
+  assert.deepEqual([places, visits, tracks], [[], [], []]);
+  assert.deepEqual(importBackup(JSON.stringify({ version: 3, state: old })), state);
   state.photos.pop();
   assert.throws(() => importBackup(exportBackup(state)));
 });

@@ -28,7 +28,7 @@ export function openUploadDestination(album) {
   byId('uploadTargetDialog').showModal();
 }
 
-async function readPhoto(f, album) {
+export async function readPhoto(f, album) {
   if (!f.type.startsWith('image/')) throw new Error('Bukan gambar');
   const account = document.body.dataset.storage === 'account';
   if (

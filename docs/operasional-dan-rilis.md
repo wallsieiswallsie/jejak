@@ -24,6 +24,8 @@ Untuk mode akun terapkan migrasi 13 dengan `npm run migrate`, lalu jalankan `npm
 4. Tinjau isi paket: jangan sertakan `.env`, `node_modules/`, cadangan JSON pribadi, isi browser, token, atau alamat database. Gambar dan teks contoh harus tetap data contoh.
 5. Bila perubahan menyentuh penyimpanan, jalankan uji pemulihan sesuai [rencana pengujian](rencana-pengujian.md) sebelum membagikan revisi.
 
+Kunci peta tidak pernah berada di paket. Sebelum membuka mode peta Google untuk orang lain, ikuti bagian penerbitan di [peta jalan](peta-daring.md).
+
 `preview.html` adalah hasil build; jangan sunting langsung. Jika hanya membagikan prototipe aplikasi, berkas HTML itu sudah memuat CSS, JavaScript, font, dan aset contoh. Arsip pribadi **tidak** ikut di dalamnya.
 
 ## Memindahkan atau menyelamatkan arsip

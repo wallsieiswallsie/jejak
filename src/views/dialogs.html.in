@@ -87,6 +87,10 @@
     Foto, jurnal, album dan stiker disimpan di browser ini. Unduh cadangan berkala agar arsip tetap
     aman.
   </p>
+  <p>
+    Cadangan juga memuat riwayat lokasi bila kamu mencatat kunjungan di Linimasa. Simpan berkasnya
+    di tempat pribadi.
+  </p>
   <div class="dialog-actions">
     <button id="backupRestore" class="btn outlined">Pulihkan cadangan</button
     ><button id="backupDownload" class="btn green">Unduh cadangan</button>

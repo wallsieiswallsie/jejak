@@ -18,8 +18,8 @@ curl http://127.0.0.1:4174/api/v1/ready
 | Proses            | Port bawaan           | Layanan                                                                                                 |
 | ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------- |
 | `npm run api`     | `JEJAK_API_PORT=4174` | Hapi, autentikasi, sesi, profil, media, album, foto, Linimasa, jurnal, stiker dan pemeriksaan kesehatan |
-| `npm run dev`     | `JEJAK_PORT=4173`     | HTML, `/changes`, GET dan PUT `/api/archive` untuk skema `jejak`                                        |
-| `npm run preview` | `JEJAK_PORT=4173`     | HTML, `/changes` dan penyimpanan IndexedDB di browser                                                   |
+| `npm run dev`     | `JEJAK_PORT=4173`     | HTML, `/changes`, GET dan PUT `/api/archive` untuk skema `jejak`, serta `/api/maps`                     |
+| `npm run preview` | `JEJAK_PORT=4173`     | HTML, `/changes`, `/api/maps` dan penyimpanan IndexedDB di browser                                      |
 
 Pilih port berbeda untuk proses yang berjalan bersamaan. Port dikonfigurasi dalam rentang 1–65535. Setelah mengubah konfigurasi atau kode backend, mulai ulang proses. `scripts/config.cjs` memuat dotenv hanya di Node. `NODE_ENV`, koneksi, TLS dan pool mengikuti [konfigurasi Knex](database.md#persiapan). Lingkungan `test` memakai `TEST_DATABASE_URL` terpisah.
 
@@ -140,3 +140,11 @@ Strategi `session` di `auth/strategy.js` berlaku secara default. Hanya HTML apli
 `npm run test:api` memakai `server.inject` untuk kontrak HTTP, termasuk rute POST khusus tes untuk menguji parser JSON dan exception. Uji siklus hidup membuka port loopback dinamis. `npm run check` juga menjalankan tes tersebut. Jalankan `npm run test:db` dan `npm run test:postgres` dengan PostgreSQL di PATH untuk memeriksa readiness, migrasi dan pemulihan arsip pada klaster terisolasi.
 
 Tes dua akun di `scripts/auth.integration.js` menggunakan sesi, profil dan jurnal sintetis. `scripts/journals.integration.js` menguji rute produksi dengan cookie kedua akun, media privat, revisi serentak dan kegagalan transaksi. Uji browser tahap 8 mencakup ketiga mode penyimpanan.
+
+## Perjalanan
+
+`GET /api/v1/journey` mengembalikan `{ revision, places, visits, tracks }` milik sesi aktif. `PATCH /api/v1/journey` menerima `revision` terakhir serta `{ put, remove }` untuk setiap koleksi, maksimal 4 MiB dan 5.000 baris per koleksi. Semua perubahan dalam satu permintaan berhasil atau batal bersama, lalu revisi bertambah satu. Revisi lama menerima 409, referensi yang tidak dimiliki akun menerima 404. ID tempat, kunjungan dan lintasan dibuat klien dan unik per akun. Kontrak ini terpisah dari `GET /api/v1/timeline`, yang tetap berisi foto per bulan.
+
+## Peta
+
+`GET /api/v1/maps` mengembalikan kunci browser, Map ID dan ketersediaan rute. `POST /api/v1/maps/route` menerima `{ from: { lat, lon }, to: { lat, lon }, mode }` dan mengembalikan titik perkiraan rute. Keduanya memerlukan sesi, dan rute dibatasi 30 permintaan per menit per akun. Bila `JEJAK_MAPS_BROWSER_KEY` kosong, kuncinya kosong dan CSP halaman tidak berubah. Lihat [peta jalan](peta-daring.md).

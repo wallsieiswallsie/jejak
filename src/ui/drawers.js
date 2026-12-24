@@ -61,24 +61,26 @@ function syncPager() {
 }
 
 export function bindUiDrawers() {
-  byId('toggleLibrary').onclick = toggleLibrary;
+  byId('toggleLibrary').onclick = () => {
+    toggleLibrary();
+    byId('closeLibrary').focus({ preventScroll: true });
+  };
   byId('closeLibrary').onclick = () => {
     if (isDrawer()) libraryOpen = false;
     else leftCollapsed = true;
     syncDrawers();
+    byId('toggleLibrary').focus({ preventScroll: true });
   };
   byId('toggleInspector').onclick = () => {
-    if (isDrawer()) {
-      inspectorOpen = !inspectorOpen;
-      libraryOpen = false;
-    } else rightCollapsed = !rightCollapsed;
-    syncDrawers();
+    showInspector();
+    byId('closeInspector').focus({ preventScroll: true });
   };
   byId('closeInspector').onclick = () => {
     clearPhotoIntent();
     if (isDrawer()) inspectorOpen = false;
     else rightCollapsed = true;
     syncDrawers();
+    byId('toggleInspector').focus({ preventScroll: true });
   };
   byId('expandInspector').onclick = () => {
     inspectorExpanded = !inspectorExpanded;

@@ -1,0 +1,139 @@
+<main id="timelineView" class="timeline hidden">
+  <h1 class="earth-hidden">Linimasa</h1>
+  <div id="earthStage" class="earth-stage" data-mode="idle">
+    <div id="earthShadow" aria-hidden="true"></div>
+    <canvas id="earthGlobe" aria-hidden="true"></canvas>
+    <canvas id="earthBase" aria-hidden="true"></canvas>
+    <div id="earthMap" class="earth-map" aria-label="Peta Google" hidden></div>
+    <canvas id="earthPlan" aria-hidden="true"></canvas>
+    <div
+      id="earthSurface"
+      tabindex="0"
+      role="application"
+      aria-label="Bumi interaktif"
+      aria-describedby="earthHelp"
+    ></div>
+    <p id="earthHelp" class="earth-hidden">
+      Geser atau tekan tombol panah untuk memutar. Tekan plus atau minus untuk memperbesar. Semua
+      tempat juga tersedia di Daftar tempat.
+    </p>
+    <div id="earthPins"></div>
+    <div id="earthCards"></div>
+    <span id="earthPickMark" class="earth-pick-mark" aria-hidden="true" hidden></span>
+    <p id="earthStatus" class="earth-status" role="status" hidden></p>
+    <div id="earthLocal" class="earth-local" hidden>
+      <span id="earthScale"></span>
+      <div id="earthLayers"></div>
+      <span id="earthLocalText" role="status"></span>
+    </div>
+    <p id="earthCredit" class="earth-credit" hidden>
+      ©
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+        >OpenStreetMap contributors</a
+      >
+    </p>
+    <div class="earth-tools" role="group" aria-label="Kontrol bumi">
+      <button type="button" data-earth="zoomIn" aria-label="Perbesar" title="Perbesar">+</button
+      ><button type="button" data-earth="zoomOut" aria-label="Perkecil" title="Perkecil">−</button
+      ><button type="button" data-earth="north" aria-label="Utara di atas" title="Utara di atas">
+        <span aria-hidden="true">▲</span>U</button
+      ><button type="button" data-earth="all" class="earth-all" title="Lihat semua tempat">
+        Lihat semua
+      </button>
+    </div>
+    <div id="earthGap" class="earth-gap" hidden></div>
+    <aside id="earthPanel" class="earth-panel" aria-labelledby="earthPanelTitle" hidden></aside>
+    <div id="earthPick" class="earth-pick" hidden>
+      <p id="earthPickText" role="status">Sentuh titik kunjungan di bumi atau peta.</p>
+      <button type="button" class="btn outlined" data-earth="pickCancel">Batal</button
+      ><button type="button" class="btn green" data-earth="pickDone" disabled>Gunakan titik</button>
+    </div>
+    <div id="earthBar" class="earth-bar"></div>
+    <p id="earthLive" class="earth-hidden" aria-live="polite"></p>
+  </div>
+</main>
+<button id="timelineReturn" class="btn green timeline-return" type="button" hidden>
+  ← Kembali ke Linimasa
+</button>
+<dialog id="visitDialog" class="earth-dialog" aria-labelledby="visitHeading">
+  <form id="visitForm" method="dialog">
+    <div class="modalhead">
+      <h2 id="visitHeading">Tambah kunjungan</h2>
+      <button type="button" class="icon-btn" id="visitClose" aria-label="Tutup">×</button>
+    </div>
+    <label class="field">Tempat<select id="visitPlace"></select></label>
+    <fieldset id="visitPlaceFields">
+      <legend>Rincian tempat</legend>
+      <p id="visitPlaceNote" class="earth-hint"></p>
+      <label class="field">Nama tempat<input id="placeName" maxlength="120" /></label>
+      <label class="field">Wilayah (opsional)<input id="placeRegion" maxlength="120" /></label>
+      <div class="earth-pair">
+        <label class="field"
+          >Lintang<input id="placeLat" inputmode="decimal" placeholder="-6.9147" /></label
+        ><label class="field"
+          >Bujur<input id="placeLon" inputmode="decimal" placeholder="107.6025"
+        /></label>
+      </div>
+      <div class="earth-actions">
+        <button type="button" class="btn outlined" id="placePick">Pilih titik di peta</button
+        ><button type="button" class="btn outlined" id="placeHere">Gunakan lokasi saat ini</button>
+      </div>
+      <p id="placeSuggest" class="earth-hint" role="status"></p>
+    </fieldset>
+    <div id="visitFields">
+      <label class="field"
+        >Tanggal<input type="date" id="visitDate" min="1900-01-01" max="9999-12-31"
+      /></label>
+      <div class="earth-pair">
+        <label class="field">Jam datang (opsional)<input type="time" id="visitStart" /></label
+        ><label class="field">Jam pulang (opsional)<input type="time" id="visitEnd" /></label>
+      </div>
+      <label class="field checkbox-field"
+        ><input type="checkbox" id="visitNextDay" /> Pulang pada tanggal lain<input
+          type="date"
+          id="visitEndDate"
+          aria-label="Tanggal pulang"
+          max="9999-12-31"
+          hidden
+      /></label>
+      <label class="field">Zona waktu tempat<select id="visitZone"></select></label>
+      <label class="field"
+        >Catatan<textarea id="visitNote" rows="3" maxlength="2000"></textarea>
+      </label>
+      <details id="visitPhotosBox">
+        <summary>Foto dari arsip <span id="visitPhotoCount"></span></summary>
+        <input
+          type="search"
+          id="visitPhotoSearch"
+          placeholder="Cari nama foto"
+          aria-label="Cari nama foto"
+        />
+        <div id="visitPhotos" class="earth-photos"></div>
+      </details>
+      <details>
+        <summary>Jurnal terkait <span id="visitJournalCount"></span></summary>
+        <div id="visitJournals"></div>
+      </details>
+    </div>
+    <label class="field" id="placeMergeBox" hidden
+      >Gabungkan ke tempat lain<select id="placeMerge"></select
+    ></label>
+    <p id="visitError" class="earth-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn outlined" id="visitCancel">Batal</button
+      ><button type="submit" class="btn green" id="visitSave">Simpan kunjungan</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="reviewDialog" class="earth-dialog wide" aria-labelledby="reviewHeading">
+  <div class="modalhead">
+    <h2 id="reviewHeading"></h2>
+    <button type="button" class="icon-btn" id="reviewClose" aria-label="Tutup">×</button>
+  </div>
+  <div id="reviewBody"></div>
+  <p id="reviewError" class="earth-error" role="alert"></p>
+  <div class="dialog-actions" id="reviewActions"></div>
+</dialog>
+<div id="recordBadge" class="record-badge" role="status" hidden></div>
+<input type="file" id="timelineFile" accept=".json,application/json" hidden />
+<input type="file" id="metadataFile" accept="image/*" multiple hidden />

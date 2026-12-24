@@ -18,6 +18,8 @@ npm run check
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `tests/journal.test.js`     | Salinan state dan validitas jurnal contoh, penempatan foto dan stiker pribadi, ukuran halaman, dan escape nama foto.          |
 | `tests/albums.test.js`      | Hubungan album/sampul, penolakan siklus dan nilai invalid, serta lintasan album yang sangat dalam.                            |
+| `tests/street-map.test.js`  | Proyeksi dan titik kontrol, skala, data jalan luring, zoom pemberhentian dan perkiraan rute.                                  |
+| `tests/maps-server.test.js` | Konfigurasi kunci, CSP bernonce, validasi dan batas layanan rute.                                                             |
 | `tests/preview.test.js`     | Aset dalam HTML mandiri, kebocoran variabel Node, sintaks bundle, dan impor modul tanpa siklus.                               |
 | `tests/storage.test.js`     | Validasi cadangan, antrean tulis, kegagalan baca dan percobaan ulang.                                                         |
 | `tests/api.test.js`         | Kontrak Hapi, strategi sesi bawaan, validasi kredensial, CSRF, isolasi arsip, batas JSON, konfigurasi dan penghentian server. |
@@ -76,3 +78,11 @@ Jalankan M-01, M-03, M-07, M-08, dan M-10 pada browser target yang disepakati. U
 3. Skenario manual yang terkait perubahan lulus. Untuk rilis inti, seluruh M-01 sampai M-10 diperiksa.
 4. Cadangan sintetis dapat dipulihkan dan tetap ada setelah muat ulang; status simpan tidak menunjukkan kegagalan.
 5. Perubahan skema, bila ada, memenuhi prosedur di [model data dan cadangan](model-data-dan-cadangan.md).
+
+## Linimasa bumi
+
+`npm run test:timeline` memeriksa `preview.html` secara luring: keadaan awal, perjalanan contoh 12 Mei dan 15 Agustus 2026, filter, tur, seek, jeda, tab tersembunyi, tambah dan koreksi kunjungan, impor ulang, metadata foto, izin lokasi, rekaman, cadangan lama dan baru, titik kembar, garis tanggal, kembali dari jurnal, konteks WebGL yang hilang dan sepuluh kali keluar masuk. Pemeriksaan manual yang tetap diperlukan: kelancaran 3D pada GPU nyata, gestur cubit pada ponsel dan rekaman lokasi saat bergerak.
+
+Tur juga diperiksa lewat piksel kanvas: garis yang baru sebagian tergambar, garis penunjuk, seek mundur pada 0,5× dan 4×, perubahan ukuran, serta pembersihan saat keluar. Arsip sintetis `tests/fixtures/tour-photos.json` memuat foto sumber di urutan kedua, beberapa foto, kunjungan tanpa foto dan kunjungan ulang.
+
+`scripts/street-map.integration.js` ikut dalam perintah yang sama. Tes itu membaca piksel jalan di akhir tur, memilih titik lalu memuat ulang, memeriksa atribusi pada tiga ukuran layar, dan menjalankan versi server dengan SDK tiruan: izin, satu Map, selisih pin di bawah 2 px, kunci ditolak dan jaringan putus. Kelulusannya bukan bukti bahwa kunci Google milikmu sudah benar. Periksa itu sendiri dengan kunci asli: `Peta` dan `Satelit`, atribusi, serta perkiraan rute.

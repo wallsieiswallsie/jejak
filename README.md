@@ -31,11 +31,11 @@ Jalankan `npm run api` dan buka [JEJAK akun](http://127.0.0.1:4174/). Server Hap
 1. Pilih **Buat akun baru**, daftar dengan email dan kata sandi 15–128 karakter, lalu masuk. Atur nama tampilan atau keluar lewat **Akun** (di menu navigasi pada layar kecil).
 2. Saat akun kosong, pilih jurnal kosong, salinan contoh Bandung atau **Salin arsip lama ke akun**. Tunggu **Tersimpan di akun** sebelum keluar. Foto asli termasuk metadata dikirim ke akun saat diimpor.
 3. Jika koneksi gagal, biarkan tab terbuka dan pilih **Coba lagi**. Bila sesi berubah, masuk kembali dengan akun yang sama. Jika terjadi konflik, unduh cadangan pekerjaan di tab itu sebelum memuat ulang.
-4. Cadangan versi 3 menyertakan media dan dapat dipulihkan di HTML mandiri, `preview` atau `dev`. Mode akun tidak mengimpor cadangan atau arsip lokal secara otomatis.
+4. Cadangan versi 4 menyertakan media dan riwayat lokasi dan dapat dipulihkan di HTML mandiri, `preview` atau `dev`. Mode akun tidak mengimpor cadangan atau arsip lokal secara otomatis.
 
 ### Migrasi sukarela ke akun kosong
 
-Jalankan `npm run migrate` lalu `npm run api`. Di layar **Jurnal pertama**, pilih **Salin arsip lama ke akun**. JEJAK membaca IndexedDB hanya di profil browser, protokol, host dan port yang sama. Jika arsip berada di alamat lain atau file mandiri, unduh cadangan dari aplikasi asal lalu pilih JSON versi 2 atau 3.
+Jalankan `npm run migrate` lalu `npm run api`. Di layar **Jurnal pertama**, pilih **Salin arsip lama ke akun**. JEJAK membaca IndexedDB hanya di profil browser, protokol, host dan port yang sama. Jika arsip berada di alamat lain atau file mandiri, unduh cadangan dari aplikasi asal lalu pilih JSON versi 2, 3 atau 4.
 
 Periksa akun tujuan dan ringkasan, unduh cadangan sumber bila perlu, lalu pilih **Konfirmasi dan salin ke akun**. Tunggu hasil pemeriksaan dan buka arsip. Batas kiriman 64 MiB, gambar 10 MiB dan desain spread 1 MiB. Bila respons hilang, coba lagi dengan sumber yang sama. Data asal tetap utuh. Akun yang sudah berisi arsip atau media tidak bisa digabung atau ditimpa. Lihat [prosedur dan pemulihan](docs/migrasi-akun.md).
 
@@ -51,6 +51,10 @@ Tahap 6 menyediakan [API album dan foto](docs/album-dan-foto.md) di `/api/v1/alb
 
 Tahap 7 menyediakan [API jurnal, spread, item editor dan stiker pribadi](docs/jurnal-dan-editor.md) di `/api/v1/journals` dan `/api/v1/stickers`. Jalankan `npm run migrate` sebelum memulai ulang API untuk menambahkan revisi jurnal dan stiker. Setiap penyimpanan spread memakai revisi jurnal terakhir. Tab dengan revisi lama menerima 409.
 
+Peta jalan pusat Bandung ikut di dalam `preview.html`, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Google Maps untuk tempat lain hanya tersedia di versi server, sesudah kunci diisi di `.env` dan pengguna mengizinkannya. Lihat [peta jalan](docs/peta-daring.md).
+
+Linimasa memakai `GET` dan `PATCH /api/v1/journey` untuk tempat, kunjungan dan lintasan. Jalankan `npm run migrate` untuk menambahkan tabelnya. Lihat [Linimasa bumi](docs/linimasa-bumi.md).
+
 ## Perintah proyek
 
 | Perintah                                 | Fungsi                                                                                                        |
@@ -64,6 +68,8 @@ Tahap 7 menyediakan [API jurnal, spread, item editor dan stiker pribadi](docs/ju
 | `npm run media:cleanup`                  | Menghitung objek yatim tanpa menghapus. Lihat [prosedur pembersihan](docs/media.md#membersihkan-objek-yatim). |
 | `npm run preview`                        | Menjalankan server lokal dengan penyimpanan IndexedDB.                                                        |
 | `npm run test:postgres`                  | Menguji migrasi dan pemulihan di PostgreSQL sementara dengan initdb dan pg_ctl.                               |
+| `npm run test:timeline`                  | Menguji Linimasa bumi dan peta jalan di Chrome, dengan SDK peta tiruan.                                       |
+| `npm run vendor`                         | Membuat ulang pustaka browser di `src/vendor/` dari versi terkunci.                                           |
 | `npm run build`                          | Membuat ulang satu HTML mandiri dari source.                                                                  |
 | `npm run format`                         | Menyeragamkan format sumber dengan Prettier.                                                                  |
 | `npm test`                               | Menguji model jurnal, album, aset mandiri, dan hubungan antarmodul.                                           |

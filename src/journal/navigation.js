@@ -6,6 +6,7 @@ import { clearPhotoIntent } from '../photos/destination.js';
 import { abortReaderTurn } from '../reader/reader.js';
 import { byId } from '../shared/helpers.js';
 import { save } from '../storage/archive.js';
+import { resetTimeline } from '../timeline/stage.js';
 import { hideDrawers } from '../ui/drawers.js';
 import { render } from '../ui/render.js';
 
@@ -15,6 +16,7 @@ export function switchView(v) {
   abortReaderTurn();
   byId('readerExperience').hidden = true;
   session.view = v;
+  if (v === 'timeline') resetTimeline();
   session.albumView = null;
   byId('folderSearch').value = '';
   gallery.archiveSearch = '';

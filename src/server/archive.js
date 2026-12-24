@@ -1,6 +1,6 @@
 import { validateBackup } from '../model/core.js';
 
-const collections = ['journals', 'albums', 'photos', 'stickers'];
+const collections = ['journals', 'albums', 'photos', 'stickers', 'places', 'visits', 'tracks'];
 
 // Read all collections in a single snapshot, including their original array order.
 export async function readArchive(db) {

@@ -6,6 +6,10 @@
 @import './tools.css';
 @import './fonts.css';
 @import './albums.css';
+@import './themes.css';
+@import './garden.css';
+@import './theme-scenes.css';
+@import './timeline.css';
 
 .account-locked > :not(#accountGate) {
   visibility: hidden !important;

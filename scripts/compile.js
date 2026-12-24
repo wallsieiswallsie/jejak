@@ -18,31 +18,38 @@ function fontNotices() {
   return notices.join('\n\n').replaceAll('--', '- -');
 }
 
+export function validateBrowserInputs(inputs) {
+  for (const name of Object.keys(inputs)) {
+    const file = name.replaceAll('\\', '/');
+    if (
+      !file.startsWith('src/') ||
+      /^src\/(server|database)\//i.test(file) ||
+      /(^|\/)(?:\.env(?:\.[^/]*)?|node_modules|\.{1,2})(?:\/|$)/i.test(file)
+    ) {
+      throw new Error('Build browser hanya menerima modul klien dan aset dari src/.');
+    }
+  }
+}
+
 // Keep the client build independent of process.env, including variables set by the shell.
-export function compile({ account = false } = {}) {
+// `online` menyertakan adapter peta daring. Hanya server yang memakainya, bukan preview.html.
+export function compile({ account = false, online = account } = {}) {
+  const entry = account ? 'src/account/main.js' : online ? 'src/main-online.js' : 'src/main.js';
   const { outputFiles, metafile } = buildSync({
     absWorkingDir: root,
-    entryPoints: [account ? 'src/account/main.js' : 'src/main.js', 'src/styles/main.css'],
+    entryPoints: [entry, 'src/styles/main.css'],
     outdir: 'dist',
     bundle: true,
     platform: 'browser',
     format: 'iife',
     charset: 'utf8',
     target: 'es2022',
+    minifyWhitespace: true, // menjaga preview.html di bawah batas 26 MB
     write: false,
     metafile: true,
-    loader: { '.woff2': 'dataurl', '.ttf': 'dataurl', '.png': 'dataurl' },
+    loader: { '.woff2': 'dataurl', '.ttf': 'dataurl', '.png': 'dataurl', '.webp': 'dataurl' },
   });
-  for (const file of Object.keys(metafile.inputs)) {
-    if (
-      !file.startsWith('src/') ||
-      file.startsWith('src/server/') ||
-      file.startsWith('src/database/') ||
-      /(^|\/)\.env(?:\.|$)/.test(file)
-    ) {
-      throw new Error('Build browser hanya menerima modul klien dan aset dari src/.');
-    }
-  }
+  validateBrowserInputs(metafile.inputs);
   const script = outputFiles.find((file) => file.path.endsWith('.js')).text;
   const css = outputFiles.find((file) => file.path.endsWith('.css')).text;
   const shell = read('shell.html.in').replace(

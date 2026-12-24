@@ -17,12 +17,20 @@ const tables = [
   'journal_items',
   'journal_spreads',
   'journals',
+  'journey_revisions',
   'media_assets',
   'photos',
+  'places',
   'sessions',
   'stickers',
+  'tracks',
   'users',
+  'visit_journals',
+  'visit_photos',
+  'visits',
 ];
+// Tanpa ID publik sendiri: tautan kunjungan dan revisi per pemilik.
+const links = ['journey_revisions', 'visit_journals', 'visit_photos'];
 
 function run(script) {
   execFileSync(process.execPath, [process.env.npm_execpath, 'run', script, '--', '--env', 'test'], {
@@ -137,7 +145,7 @@ test('Knex pada klaster PostgreSQL sekali pakai', { timeout: 300000 }, async (t)
       'reset_photo_cover',
       'touch_updated_at',
     ]);
-    for (const table of tables) {
+    for (const table of tables.filter((name) => !links.includes(name))) {
       const columns = initial.columns.filter((c) => c.table_name === table);
       assert.ok(columns.some((c) => c.column_name === 'id' && c.data_type === 'integer'));
       for (const key of ['created_at', 'updated_at']) {
@@ -163,8 +171,27 @@ test('Knex pada klaster PostgreSQL sekali pakai', { timeout: 300000 }, async (t)
     t.diagnostic(`${initial.columns.length} kolom dan ${initial.indexes.length} indeks`);
     run('migrate');
     assert.deepEqual(await history(db), files);
+    // Riwayat yang sudah terisi tidak boleh hilang karena rollback.
+    const [owner] = await db('life_archive.users')
+      .insert({ public_id: 'rollback' })
+      .returning('id');
+    const row = { user_id: owner.id, public_id: 'p', name: 'Tempat', lat: 0, lon: 0 };
+    await db('life_archive.places').insert(row);
+    await assert.rejects(db.migrate.down(), /sudah terisi/);
+    await db('life_archive.places').delete();
+    await db('life_archive.users').where({ id: owner.id }).delete();
     run('migrate:down');
     assert.deepEqual(await history(db), files.slice(0, -1));
+    assert.equal(await db.schema.withSchema(schema).hasTable('visits'), false);
+    assert.equal(await db.schema.withSchema(schema).hasTable('journey_revisions'), false);
+    await db('jejak.places').insert({ document: { id: 'p' }, position: 1 });
+    await assert.rejects(db.migrate.down(), /sudah terisi/);
+    await db('jejak.places').delete();
+    run('migrate:down');
+    assert.equal(await db.schema.withSchema('jejak').hasTable('visits'), false);
+    assert.equal(await db.schema.withSchema('jejak').hasTable('archive'), true);
+    run('migrate:down');
+    assert.deepEqual(await history(db), files.slice(0, -3));
     assert.equal(await db.schema.withSchema(schema).hasTable('archive_imports'), false);
     run('migrate:down');
     for (const table of ['journals', 'stickers']) {
@@ -179,7 +206,7 @@ test('Knex pada klaster PostgreSQL sekali pakai', { timeout: 300000 }, async (t)
     );
     run('migrate:down');
     run('migrate:down');
-    assert.deepEqual(await history(db), files.slice(0, -3));
+    assert.deepEqual(await history(db), files.slice(0, -5));
     assert.equal(await db.schema.withSchema(schema).hasColumn('users', 'email'), false);
     assert.equal(await db.schema.withSchema(schema).hasTable('sessions'), false);
     assert.equal(await db.schema.withSchema(schema).hasTable('auth_limits'), false);
@@ -201,8 +228,7 @@ test('Knex pada klaster PostgreSQL sekali pakai', { timeout: 300000 }, async (t)
       await db('life_archive.users').orderBy('id'),
       legacy.map((row) => ({ ...row, email: null, password_hash: null })),
     );
-    run('migrate:up');
-    run('migrate:up');
+    for (let i = 0; i < 4; i++) run('migrate:up');
     assert.deepEqual(await history(db), files);
     assert.equal(await db.schema.withSchema('jejak').hasTable('archive'), true);
     run('migrate:rollback');

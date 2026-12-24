@@ -34,7 +34,7 @@
     <div id="migrationSources">
       <p id="migrationOrigin"></p>
       <button id="chooseMigration" class="btn outlined full">
-        Pilih cadangan JSON versi 2 atau 3
+        Pilih cadangan JSON versi 2, 3 atau 4
       </button>
       <input type="file" id="migrationFile" accept=".json,application/json" hidden />
     </div>

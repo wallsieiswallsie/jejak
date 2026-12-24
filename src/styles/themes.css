@@ -1,0 +1,245 @@
+/* Reading scenery shared by every theme. Active only on a landscape desktop screen. */
+.reader-scenery,
+.reader-theme {
+  display: none;
+}
+.reader-actions {
+  display: contents;
+}
+@media screen and (min-width: 1200px) and (orientation: landscape) {
+  body.read-mode .reader-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+  }
+  body.read-mode .reader-theme {
+    display: block;
+    position: relative;
+    z-index: 5;
+    font-size: 13px;
+    color: #314939;
+  }
+  #readerThemeButton {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: inherit;
+    min-height: 40px;
+    cursor: pointer;
+  }
+  #readerThemeButton::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  #readerThemeButton[aria-expanded='true']::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+  #readerThemePanel:not([hidden]) {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    width: 368px;
+    max-height: calc(100dvh - 112px);
+    overflow: auto;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    background: #fffdf7;
+    border: 1px solid #d8d6cb;
+    border-radius: 14px;
+    box-shadow: 0 12px 38px #1b211b40;
+    padding: 14px;
+  }
+  #readerThemePanel legend {
+    float: left;
+    grid-column: 1/-1;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .reader-theme label {
+    position: relative;
+    cursor: pointer;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .reader-theme label:hover {
+    background: #f0eddf;
+  }
+  .reader-theme input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .reader-theme img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+  .reader-theme label span {
+    display: block;
+    padding: 6px 0;
+  }
+  .reader-theme label:has(:checked) {
+    background: #304c39;
+    color: white;
+    border-color: #304c39;
+  }
+  .reader-theme input:checked ~ span::after {
+    content: '✓';
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    border-radius: 50%;
+    color: #304c39;
+    background: #fffdf7;
+    width: 23px;
+    line-height: 23px;
+    font-size: 16px;
+    pointer-events: none;
+  }
+  body.read-mode .reader-scenery {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    contain: strict;
+    pointer-events: none;
+    user-select: none;
+  }
+  /* Dark ring between two pale ones, so it reads on night and daylight photographs alike. */
+  body.read-mode .reader-theme label:has(:focus-visible),
+  body.theme-on .reader-experience button:focus-visible {
+    outline: 3px solid #1c3326;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 7px #fffaf0;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .scene [hidden] {
+    display: none !important;
+  }
+
+  body.theme-on {
+    --scene-contact: 0 1px 4px #2b1f1299;
+    --scene-cast: 12px 20px 38px #2b1f1261;
+    --scene-pad: #fbf6e9eb;
+    --scene-pad-glow: #fbf6e97a;
+    --scene-ink: #46543f;
+    --scene-title: var(--ink);
+    --scene-track: #d3d1bd;
+    --scene-fill: #55734f;
+  }
+  body[data-scene='rain-cafe'] {
+    --scene-contact: 0 2px 5px #0d0704b3;
+    --scene-cast: 18px 24px 46px #0d070499;
+    --scene-pad: #f4eadaeb;
+    --scene-pad-glow: #f4eada66;
+    --scene-ink: #4d4031;
+  }
+  body[data-scene='morning-coast'] {
+    --scene-contact: 0 1px 3px #6b563a80;
+    --scene-cast: 3px 22px 30px #6b563a59;
+    --scene-pad: #fffaf0eb;
+    --scene-pad-glow: #fffaf07a;
+    --scene-ink: #475360;
+  }
+  body[data-scene='sunset-train'] {
+    --scene-contact: 0 1px 4px #3a1a0899;
+    --scene-cast: 30px 14px 44px #3a1a0880;
+    --scene-pad: #fdf0dceb;
+    --scene-pad-glow: #fdf0dc70;
+    --scene-ink: #5a4128;
+  }
+  body[data-scene='firefly-camp'] {
+    --scene-contact: -2px 0 9px #ffb45a59;
+    --scene-cast: 30px 12px 54px #000000b3;
+    --scene-pad: #1d2420eb;
+    --scene-pad-glow: #1d242080;
+    --scene-ink: #e6dfca;
+    --scene-title: #fff6df;
+    --scene-track: #4a5248;
+    --scene-fill: #e2b566;
+  }
+  body[data-scene='analog-archive'] {
+    --scene-contact: 0 2px 4px #2a080499;
+    --scene-cast: 18px 22px 40px #2a080480;
+    --scene-pad: #fbeee4eb;
+    --scene-pad-glow: #fbeee466;
+    --scene-ink: #5b3a30;
+  }
+  body.theme-on #readerTitle {
+    color: var(--scene-title);
+  }
+  /* Controls and book keep their size and position. Pads are painted behind them only. */
+  body.read-mode.theme-on .workspace {
+    position: relative;
+    z-index: 1;
+  }
+  body.theme-on .reader-header > div:first-child,
+  body.theme-on .reader-navigation {
+    position: relative;
+    isolation: isolate;
+  }
+  body.theme-on .reader-header > div:first-child::before,
+  body.theme-on .reader-navigation::before {
+    content: '';
+    position: absolute;
+    inset: -7px -12px;
+    z-index: -1;
+    border-radius: 16px;
+    background: var(--scene-pad);
+    box-shadow: 0 0 14px 5px var(--scene-pad-glow);
+  }
+  body.theme-on .reader-navigation::before {
+    inset: -5px -18px -30px;
+  }
+  body.theme-on .reader-instruction {
+    position: relative;
+  }
+  body.theme-on .reader-header :is(.breadcrumb, .breadcrumb *, p),
+  body.theme-on :is(.reader-position, .reader-instruction) {
+    color: var(--scene-ink);
+  }
+  body.theme-on .reader-progress {
+    background: var(--scene-track);
+  }
+  body.theme-on .reader-progress span {
+    background: var(--scene-fill);
+  }
+  /* Replaces the default cover shadow: thin contact, then a soft one away from the sun. */
+  body.theme-on .reader-stage::before {
+    box-shadow: var(--scene-contact), var(--scene-cast);
+  }
+  /* A two-tone ring stays visible on dark and pale photographs. */
+  body.theme-on .reader-stage:focus-visible {
+    outline-color: transparent;
+  }
+  body.theme-on .reader-stage:focus-visible::before {
+    box-shadow:
+      0 0 0 3px #1c3326,
+      0 0 0 6px #fffaf0,
+      0 0 0 8px #1c3326,
+      var(--scene-cast);
+  }
+}

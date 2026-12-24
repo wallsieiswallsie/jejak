@@ -372,3 +372,12 @@ Rollback bisa menghapus data. Cadangkan database dan verifikasi target lebih dah
 ## Referensi resmi
 
 Lihat [instalasi Knex](https://knexjs.org/guide/), [migrasi dan seed](https://knexjs.org/guide/migrations.html), [Schema Builder](https://knexjs.org/guide/schema-builder.html), [Query Builder](https://knexjs.org/guide/query-builder.html) dan [transaksi](https://knexjs.org/guide/transactions.html). Untuk koneksi dan tipe data gunakan [TLS pg](https://node-postgres.com/features/ssl), [tipe pg](https://node-postgres.com/features/types), [constraint PostgreSQL 17](https://www.postgresql.org/docs/17/ddl-constraints.html) dan [visibilitas trigger](https://www.postgresql.org/docs/17/trigger-datachanges.html). Konfigurasi paket mengikuti [Node.js](https://nodejs.org/api/packages.html) dan [npm install](https://docs.npmjs.com/cli/v10/commands/npm-install/).
+
+## Tabel perjalanan
+
+| Urutan | Perintah pembuatan                               | Berkas                                                                                                          | Isi                                           |
+| ------ | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 14     | `npm run migrate:make -- create_local_journey`   | [20261223124808_create_local_journey.js](../src/database/migrations/20261223124808_create_local_journey.js)     | `places`, `visits`, `tracks` JSONB di `jejak` |
+| 15     | `npm run migrate:make -- create_account_journey` | [20261223124809_create_account_journey.js](../src/database/migrations/20261223124809_create_account_journey.js) | Tabel relasional perjalanan di `life_archive` |
+
+Pada `life_archive`, kunci gabungan `(user_id, id)` mencegah kunjungan menunjuk tempat, foto atau jurnal akun lain. `visit_photos` dan `visit_journals` ikut terhapus bersama salah satu sisinya, sedangkan foto dan jurnal tidak ikut terhapus bersama kunjungan. `visits` menyimpan instan UTC dan zona, atau tanggal saja tanpa jam. `journey_revisions` menyimpan revisi per pemilik. Rollback kedua migrasi ditolak selama tabelnya berisi data.

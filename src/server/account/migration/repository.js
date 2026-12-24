@@ -3,6 +3,7 @@ import Boom from '@hapi/boom';
 import { ownedRows, sessionUserId } from '../ownership.js';
 import { saveItems } from '../journals/items.js';
 import { readSpreads } from '../journals/repository.js';
+import { putPlaces, putTracks, putVisits } from '../journey/repository.js';
 import { imports } from './media.js';
 
 export function receipt(db, credentials) {
@@ -12,7 +13,15 @@ export function receipt(db, credentials) {
 }
 
 export async function emptyAccount(db, credentials) {
-  for (const table of ['journals', 'albums', 'photos', 'stickers', 'media_assets']) {
+  for (const table of [
+    'journals',
+    'albums',
+    'photos',
+    'stickers',
+    'media_assets',
+    'places',
+    'tracks',
+  ]) {
     if (await ownedRows(db, table, credentials).first('id')) return false;
   }
   return true;
@@ -102,6 +111,9 @@ export async function insertArchive(trx, credentials, state, assets) {
     }));
     if (!isDeepStrictEqual(saved, expected)) throw Boom.serverUnavailable();
   }
+  await putPlaces(trx, credentials, state.places ?? []);
+  await putVisits(trx, credentials, state.visits ?? []);
+  await putTracks(trx, credentials, state.tracks ?? []);
 }
 
 export async function finishImport(trx, credentials, id, digest, state, summary, mediaCount) {
@@ -113,6 +125,9 @@ export async function finishImport(trx, credentials, id, digest, state, summary,
     photos: summary.photos,
     stickers: summary.stickers,
     media_assets: mediaCount,
+    places: summary.places,
+    visits: summary.visits,
+    tracks: summary.tracks,
   })) {
     const row = await ownedRows(trx, table, credentials).count('* as total').first();
     if (Number(row.total) !== n) throw Boom.serverUnavailable();

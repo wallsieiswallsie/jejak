@@ -72,4 +72,4 @@ Periksa pasangan database dan penyimpanan serta cadangannya sebelum menghapus ap
 
 Pemindaian hanya menangani kunci JEJAK yang valid. Setiap kandidat harus lebih tua dari 24 jam, bebas dari kunci transaksi unggahan dan tidak terdaftar pada pemilik mana pun. Baris media yang belum ditautkan ke album, foto atau stiker tetap dipertahankan. Tugas ini tidak menghapus metadata. Tidak ada pembersihan berkala otomatis.
 
-Cadangkan database akun dan direktori atau bucket bersama pada titik konsisten. Saat pemulihan, kembalikan keduanya sebelum membuka API dan periksa beberapa unduhan sebagai pemilik. Ekspor akun versi 3 memuat gambar dalam data URL untuk pemulihan lokal. Ekspor tidak memuat sesi atau metadata internal server.
+Cadangkan database akun dan direktori atau bucket bersama pada titik konsisten. Saat pemulihan, kembalikan keduanya sebelum membuka API dan periksa beberapa unduhan sebagai pemilik. Ekspor akun versi 4 memuat gambar dalam data URL untuk pemulihan lokal. Ekspor tidak memuat sesi atau metadata internal server.

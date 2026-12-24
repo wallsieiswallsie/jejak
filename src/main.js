@@ -14,9 +14,11 @@ import { bindPhotosPlacement } from './photos/placement.js';
 import { bindPhotosPreview } from './photos/preview.js';
 import { bindReaderControls } from './reader/controls.js';
 import { bindReader } from './reader/reader.js';
+import { bindThemes } from './reader/themes.js';
 import { bindStickersStudio } from './stickers/studio.js';
 import { bindStorageArchive, start } from './storage/archive.js';
 import { bindStorageBackup } from './storage/backup.js';
+import { bindTimeline } from './timeline/events.js';
 import { bindUiCommands } from './ui/commands.js';
 import { bindUiDrawers } from './ui/drawers.js';
 import { bindUiMenu } from './ui/menu.js';
@@ -26,6 +28,7 @@ export function mount(account) {
   bindJournalCommands();
   bindReader();
   bindReaderControls();
+  bindThemes();
   bindPhotosPlacement();
   bindPhotosArchive();
   bindPhotosArchiveEvents();
@@ -43,6 +46,7 @@ export function mount(account) {
   bindUiMenu();
   bindFontsPicker();
   bindFolders();
+  bindTimeline();
 
   return start(render, account);
 }

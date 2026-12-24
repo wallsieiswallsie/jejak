@@ -1,5 +1,7 @@
 import { readArchive, writeArchive } from './archive.js';
 
+// Koleksi yang boleh dilewati klien bila tidak berubah sejak revisi terakhir.
+const reusable = ['albums', 'photos', 'stickers', 'places', 'visits', 'tracks'];
 const maxBytes = 64 * 1024 * 1024;
 
 async function readBody(req) {
@@ -42,10 +44,7 @@ export async function archiveApi(req, res, db) {
         !Array.isArray(body.reuse) ||
         !body.state ||
         !body.revision ||
-        body.reuse.some(
-          (key) =>
-            !['albums', 'photos', 'stickers'].includes(key) || Object.hasOwn(body.state, key),
-        )
+        body.reuse.some((key) => !reusable.includes(key) || Object.hasOwn(body.state, key))
       )
         return res.writeHead(400).end();
       if (body.reuse.length) {
