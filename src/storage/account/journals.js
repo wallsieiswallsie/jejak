@@ -1,4 +1,4 @@
-import { changes, remoteId, removeMissing } from './changes.js';
+import { changes, remoteId, removeRecords } from './changes.js';
 
 const theme = ({ name, cover, paper, pageColor }) => ({ name, cover, paper, pageColor });
 const pathFor = (id) => 'journals/' + encodeURIComponent(id);
@@ -95,9 +95,9 @@ export function accountJournals(request, photos, stickers) {
   return {
     records,
     read,
-    async write(journals) {
+    async write(journals, removed) {
       for (const j of journals) await writeJournal(j);
-      await removeMissing(request, 'journals', records, journals);
+      await removeRecords(request, 'journals', records, removed);
     },
   };
 }

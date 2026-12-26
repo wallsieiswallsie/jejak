@@ -1,6 +1,7 @@
 import { setSelection } from '../editor/selection.js';
 import { copyState } from './core.js';
 import { dropMissingLinks } from './journey.js';
+import { trackRemovals } from './removals.js';
 import { session, storage } from './session.js';
 import { resetArchiveSelection } from '../photos/archive.js';
 import { save } from '../storage/archive.js';
@@ -16,8 +17,10 @@ export function checkpoint() {
 export function change(fn, { refresh = true, remember = true } = {}) {
   if (storage.loadingArchive) return;
   if (remember) checkpoint();
-  fn();
-  dropMissingLinks(session.state);
+  trackRemovals(() => {
+    fn();
+    dropMissingLinks(session.state);
+  });
   save();
   if (refresh) render();
 }
@@ -25,7 +28,7 @@ export function change(fn, { refresh = true, remember = true } = {}) {
 export function undo() {
   if (session.undoStack.length) {
     session.redoStack.push(copyState(session.state));
-    session.state = session.undoStack.pop();
+    trackRemovals(() => (session.state = session.undoStack.pop()));
     session.pageTarget = session.state.leafSide === 1 ? 1 : 0;
     setSelection([]);
     resetArchiveSelection();
@@ -38,7 +41,7 @@ export function undo() {
 export function redo() {
   if (session.redoStack.length) {
     session.undoStack.push(copyState(session.state));
-    session.state = session.redoStack.pop();
+    trackRemovals(() => (session.state = session.redoStack.pop()));
     session.pageTarget = session.state.leafSide === 1 ? 1 : 0;
     setSelection([]);
     resetArchiveSelection();

@@ -7,6 +7,7 @@ import { journal, photo, spread, stickerAssets } from '../model/queries.js';
 import { gallery, session } from '../model/session.js';
 import { photoMarkup } from '../photos/markup.js';
 import { byId, escapeHtml, queryAll } from '../shared/helpers.js';
+import { imageSource } from '../shared/media.js';
 
 function layerPanel() {
   const list = getSelected(),
@@ -90,9 +91,9 @@ function stickerGallery() {
               (a) =>
                 '<div class="sticker-asset"><button data-pick-sticker="' +
                 escapeHtml(a.id) +
-                '"><img src="' +
-                escapeHtml(a.data) +
-                '" alt="' +
+                '"><img ' +
+                imageSource(a.data) +
+                ' alt="' +
                 escapeHtml(a.name) +
                 '"><span>' +
                 escapeHtml(a.name) +

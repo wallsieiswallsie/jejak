@@ -1,3 +1,5 @@
+import { problemCode, problemMessage } from './storage/errors.js';
+
 const errors = {
   400: ['BAD_REQUEST', 'Permintaan tidak valid.'],
   401: ['UNAUTHORIZED', 'Kredensial tidak valid atau sesi tidak aktif.'],
@@ -21,10 +23,14 @@ export function formatResponse(request, h) {
   if (response.isBoom) {
     // Keep Hapi's status and HTTP headers, never return exception details.
     const { output } = response;
-    const [code, message] =
-      output.statusCode === 409 && response.data === 'EMAIL_UNAVAILABLE'
-        ? ['EMAIL_UNAVAILABLE', 'Email tidak tersedia.']
-        : (errors[output.statusCode] ?? errors[output.statusCode >= 500 ? 500 : 400]);
+    const known = problemCode(response);
+    let entry = errors[output.statusCode] ?? errors[output.statusCode >= 500 ? 500 : 400];
+    if (known) entry = [known, problemMessage(known)];
+    else if (output.statusCode === 409 && response.data === 'EMAIL_UNAVAILABLE')
+      entry = ['EMAIL_UNAVAILABLE', 'Email tidak tersedia.'];
+    const [code, message] = entry;
+    if (response.retryAfter)
+      output.headers['retry-after'] ??= String(Math.ceil(response.retryAfter));
     output.payload = { success: false, error: { code, message } };
     output.headers['cache-control'] = 'no-store';
   } else {

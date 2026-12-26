@@ -6,6 +6,17 @@ import { s3Storage } from './s3.js';
 
 const project = fileURLToPath(new URL('../../../../../', import.meta.url));
 
+// Driver utama menerima unggahan server. Driver lain, bila dikonfigurasi, hanya membaca media lama.
+export function createStorages(env = process.env) {
+  const main = createStorage(env);
+  const others = {};
+  if (main.provider === 's3' && env.JEJAK_MEDIA_DIR)
+    others.local = createStorage({ ...env, JEJAK_MEDIA_DRIVER: 'local' });
+  if (main.provider === 'local' && env.JEJAK_S3_BUCKET)
+    others.s3 = createStorage({ ...env, JEJAK_MEDIA_DRIVER: 's3' });
+  return { main, others };
+}
+
 export function createStorage(env = process.env) {
   const mode = env.NODE_ENV || 'development';
   const dev = ['development', 'test'].includes(mode);

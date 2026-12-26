@@ -184,7 +184,10 @@ test('Perjalanan akun hanya mengirim baris berubah dan melanjutkan sesudah gagal
   calls.length = 0;
   state.visits = [];
   state.places = [];
+  // Baris yang tidak ada di klien bukan perintah hapus. Hanya ID eksplisit yang dilepas.
   await store.write(state);
+  assert.deepEqual(calls, []);
+  await store.write(state, { visits: ['v1'], places: ['p1', 'p2'] });
   assert.deepEqual(calls, [
     { revision: 6, visits: { remove: ['v1'] } },
     { revision: 7, places: { remove: ['p1', 'p2'] } },

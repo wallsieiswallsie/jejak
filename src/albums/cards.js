@@ -1,5 +1,6 @@
 import { albumChildren, albumPath, albumPhotos, albumStyle, albumTone } from './queries.js';
 import { photoMarkup } from '../photos/markup.js';
+import { library, photoCount } from '../model/library.js';
 import { escapeHtml } from '../shared/helpers.js';
 
 function albumArt(a) {
@@ -24,7 +25,7 @@ export function albumCover(a, list = albumPhotos(a.id)) {
         data: a.coverImage,
         name: a.name,
       }
-    : list.find((p) => p.id === a.coverPhoto) || list[0];
+    : list.find((p) => p.id === a.coverPhoto) || (library.complete ? list[0] : null);
   return (
     '<div class="folder-image" style="' +
     albumStyle(a) +
@@ -40,11 +41,13 @@ export function albumCover(a, list = albumPhotos(a.id)) {
   );
 }
 
+// Selama daftar foto masih dimuat, jumlahnya memakai hitungan server.
 export const albumCount = (n, k) => n + ' foto' + (k ? ' · ' + k + ' subalbum' : '');
 
 export function albumCard(a, searching) {
   const list = albumPhotos(a.id),
     count = albumChildren(a.id).length,
+    total = photoCount(a.id, list.length),
     id = escapeHtml(a.id),
     name = escapeHtml(a.name);
   return (
@@ -55,13 +58,13 @@ export function albumCard(a, searching) {
     '" aria-label="Buka ' +
     name +
     ', ' +
-    albumCount(list.length, count) +
+    albumCount(total, count) +
     '">' +
     albumCover(a, list) +
     '<span class="folder-name">' +
     name +
     '</span><span class="folder-count">' +
-    albumCount(list.length, count) +
+    albumCount(total, count) +
     '</span>' +
     (searching
       ? '<span class="folder-path">' + escapeHtml(albumPath(a.parentId)) + '</span>'

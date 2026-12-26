@@ -13,7 +13,7 @@ Dokumen ini mendeskripsikan bentuk data yang digunakan saat ini. Ini bukan kontr
 | Cadangan unduhan           | JSON `{ "version": 3, "state": ... }`.                             |
 | Pemulihan yang diterima    | Versi cadangan `2` dan `3`, jika `state` lolos `validateBackup()`. |
 
-Mode akun membaca data relasional melalui Hapi. Adapter memuat foto, miniatur, sampul dan stiker sebagai data URL dalam memori untuk editor dan ekspor portabel versi 4. ID sesi, revisi dan peta aset berada di luar state. Penggantian arsip melalui JSON tersedia pada dua mode lokal. [Migrasi akun](migrasi-akun.md) menerima salinan dari IndexedDB atau JSON versi 2 dan 3 dengan konfirmasi pada akun kosong.
+Mode akun membaca data relasional melalui Hapi. Selama berjalan, state memuat referensi `jejak-media:<uuid>`, bukan gambar. Ekspor portabel versi 4 mengambil setiap gambar asli dari tempatnya dan menulisnya sebagai data URL, sehingga berkas cadangan tetap berdiri sendiri. Bila ada gambar yang tidak dapat dibaca, berkas ditandai tidak lengkap beserta daftarnya. ID sesi, revisi dan peta aset berada di luar state. Penggantian arsip melalui JSON tersedia pada dua mode lokal. [Migrasi akun](migrasi-akun.md) menerima salinan dari IndexedDB atau JSON versi 2 dan 3 dengan konfirmasi pada akun kosong.
 
 ## Skema PostgreSQL
 

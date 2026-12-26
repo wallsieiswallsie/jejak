@@ -1,7 +1,10 @@
 import { demoAlbum } from '../../model/defaults.js';
-import { changes, remoteId, removeMissing } from './changes.js';
+import { library, setPosition } from '../../model/library.js';
+import { mediaId, mediaRef } from '../../shared/media.js';
+import { changes, remoteId, removeRecords } from './changes.js';
 import { accountMedia } from './media.js';
 
+const firstPage = 30;
 const path = (collection, row) => collection + '/' + encodeURIComponent(row.public_id);
 
 export function accountGallery(request) {
@@ -9,53 +12,122 @@ export function accountGallery(request) {
     photos = new Map(),
     stickers = new Map();
   const media = accountMedia(request);
-  async function read() {
+  let cursor = null;
+  function place(p) {
+    library.places.set(p.public_id, {
+      storage: p.storage,
+      status: p.storage_status,
+      linked: p.linked,
+    });
+    for (const id of [p.media_asset_id, p.thumbnail_asset_id, p.preview_asset_id])
+      if (id) library.cloud[p.storage === 'gcs' ? 'add' : 'delete'](id);
+  }
+
+  function photoState(p) {
+    photos.set(p.public_id, p);
+    setPosition(p.public_id, p.position);
+    place(p);
+    const photo = {
+      id: p.public_id,
+      name: p.name,
+      date: p.photo_date,
+      album: p.album_id ?? '',
+      isDemo: p.is_demo,
+    };
+    if (p.is_demo) photo.sample = p.sample;
+    else {
+      photo.fileDate = p.file_date;
+      photo.dateSource = p.date_source;
+      for (const [key, value] of Object.entries(media.photoFields(p)))
+        if (value) photo[key] = value;
+    }
+    return photo;
+  }
+
+  const fresh = (rows) => rows.filter((p) => !photos.has(p.public_id)).map(photoState);
+  async function byIds(ids) {
+    const rows = [];
+    for (let i = 0; i < ids.length; i += 100)
+      rows.push(
+        ...(await request(
+          'photos?ids=' +
+            ids
+              .slice(i, i + 100)
+              .map(encodeURIComponent)
+              .join(','),
+        )),
+      );
+    return rows;
+  }
+
+  // Halaman pertama dan foto yang dirujuk jurnal, sampul atau kunjungan cukup untuk membuka arsip.
+  // Tidak ada byte gambar yang dibaca di sini.
+  async function read(referenced = []) {
     const state = { albums: [], photos: [], stickers: [] };
-    for (const a of await request('albums')) {
+    const [albumRows, page, stickerRows] = await Promise.all([
+      request('albums'),
+      request('photos?limit=' + firstPage),
+      request('stickers'),
+    ]);
+    for (const a of albumRows) {
       albums.set(a.public_id, a);
+      library.counts.set(a.public_id, Number(a.photo_count));
       state.albums.push({
         id: a.public_id,
         name: a.name,
         tone: a.tone,
         parentId: a.parent_id,
         coverPhoto: a.cover_photo_id,
-        coverImage: a.cover_asset_id ? await media.load('cover', a.cover_asset_id) : null,
+        coverImage: mediaRef(a.cover_asset_id) ?? null,
         coverX: a.cover_x,
         coverY: a.cover_y,
         coverZoom: a.cover_zoom,
       });
     }
-    const rows = await request('photos');
-    if (albums.has(demoAlbum.id)) rows.push(...(await request('photos?album_id=' + demoAlbum.id)));
-    for (const p of rows.sort((a, b) => a.position - b.position)) {
-      photos.set(p.public_id, p);
-      const photo = {
-        id: p.public_id,
-        name: p.name,
-        date: p.photo_date,
-        album: p.album_id ?? '',
-        isDemo: p.is_demo,
-      };
-      if (p.is_demo) photo.sample = p.sample;
-      else {
-        photo.fileDate = p.file_date;
-        photo.dateSource = p.date_source;
-        photo.data = await media.load('photo', p.media_asset_id, p.thumbnail_asset_id);
-        if (p.thumbnail_asset_id) photo.thumb = await media.read(p.thumbnail_asset_id);
-      }
-      state.photos.push(photo);
-    }
-    for (const s of await request('stickers')) {
+    // Server versi lama mengirim seluruh daftar sekaligus.
+    const {
+      items,
+      next_cursor = null,
+      total = items?.length,
+    } = Array.isArray(page) ? { items: page, total: page.length } : page;
+    cursor = next_cursor;
+    library.total = total;
+    library.complete = !cursor;
+    library.loaded = items.length;
+    library.failed = false;
+    state.photos.push(...fresh(items));
+    const wanted = new Set([
+      ...referenced,
+      ...albumRows.map((a) => a.cover_photo_id).filter(Boolean),
+    ]);
+    state.photos.push(...fresh(await byIds([...wanted].filter((id) => !photos.has(id)))));
+    if (albums.has(demoAlbum.id))
+      state.photos.push(...fresh(await request('photos?album_id=' + demoAlbum.id)));
+    state.photos.sort((a, b) => photos.get(a.id).position - photos.get(b.id).position);
+    for (const s of stickerRows) {
       stickers.set(s.public_id, s);
       state.stickers.push({
         id: s.public_id,
         name: s.name,
         date: s.sticker_date,
         archived: s.archived,
-        data: await media.load('sticker', s.media_asset_id),
+        data: mediaRef(s.media_asset_id),
       });
     }
     return state;
+  }
+
+  // Sisa metadata dimuat berurutan. Kegagalan mempertahankan kursor, jadi percobaan berikutnya
+  // melanjutkan halaman yang sama.
+  async function next() {
+    if (!cursor) return null;
+    const page = await request('photos?limit=100&cursor=' + cursor);
+    cursor = page.next_cursor;
+    library.total = page.total;
+    library.loaded += page.items.length;
+    const rows = fresh(page.items);
+    if (!cursor) library.complete = true;
+    return rows;
   }
 
   async function writeAlbums(list) {
@@ -108,23 +180,27 @@ export function accountGallery(request) {
       const album_id = remoteId(albums, p.album);
       if (!old) {
         const asset = await media.upload('photo', p.data);
-        photos.set(
-          p.id,
-          await request('photos', 'POST', {
-            name: p.name,
-            album_id,
-            photo_date: p.date,
-            file_date: p.fileDate,
-            date_source: p.dateSource,
-            media_asset_id: asset.id,
-            thumbnail_asset_id: asset.thumb,
-          }),
-        );
+        const saved = await request('photos', 'POST', {
+          public_id: media.createId(p.id),
+          name: p.name,
+          album_id,
+          photo_date: p.date,
+          file_date: p.fileDate,
+          date_source: p.dateSource,
+          media_asset_id: asset.id,
+          thumbnail_asset_id: asset.thumb ?? mediaId(p.thumb),
+        });
+        photos.set(p.id, saved);
+        place(saved);
         continue;
       }
+      const data = {};
+      if (p.name !== old.name) data.name = p.name;
       if (p.date !== old.photo_date || p.dateSource !== old.date_source) {
-        const data = { photo_date: p.date };
+        data.photo_date = p.date;
         if (p.dateSource === 'file') data.date_source = 'file';
+      }
+      if (Object.keys(data).length) {
         photos.set(p.id, await request(path('photos', old), 'PATCH', data));
       }
       if (album_id !== old.album_id) {
@@ -168,16 +244,26 @@ export function accountGallery(request) {
     photos,
     stickers,
     read,
+    next,
+    // Letak berkas berubah di luar editor, misalnya sesudah pemindahan atau penautan ulang.
+    async refreshPlaces(ids) {
+      const rows = await byIds(ids);
+      for (const p of rows) {
+        photos.set(p.public_id, p);
+        place(p);
+      }
+      return rows.map((p) => ({ id: p.public_id, ...media.photoFields(p) }));
+    },
     async prepare(state) {
       await writeAlbums(state.albums);
       await writePhotos(state.photos);
       await writeCovers(state.albums);
       await writeStickers(state.stickers);
     },
-    async prune(state) {
-      await removeMissing(request, 'stickers', stickers, state.stickers);
-      await removeMissing(request, 'photos', photos, state.photos);
-      await removeMissing(request, 'albums', albums, state.albums);
+    async prune(removed) {
+      await removeRecords(request, 'stickers', stickers, removed.stickers);
+      await removeRecords(request, 'photos', photos, removed.photos);
+      await removeRecords(request, 'albums', albums, removed.albums);
     },
   };
 }

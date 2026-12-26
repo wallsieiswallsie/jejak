@@ -11,6 +11,7 @@ import {
   nameTaken,
 } from './queries.js';
 import { change, undo } from '../model/history.js';
+import { photoCount } from '../model/library.js';
 import { gallery, session } from '../model/session.js';
 import { resetArchiveSelection } from '../photos/archive.js';
 import { openUploadDestination } from '../photos/import.js';
@@ -24,7 +25,9 @@ export function folderMenu(id) {
   byId('folderMenuPath').textContent = albumPath(a.parentId);
   byId('folderMenuUpload').hidden = id === 'demoTravel';
   byId('folderMenuRemove').hidden =
-    id === 'demoTravel' || albumChildren(id).length > 0 || albumPhotos(id).length > 0;
+    id === 'demoTravel' ||
+    albumChildren(id).length > 0 ||
+    photoCount(id, albumPhotos(id).length) > 0;
   byId('folderMenuRemove').textContent = 'Hapus album kosong';
   const action = (fn) => () => {
     byId('folderMenu').close();
@@ -39,7 +42,7 @@ export function folderMenu(id) {
       byId('folderMenuRemove').textContent = 'Konfirmasi hapus album kosong';
       return;
     }
-    if (albumChildren(id).length || albumPhotos(id).length) return;
+    if (albumChildren(id).length || photoCount(id, albumPhotos(id).length)) return;
     byId('folderMenu').close();
     if (session.albumView === id) session.albumView = a.parentId || null;
     change(() => (session.state.albums = session.state.albums.filter((it) => it.id !== id)));

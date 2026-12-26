@@ -19,11 +19,23 @@ const tables = [
   'journals',
   'journey_revisions',
   'media_assets',
+  'media_job_items',
+  'media_jobs',
+  'media_locations',
+  'oauth_states',
+  'payment_events',
+  'payment_orders',
   'photos',
   'places',
   'sessions',
   'stickers',
+  'storage_connections',
+  'storage_folders',
+  'storage_plans',
+  'storage_preferences',
   'tracks',
+  'upload_operations',
+  'user_subscriptions',
   'users',
   'visit_journals',
   'visit_photos',
@@ -176,12 +188,14 @@ test('Knex pada klaster PostgreSQL sekali pakai', { timeout: 300000 }, async (t)
       .insert({ public_id: 'rollback' })
       .returning('id');
     const row = { user_id: owner.id, public_id: 'p', name: 'Tempat', lat: 0, lon: 0 };
+    await checkStorageRollback(db, owner.id);
+    assert.deepEqual(await history(db), files.slice(0, -3));
     await db('life_archive.places').insert(row);
     await assert.rejects(db.migrate.down(), /sudah terisi/);
     await db('life_archive.places').delete();
     await db('life_archive.users').where({ id: owner.id }).delete();
     run('migrate:down');
-    assert.deepEqual(await history(db), files.slice(0, -1));
+    assert.deepEqual(await history(db), files.slice(0, -4));
     assert.equal(await db.schema.withSchema(schema).hasTable('visits'), false);
     assert.equal(await db.schema.withSchema(schema).hasTable('journey_revisions'), false);
     await db('jejak.places').insert({ document: { id: 'p' }, position: 1 });
@@ -191,7 +205,7 @@ test('Knex pada klaster PostgreSQL sekali pakai', { timeout: 300000 }, async (t)
     assert.equal(await db.schema.withSchema('jejak').hasTable('visits'), false);
     assert.equal(await db.schema.withSchema('jejak').hasTable('archive'), true);
     run('migrate:down');
-    assert.deepEqual(await history(db), files.slice(0, -3));
+    assert.deepEqual(await history(db), files.slice(0, -6));
     assert.equal(await db.schema.withSchema(schema).hasTable('archive_imports'), false);
     run('migrate:down');
     for (const table of ['journals', 'stickers']) {
@@ -206,7 +220,7 @@ test('Knex pada klaster PostgreSQL sekali pakai', { timeout: 300000 }, async (t)
     );
     run('migrate:down');
     run('migrate:down');
-    assert.deepEqual(await history(db), files.slice(0, -5));
+    assert.deepEqual(await history(db), files.slice(0, -8));
     assert.equal(await db.schema.withSchema(schema).hasColumn('users', 'email'), false);
     assert.equal(await db.schema.withSchema(schema).hasTable('sessions'), false);
     assert.equal(await db.schema.withSchema(schema).hasTable('auth_limits'), false);
@@ -228,7 +242,7 @@ test('Knex pada klaster PostgreSQL sekali pakai', { timeout: 300000 }, async (t)
       await db('life_archive.users').orderBy('id'),
       legacy.map((row) => ({ ...row, email: null, password_hash: null })),
     );
-    for (let i = 0; i < 4; i++) run('migrate:up');
+    for (let i = 0; i < 7; i++) run('migrate:up');
     assert.deepEqual(await history(db), files);
     assert.equal(await db.schema.withSchema('jejak').hasTable('archive'), true);
     run('migrate:rollback');
@@ -249,6 +263,158 @@ test('Knex pada klaster PostgreSQL sekali pakai', { timeout: 300000 }, async (t)
     await db.destroy();
   }
 });
+
+// Setiap langkah turun menolak bila masih ada data yang tidak dapat dipulihkan tanpanya.
+async function checkStorageRollback(db, user_id) {
+  const refuse = async (table, row, message) => {
+    const [saved] = await db('life_archive.' + table)
+      .insert(row)
+      .returning('id');
+    await assert.rejects(db.migrate.down(), message);
+    return () =>
+      db('life_archive.' + table)
+        .where({ id: saved.id })
+        .delete();
+  };
+  const uuid = '7b0e64d2-9a3f-4c59-8f0f-0c2f6c1d9a10';
+  const later = new Date(Date.now() + 60000);
+  const operation = await refuse(
+    'upload_operations',
+    {
+      user_id,
+      public_id: uuid,
+      fingerprint: 'x',
+      kind: 'photo',
+      provider: 'gcs',
+      status: 'pending',
+      lease: uuid,
+      reserved_bytes: 1,
+      objects: '[]',
+      expires_at: later,
+    },
+    /belum direkonsiliasi/,
+  );
+  await operation();
+  const job = await refuse(
+    'media_jobs',
+    { user_id, public_id: uuid, status: 'paused', source: 'google_drive', target: 'gcs' },
+    /masih ada pemindahan/i,
+  );
+  await job();
+  run('migrate:down');
+
+  await db('life_archive.storage_plans').insert({
+    code: 'uji',
+    name: 'Uji',
+    price_idr: 1000,
+    cloud_bytes: 1000,
+    position: 9,
+  });
+  const order = await refuse(
+    'payment_orders',
+    {
+      user_id,
+      order_id: 'uji-1',
+      plan_code: 'uji',
+      plan_name: 'Uji',
+      amount_idr: 1000,
+      cloud_bytes: 1000,
+      gateway: 'midtrans',
+      environment: 'sandbox',
+      status: 'expired',
+      expires_at: later,
+    },
+    /Riwayat pembayaran/,
+  );
+  await order();
+  run('migrate:down');
+
+  const connection = {
+    user_id,
+    public_id: uuid,
+    provider: 'google_drive',
+    account_id: 'akun',
+    status: 'disconnected',
+  };
+  const [{ id: connection_id }] = await db('life_archive.storage_connections')
+    .insert(connection)
+    .returning('id');
+  await assert.rejects(db.migrate.down(), /Koneksi penyimpanan/);
+  const assets = await db('life_archive.media_assets')
+    .insert({ user_id, storage_key: 'aset-uji', mime_type: 'image/png', byte_size: 5 })
+    .returning('id');
+  const place = {
+    user_id,
+    asset_id: assets[0].id,
+    provider: 'google_drive',
+    connection_id,
+    object_key: 'berkas',
+    mime_type: 'image/png',
+    byte_size: 5,
+    status: 'active',
+  };
+  const location = await refuse('media_locations', place, /masih direferensikan/);
+  const invalid = (row, code) =>
+    assert.rejects(db('life_archive.media_locations').insert({ ...place, ...row }), { code });
+  await invalid({ object_key: 'kedua' }, '23505');
+  await invalid({ status: 'retired', connection_id: null }, '23514');
+  await invalid({ status: 'retired', provider: 'gcs' }, '23514');
+  await invalid({ status: 'trashed', origin: 'linked' }, '23514');
+  const [{ id: stranger }] = await db('life_archive.users')
+    .insert({ public_id: 'orang-lain' })
+    .returning('id');
+  // Kunci gabungan menolak aset maupun koneksi milik akun lain.
+  await invalid({ status: 'retired', user_id: stranger, object_key: 'asing' }, '23503');
+  await location();
+  await db('life_archive.storage_connections').delete();
+  run('migrate:down');
+
+  // Naik lagi dari basis data berisi foto lama: peran aset diisi dari hubungan yang ada.
+  const asset = async (key, mime_type = 'image/jpeg') =>
+    (
+      await db('life_archive.media_assets')
+        .insert({ user_id, storage_key: key, mime_type, byte_size: 9 })
+        .returning('id')
+    )[0].id;
+  const [a, b, thumb, cover, loose] = [
+    await asset('a'),
+    await asset('b'),
+    await asset('thumb'),
+    await asset('cover'),
+    await asset('loose'),
+  ];
+  const photo = { user_id, name: 'F', photo_date: '2024-02-29', thumbnail_asset_id: thumb };
+  await db('life_archive.photos').insert([
+    { ...photo, public_id: 'a', position: 0, media_asset_id: a },
+    { ...photo, public_id: 'b', position: 1, media_asset_id: b },
+  ]);
+  await db('life_archive.albums').insert({
+    user_id,
+    public_id: 'a',
+    name: 'A',
+    position: 0,
+    cover_asset_id: cover,
+  });
+  run('migrate:up');
+  const roles = await db('life_archive.media_assets')
+    .whereIn('id', [a, b, thumb, cover, loose])
+    .orderBy('id')
+    .select('role', 'original_id');
+  assert.deepEqual(roles, [
+    { role: 'original', original_id: null },
+    { role: 'original', original_id: null },
+    { role: 'thumbnail', original_id: a },
+    { role: 'cover', original_id: null },
+    { role: null, original_id: null },
+  ]);
+  assert.equal(await db('life_archive.media_locations').first(), undefined);
+  run('migrate:down');
+  for (const table of ['albums', 'photos', 'media_assets'])
+    await db('life_archive.' + table)
+      .where({ user_id })
+      .delete();
+  await db('life_archive.users').where({ id: stranger }).delete();
+}
 
 async function checkArchive(t, db) {
   const from = (name, client = db) => client.withSchema(schema).from(name);

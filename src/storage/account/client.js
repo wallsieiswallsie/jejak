@@ -1,6 +1,22 @@
+const generic = new Set([
+  'BAD_REQUEST',
+  'UNAUTHORIZED',
+  'FORBIDDEN',
+  'NOT_FOUND',
+  'REQUEST_TIMEOUT',
+  'CONFLICT',
+  'PAYLOAD_TOO_LARGE',
+  'UNSUPPORTED_MEDIA_TYPE',
+  'TOO_MANY_REQUESTS',
+  'INTERNAL_ERROR',
+  'SERVICE_UNAVAILABLE',
+]);
+
 export function describeError(error) {
   if (error.code === 'EMAIL_UNAVAILABLE')
     return 'Email tidak tersedia. Gunakan email lain atau masuk.';
+  // Kode penyimpanan dan pembayaran membawa pesan yang memang ditulis untuk pengguna.
+  if (error.code && !generic.has(error.code)) return error.message;
   return (
     {
       400: 'Data tidak valid. Periksa isian dan format gambar.',
@@ -20,8 +36,10 @@ export function describeError(error) {
 // Only Hapi's HttpOnly cookie authenticates a request. The public session ID
 // is a precondition, so a stale tab cannot write through a replacement cookie.
 export function apiClient(sessionId, expired) {
-  return async function request(path, method = 'GET', data) {
+  return async function request(path, method = 'GET', data, { signal, key, destination } = {}) {
     const headers = { 'X-Jejak': 'account' };
+    if (key) headers['X-Jejak-Upload-Key'] = key;
+    if (destination) headers['X-Jejak-Destination'] = destination;
     if (sessionId) headers['X-Jejak-Session'] = sessionId;
     let body;
     if (data !== undefined) {
@@ -29,6 +47,10 @@ export function apiClient(sessionId, expired) {
       headers['Content-Type'] = binary ? data.type : 'application/json';
       body = binary ? data : JSON.stringify(data);
     }
+    const slow = path.startsWith('media/') && method === 'POST';
+    const timeout = AbortSignal.timeout(
+      path === 'migration' && method === 'POST' ? 300000 : slow ? 180000 : 60000,
+    );
     const response = await fetch('/api/v1/' + path, {
       method,
       headers,
@@ -37,7 +59,7 @@ export function apiClient(sessionId, expired) {
       mode: 'same-origin',
       redirect: 'error',
       cache: 'no-store',
-      signal: AbortSignal.timeout(path === 'migration' && method === 'POST' ? 300000 : 60000),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
     if (response.ok && method === 'GET' && path.startsWith('media/')) {
       if (!/^image\/(png|jpeg|webp)\b/.test(response.headers.get('content-type'))) throw Error();
@@ -46,7 +68,7 @@ export function apiClient(sessionId, expired) {
     const result = await response.json().catch(() => null);
     if (!response.ok || !result?.success || result.data == null) {
       if (response.status === 401) expired?.(sessionId);
-      throw Object.assign(new Error('Permintaan akun gagal.'), {
+      throw Object.assign(new Error(result?.error?.message ?? 'Permintaan akun gagal.'), {
         status: response.status,
         code: result?.error?.code,
       });

@@ -3,7 +3,16 @@ import { defaultState } from '../model/defaults.js';
 import { byId, uid } from '../shared/helpers.js';
 import { apiClient, describeError } from '../storage/account/client.js';
 import { accountStore } from '../storage/account/store.js';
+import { mediaLoader } from '../storage/account/loader.js';
+import { materialize } from '../storage/account/export.js';
+import { storagePanel } from '../cloud/panel.js';
+import { session } from '../model/session.js';
+import { library } from '../model/library.js';
+import { setMediaLoader } from '../shared/media.js';
+import { bindAccountBackup } from './backup.js';
+import { bindMediaService, visit } from './media-service.js';
 import { bindMigration, restoreBookmark } from './migration.js';
+import { photoPaging } from './paging.js';
 import { enableOnlineMap } from '../timeline/online/index.js';
 import { discardAndReload, hasChanges, isSaving, save } from '../storage/archive.js';
 
@@ -22,14 +31,54 @@ let owner,
   displayName,
   registering = false,
   mounted = false;
-let store, state;
+let store, state, loader, chosen;
+
+const panel = storagePanel({
+  request,
+  describe: describeError,
+  visit,
+  // Album yang belum tersimpan belum dikenal server.
+  albums: () =>
+    session.state.albums
+      .map(({ id, name }) => ({ id: store?.albumId(id), name }))
+      .filter((album) => album.id && album.id !== 'demoTravel'),
+  onOverview: () => chosen?.(),
+  onMoved: () => media.moved(),
+  onReturn: (file) => media.returnPhoto(file),
+});
+const media = bindMediaService({ request, store: () => store, panel, loader: () => loader });
+const paging = photoPaging(() => store);
+
+// Hasil dari jendela Google. Isinya hanya pemicu, keadaan sebenarnya selalu dibaca dari server.
+if (typeof BroadcastChannel === 'function')
+  new BroadcastChannel('jejak-storage').onmessage = ({ data }) => {
+    if (!identity) return;
+    if (data?.type === 'picked' && Array.isArray(data.files)) media.picked(data.files);
+    if (data?.type === 'drive') panel.driveResult(data);
+  };
+
+// Gambar milik satu sesi. Pergantian akun atau sesi membuang seluruh isi memori.
+function startLoader() {
+  loader?.close();
+  loader = mediaLoader(request, {
+    direct: (id) => panel.overview?.features.signed_reads && library.cloud.has(id),
+  });
+  setMediaLoader(loader);
+}
 
 function screen(title, info = '') {
   migration.reset();
   document.body.classList.add('account-locked');
   byId('accountTitle').textContent = title;
   message.textContent = info;
-  for (const id of ['accountForm', 'firstJournal', 'gateLogout', 'accountRetry', 'discardSession'])
+  for (const id of [
+    'accountForm',
+    'storageChoice',
+    'firstJournal',
+    'gateLogout',
+    'accountRetry',
+    'discardSession',
+  ])
     byId(id).hidden = true;
   if (!gate.open) gate.showModal();
 }
@@ -52,6 +101,9 @@ function lock(id) {
   if (!identity || identity.sessionId !== id) return;
   clearTimeout(timer);
   identity = client = null;
+  loader?.close();
+  chosen = null;
+  panel.reset();
   if (profile.open) profile.close();
   byId('accountForm').reset();
   loginForm(
@@ -75,7 +127,10 @@ async function openEditor(created = false) {
   mounted = true;
   owner = identity.userId;
   unlock();
-  await mount({ store, state, created });
+  mount({ store, state, created });
+  loader.start();
+  paging.start();
+  panel.load().catch(() => {});
 }
 
 async function load(info) {
@@ -88,6 +143,7 @@ async function load(info) {
   }
   identity = info;
   client = apiClient(info.sessionId, lock);
+  startLoader();
   clearTimeout(timer);
   timer = setTimeout(
     () => lock(info.sessionId),
@@ -100,12 +156,38 @@ async function load(info) {
   displayName = me.display_name;
   if (mounted) {
     unlock();
+    loader.start();
+    paging.start();
+    panel.load().catch(() => {});
     if (hasChanges()) await save();
     return;
   }
   if (!(await readState(info))) return;
   if (state.journals.length) return openEditor();
-  firstJournal();
+  await chooseStorage(info);
+}
+
+// Hanya akun baru yang belum punya tujuan. Akun lama melanjutkan tanpa dihentikan di sini.
+async function chooseStorage(info) {
+  const overview = await panel.load().catch(() => null);
+  if (identity !== info) return;
+  if (!overview?.needs_choice || !(overview.features.drive || overview.features.cloud))
+    return firstJournal();
+  screen('Tempat menyimpan foto');
+  byId('storageChoice').hidden = byId('gateLogout').hidden = false;
+  byId('chooseDrive').hidden = !overview.features.drive;
+  byId('chooseCloud').hidden = !overview.features.cloud;
+  const next = () => {
+    chosen = null;
+    firstJournal();
+  };
+  chosen = () => {
+    if (!panel.overview.needs_choice && !byId('storageDialog').open) next();
+  };
+  byId('storageDialog').addEventListener('close', () => chosen?.());
+  byId('chooseDrive').onclick = () => panel.open({ act: 'connect' });
+  byId('chooseCloud').onclick = () => panel.open({ view: 'plan' });
+  byId('chooseLater').onclick = next;
 }
 
 function firstJournal() {
@@ -276,6 +358,12 @@ for (const id of ['profileButton', 'menuProfile']) {
     profile.showModal();
   };
 }
+byId('profileStorage').onclick = byId('menuStorage').onclick = () => {
+  profile.close();
+  byId('navigationDialog').close();
+  panel.open();
+};
+byId('menuStorage').hidden = false;
 byId('profileForm').onsubmit = async (event) => {
   event.preventDefault();
   const status = byId('profileMessage');
@@ -311,6 +399,14 @@ const migration = bindMigration({
   request,
   openEditor,
   current: () => identity,
-  reload: async (info) => ((await readState(info)) ? state : null),
+  reload: async (info) => ((await readState(info)) ? store.complete(state) : null),
+  materialize: async (saved) =>
+    (await materialize(saved, (id, signal) => loader.read(id, signal))).state,
+  destination: () => panel.overview?.destination ?? undefined,
+});
+bindAccountBackup({
+  current: () => session.state,
+  complete: paging.complete,
+  read: (id, signal) => loader.read(id, signal),
 });
 check();

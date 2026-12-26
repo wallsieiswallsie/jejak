@@ -3,8 +3,9 @@ import { migrationLimit } from '../../../model/migration.js';
 import { success } from '../response.js';
 import { migrateArchive, migrationStatus } from './service.js';
 import { migrationInput } from './validation.js';
+import { uploadDestination } from '../media/validation.js';
 
-export function migrationRoutes(db, storage, prefix) {
+export function migrationRoutes(db, platform, prefix) {
   const path = prefix + '/migration';
   let active = 0;
   return [
@@ -28,7 +29,13 @@ export function migrationRoutes(db, storage, prefix) {
         if (active >= 2) throw Boom.serverUnavailable();
         active++;
         try {
-          const result = await migrateArchive(db, storage, credentials, request.payload);
+          const result = await migrateArchive(
+            db,
+            platform,
+            credentials,
+            request.payload,
+            uploadDestination(request),
+          );
           if (!result) throw Boom.conflict();
           return success(result);
         } finally {

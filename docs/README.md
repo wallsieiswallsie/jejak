@@ -13,6 +13,7 @@ Dokumen di folder ini adalah rancangan kerja untuk JEJAK — Life Archive. Bagia
 | [Migrasi ke akun](migrasi-akun.md)                    | Pemindahan sukarela dari IndexedDB atau JSON, konflik, pemeriksaan dan pemulihan.      |
 | [Backend akun](backend.md)                            | Kontrak Hapi, autentikasi, sesi, profil, kepemilikan dan penghentian proses.           |
 | [Media privat](media.md)                              | Unggah dan baca gambar, konfigurasi lokal dan S3 serta pembersihan file yatim.         |
+| [Penyimpanan](penyimpanan.md)                         | Google Drive, JEJAK Cloud, langganan, konfigurasi, worker, rilis dan pemulihan.        |
 | [Album dan foto](album-dan-foto.md)                   | API hierarki, sampul, Ruang Tunggu, pemindahan, tanggal, Linimasa dan contoh Bandung.  |
 | [Jurnal dan editor](jurnal-dan-editor.md)             | API jurnal, spread, item, layer, tampilan halaman, stiker dan konflik revisi.          |
 | [Database](database.md)                               | Konfigurasi PostgreSQL, migrasi Knex, adopsi arsip dan pengujian terisolasi.           |

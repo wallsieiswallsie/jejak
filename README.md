@@ -33,6 +33,10 @@ Jalankan `npm run api` dan buka [JEJAK akun](http://127.0.0.1:4174/). Server Hap
 3. Jika koneksi gagal, biarkan tab terbuka dan pilih **Coba lagi**. Bila sesi berubah, masuk kembali dengan akun yang sama. Jika terjadi konflik, unduh cadangan pekerjaan di tab itu sebelum memuat ulang.
 4. Cadangan versi 4 menyertakan media dan riwayat lokasi dan dapat dipulihkan di HTML mandiri, `preview` atau `dev`. Mode akun tidak mengimpor cadangan atau arsip lokal secara otomatis.
 
+### Tempat menyimpan foto
+
+Tanpa pengaturan tambahan, foto akun disimpan di direktori privat server seperti sebelumnya. Bila Google Drive atau JEJAK Cloud diaktifkan, pengguna memilih tujuan di **Akun → Penyimpanan**, dapat menggantinya kapan saja, dan dapat memindahkan foto lama dari Drive ke Cloud tanpa mengubah jurnal. Jalankan `npm run migrate` lalu `npm run seed`, kemudian ikuti [panduan penyimpanan](docs/penyimpanan.md). Untuk melihat antarmukanya tanpa akun, buka `preview.html` dan pilih **Cadangan → Penyimpanan (simulasi)**.
+
 ### Migrasi sukarela ke akun kosong
 
 Jalankan `npm run migrate` lalu `npm run api`. Di layar **Jurnal pertama**, pilih **Salin arsip lama ke akun**. JEJAK membaca IndexedDB hanya di profil browser, protokol, host dan port yang sama. Jika arsip berada di alamat lain atau file mandiri, unduh cadangan dari aplikasi asal lalu pilih JSON versi 2, 3 atau 4.
@@ -66,6 +70,13 @@ Linimasa memakai `GET` dan `PATCH /api/v1/journey` untuk tempat, kunjungan dan l
 | `npm run api`                            | Menjalankan aplikasi akun dan API Hapi pada asal yang sama.                                                   |
 | `npm run test:api`                       | Menguji kontrak API dan siklus hidup server tanpa PostgreSQL.                                                 |
 | `npm run media:cleanup`                  | Menghitung objek yatim tanpa menghapus. Lihat [prosedur pembersihan](docs/media.md#membersihkan-objek-yatim). |
+| `npm run seed`                           | Mengisi paket penyimpanan awal tanpa menimpa yang sudah ada.                                                  |
+| `npm run storage`                        | Menampilkan perintah [pemeriksaan penyimpanan](docs/penyimpanan.md#worker-dan-pemeriksaan).                   |
+| `npm run storage:worker`                 | Menjalankan pemindahan dan tugas berkala di proses terpisah.                                                  |
+| `npm run test:storage`                   | Menguji Drive, Cloud, langganan dan pemeliharaan dengan layanan tiruan.                                       |
+| `npm run test:library`                   | Menguji keutuhan 1.000 foto di Chrome.                                                                        |
+| `npm run test:acceptance`                | Menguji alur penyimpanan dan simulasi di Chrome.                                                              |
+| `npm run measure:gallery`                | Mengukur pembukaan galeri 1.000 foto.                                                                         |
 | `npm run preview`                        | Menjalankan server lokal dengan penyimpanan IndexedDB.                                                        |
 | `npm run test:postgres`                  | Menguji migrasi dan pemulihan di PostgreSQL sementara dengan initdb dan pg_ctl.                               |
 | `npm run test:timeline`                  | Menguji Linimasa bumi dan peta jalan di Chrome, dengan SDK peta tiruan.                                       |

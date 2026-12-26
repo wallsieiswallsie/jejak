@@ -6,6 +6,15 @@ Dokumen ini menjabarkan alur yang sudah tersedia di antarmuka saat ini. Nama kon
 
 Masuk melalui `npm run api`. Akun kosong juga dapat memilih **Salin arsip lama ke akun** sebelum membuat jurnal atau memasang contoh Bandung. [Periksa ringkasan, unduh cadangan dan konfirmasi penyalinan](migrasi-akun.md). **Akun** membuka profil dan tombol keluar. Bila sesi berakhir, masuk lagi dengan akun semula untuk meneruskan perubahan di tab. Saat konflik, unduh cadangan versi 4 sebelum memuat ulang. Pulihkan JSON di mode lokal.
 
+### Penyimpanan foto
+
+1. Bila Drive atau Cloud aktif di server, akun baru memilih salah satunya. Akun lama langsung masuk ke arsipnya dan dapat memilih kapan saja.
+2. **Akun → Penyimpanan** memuat koneksi, kapasitas, tujuan utama, paket, pemindahan, dan berkas yang tidak dipakai. Saat menambah foto, tujuan dapat diganti untuk batch itu saja.
+3. Unggahan menunjukkan kemajuan, dapat dibatalkan, dan mengulang hanya yang gagal. Foto yang sudah masuk tidak hilang.
+4. Bila Drive terputus, foto di sana memakai pengganti seukuran aslinya. Jurnal, album, dan foto di tempat lain tetap dapat dibuka dan disunting.
+
+Rincian perilaku ada di [penyimpanan](penyimpanan.md).
+
 ## 1. Membuat dan membaca jurnal
 
 1. Buka **Jurnal**. Jurnal contoh Bandung tersedia sebagai materi awal.

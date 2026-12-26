@@ -7,9 +7,10 @@ import sharp from 'sharp';
 import { createServer } from '../src/server/account/server.js';
 import { cleanupOrphans } from '../src/server/account/media/cleanup.js';
 import { tryLock } from '../src/server/account/media/repository.js';
-import { createMediaService } from '../src/server/account/media/service.js';
 import { mediaKey } from '../src/server/account/media/storage/keys.js';
 import { localStorage } from '../src/server/account/media/storage/local.js';
+import { storageConfig } from '../src/server/account/storage/config.js';
+import { createPlatform } from '../src/server/account/storage/platform.js';
 import { checkGallery } from './gallery.integration.js';
 import { checkJourney } from './journey.integration.js';
 import { checkJournals } from './journals.integration.js';
@@ -45,9 +46,10 @@ export async function checkMedia(t, db, { origin, headers, first, second, alice 
         assert.equal(response.statusCode, 201);
         assert.doesNotMatch(response.payload, /storage_key|user_id|jejak-media|base64/);
         const images = response.result.data;
+        const extra = { photo: ['preview'], cover: ['cover'], sticker: [] };
         assert.deepEqual(
-          Object.keys(images),
-          kind === 'cover' ? ['original', 'thumbnail', 'cover'] : ['original', 'thumbnail'],
+          Object.keys(images).sort(),
+          ['original', 'thumbnail', ...extra[kind]].sort(),
         );
         for (const [role, item] of Object.entries(images)) {
           const { id, mime, width, height, byteSize } = item;
@@ -74,6 +76,10 @@ export async function checkMedia(t, db, { origin, headers, first, second, alice 
               assert.equal((await sharp(file.rawPayload).raw().toBuffer())[3], 128);
             } else assert.equal(mime, 'image/jpeg');
           }
+          if (role === 'preview') {
+            assert.deepEqual([mime, width, height], ['image/webp', 1600, 800]);
+            assert.equal((await sharp(file.rawPayload).raw().toBuffer())[3], 128);
+          }
           if (role === 'cover') {
             assert.deepEqual([mime, width, height], ['image/jpeg', 1440, 720]);
             assert.equal(row.jpeg_id, row.id);
@@ -87,7 +93,7 @@ export async function checkMedia(t, db, { origin, headers, first, second, alice 
           }
         }
       }
-      assert.equal(new Set(assets).size, 7);
+      assert.equal(new Set(assets).size, 8);
       assert.equal((await get(randomUUID(), first)).statusCode, 404);
     },
   );
@@ -153,25 +159,49 @@ export async function checkMedia(t, db, { origin, headers, first, second, alice 
   await t.test(
     'Konfirmasi COMMIT terputus tetap melindungi berkas yang sudah terdaftar',
     async () => {
-      let lost = true;
-      const uncertain = {
-        async transaction(...args) {
-          const result = await db.transaction(...args);
-          if (lost) {
-            lost = false;
-            throw new Error('Konfirmasi terputus');
-          }
-          return result;
-        },
-      };
-      const service = createMediaService(uncertain, storage);
+      // COMMIT terakhir berhasil, tetapi jawabannya tidak sampai ke server aplikasi.
+      const lossy = (lost) =>
+        new Proxy(db, {
+          get(target, name) {
+            if (name !== 'transaction') return target[name];
+            return async (...args) => {
+              const result = await target.transaction(...args);
+              if (lost(++calls)) throw new Error('Konfirmasi terputus');
+              return result;
+            };
+          },
+        });
+      let calls = 0;
+      const config = storageConfig({});
+      const service = (client) => createPlatform(client, { storage, config }).media;
+      const upload = (client, key) =>
+        service(client).upload({ userId: alice.id }, 'photo', payload, 'image/png', { key });
+      const saved = () => rows().whereNotIn('storage_key', assets);
+      const key = randomUUID();
+      // Transaksi kedua mendaftarkan aset. Pemeriksaan ulang menemukan hasilnya.
+      const images = await upload(
+        lossy((n) => n === 2),
+        key,
+      );
+      assert.equal((await saved()).length, 3);
+      // Database juga hilang saat pemeriksaan ulang: hasil belum pasti dan berkas tidak dihapus.
+      calls = 0;
+      const second = randomUUID();
       await assert.rejects(
-        service.upload({ userId: alice.id }, 'photo', payload, 'image/png'),
+        upload(
+          lossy((n) => n >= 2),
+          second,
+        ),
         (error) => error.output.statusCode === 503,
       );
-      const saved = await rows().whereNotIn('storage_key', assets);
-      assert.equal(saved.length, 2);
-      for (const row of saved) {
+      assert.equal((await saved()).length, 6);
+      // Permintaan ulang dengan kunci sama mengembalikan hasil lama tanpa objek baru.
+      const files = (await readdir(dir)).length;
+      assert.deepEqual(await upload(db, key), images);
+      await upload(db, second);
+      assert.equal((await saved()).length, 6);
+      assert.equal((await readdir(dir)).length, files);
+      for (const row of await saved()) {
         const bytes = await storage.get(row.storage_key, Number(row.byte_size));
         assert.equal(bytes.length, Number(row.byte_size));
       }

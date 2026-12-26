@@ -3,6 +3,7 @@ import { renderPanel } from '../editor/inspector.js';
 import { renderContext } from '../editor/toolbar.js';
 import { renderSidebar } from '../journal/sidebar.js';
 import { journal } from '../model/queries.js';
+import { library } from '../model/library.js';
 import { session } from '../model/session.js';
 import { renderArchive } from '../photos/archive.js';
 import { renderReader } from '../reader/reader.js';
@@ -13,7 +14,9 @@ import { byId, queryAll } from '../shared/helpers.js';
 export function render() {
   byId('journalView').classList.toggle('hidden', session.view !== 'journal');
   byId('archiveView').classList.toggle('hidden', session.view === 'journal');
-  byId('inboxCount').textContent = session.state.photos.filter((p) => !p.album && !p.isDemo).length;
+  byId('inboxCount').textContent =
+    session.state.photos.filter((p) => !p.album && !p.isDemo).length +
+    (library.complete ? '' : '+');
   queryAll('.topnav button').forEach((b) => {
     b.classList.toggle('active', b.dataset.view === session.view);
     b.setAttribute('aria-current', b.dataset.view === session.view ? 'page' : 'false');

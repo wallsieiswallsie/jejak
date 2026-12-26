@@ -29,6 +29,21 @@
       Salin arsip lama ke akun
     </button>
   </form>
+  <section id="storageChoice" hidden>
+    <p>
+      Pilih tempat menyimpan foto aslimu. Keduanya dapat dipakai bersama dan diubah nanti lewat Akun
+      saya, Penyimpanan.
+    </p>
+    <button id="chooseDrive" class="choice-card" hidden>
+      <strong>Google Drive saya</strong
+      ><small>Gratis. Berkas ada di folder JEJAK pada Drive milikmu.</small>
+    </button>
+    <button id="chooseCloud" class="choice-card" hidden>
+      <strong>JEJAK Cloud</strong
+      ><small>Paket Plus atau Premium. Tidak memerlukan akun Google.</small>
+    </button>
+    <button id="chooseLater" class="text-button">Pilih nanti, mulai menulis dahulu</button>
+  </section>
   <section id="migrationPanel" hidden>
     <p id="migrationTarget"></p>
     <div id="migrationSources">
@@ -66,6 +81,9 @@
     <label class="field"
       >Nama tampilan<input id="profileName" required maxlength="100" autocomplete="nickname"
     /></label>
+    <button type="button" class="btn outlined full" id="profileStorage">
+      Penyimpanan dan paket
+    </button>
     <p role="status" id="profileMessage"></p>
     <div class="dialog-actions">
       <button type="button" class="btn outlined" id="logout">Keluar</button>

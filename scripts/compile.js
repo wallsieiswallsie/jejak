@@ -44,7 +44,7 @@ export function compile({ account = false, online = account } = {}) {
     format: 'iife',
     charset: 'utf8',
     target: 'es2022',
-    minifyWhitespace: true, // menjaga preview.html di bawah batas 26 MB
+    minify: true, // menjaga preview.html di bawah batas 26 MB
     write: false,
     metafile: true,
     loader: { '.woff2': 'dataurl', '.ttf': 'dataurl', '.png': 'dataurl', '.webp': 'dataurl' },

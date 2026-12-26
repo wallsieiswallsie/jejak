@@ -4,6 +4,7 @@ import {
   matchesMigration,
   migrationLimit,
 } from '../model/migration.js';
+import { missingImages } from '../model/backup.js';
 import { readExistingArchive } from '../storage/indexed-db.js';
 import { downloadBackup } from '../storage/backup.js';
 import { describeError } from '../storage/account/client.js';
@@ -35,7 +36,16 @@ function describe(s) {
   ].join(' · ');
 }
 
-export function bindMigration({ screen, firstJournal, request, current, reload, openEditor }) {
+export function bindMigration({
+  screen,
+  firstJournal,
+  request,
+  current,
+  reload,
+  openEditor,
+  materialize,
+  destination,
+}) {
   const panel = byId('migrationPanel'),
     status = byId('accountMessage');
   const review = byId('migrationReview'),
@@ -70,6 +80,11 @@ export function bindMigration({ screen, firstJournal, request, current, reload, 
         ? JSON.parse(await source.text())
         : { version: 4, state: await readExistingArchive() };
       if (generation !== selected) return;
+      if (missingImages(backup)) {
+        status.textContent =
+          'Cadangan ini ditandai tidak lengkap, jadi tidak dapat disalin ke akun. Buat cadangan lengkap dahulu.';
+        return;
+      }
       if (!source && backup.state == null) {
         origin.textContent =
           'Tidak ada arsip di alamat ini. Jika alamat, port atau profil browser berbeda, unduh JSON dari JEJAK asal.';
@@ -125,14 +140,16 @@ export function bindMigration({ screen, firstJournal, request, current, reload, 
       : 'Menyalin arsip dan memeriksa media privat…';
     try {
       if (!job.committed) {
-        await request('migration', 'POST', job.payload);
+        await request('migration', 'POST', job.payload, { destination: destination() });
         job.committed = true;
       }
       if (job !== pending) return;
       status.textContent = 'Membaca ulang hasil dari akun…';
       const saved = await reload(job.identity);
       if (job !== pending || !saved) return;
-      const matches = matchesMigration(job.normalized, saved);
+      status.textContent = 'Mencocokkan gambar dengan sumber…';
+      const matches = matchesMigration(job.normalized, await materialize(saved));
+      if (job !== pending) return;
       reset();
       panel.hidden = open.hidden = false;
       back.hidden = byId('migrationSources').hidden = true;

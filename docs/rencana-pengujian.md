@@ -86,3 +86,16 @@ Jalankan M-01, M-03, M-07, M-08, dan M-10 pada browser target yang disepakati. U
 Tur juga diperiksa lewat piksel kanvas: garis yang baru sebagian tergambar, garis penunjuk, seek mundur pada 0,5× dan 4×, perubahan ukuran, serta pembersihan saat keluar. Arsip sintetis `tests/fixtures/tour-photos.json` memuat foto sumber di urutan kedua, beberapa foto, kunjungan tanpa foto dan kunjungan ulang.
 
 `scripts/street-map.integration.js` ikut dalam perintah yang sama. Tes itu membaca piksel jalan di akhir tur, memilih titik lalu memuat ulang, memeriksa atribusi pada tiga ukuran layar, dan menjalankan versi server dengan SDK tiruan: izin, satu Map, selisih pin di bawah 2 px, kunci ditolak dan jaringan putus. Kelulusannya bukan bukti bahwa kunci Google milikmu sudah benar. Periksa itu sendiri dengan kunci asli: `Peta` dan `Satelit`, atribusi, serta perkiraan rute.
+
+## Penyimpanan dan langganan
+
+Semua tes memakai klaster PostgreSQL sementara, foto sintetis, serta Google, Cloud Storage dan Midtrans tiruan di loopback. SDK asli berbicara ke tiruan itu. Kelulusannya **bukan** bukti bahwa kredensial atau layanan sungguhan bekerja.
+
+| Perintah                  | Cakupan                                                                                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:storage`    | OAuth, isolasi akun, kuota atomik, unggahan ambigu, Drive berubah atau hilang, pemindahan, langganan, webhook, identifikasi dan rekonsiliasi. |
+| `npm run test:library`    | 1.000 foto: edit saat pemuatan, filter, halaman gagal, media luring dan virtualisasi.                                                         |
+| `npm run test:acceptance` | Alur pengguna di Chrome dari Drive ke Plus dan Cloud, Picker, cadangan, putus koneksi, layar 360 px, serta simulasi `preview.html` luring.    |
+| `npm run measure:gallery` | Jumlah permintaan, byte dan waktu membuka galeri 1.000 foto.                                                                                  |
+
+Uji manual dengan kredensial sungguhan ada di [pemeriksaan sebelum peluncuran](penyimpanan.md#pemeriksaan-sebelum-peluncuran).

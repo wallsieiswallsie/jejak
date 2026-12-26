@@ -45,7 +45,7 @@ Gunakan URI dengan skema `postgres` atau `postgresql`, nama pengguna, host, port
 - `knexfile.js` dan server memakai `scripts/config.cjs` untuk membaca `.env` dari root. Fungsi koneksi baru memvalidasi tujuan ketika Knex meminta koneksi. Generator dapat dijalankan tanpa server.
 - `index.js` mengekspor satu instance Knex per proses melalui cache CommonJS. Impor dari Node, gunakan nama skema eksplisit dan tutup dengan `await db.destroy()` saat proses berakhir. Jangan buat pool baru per permintaan.
 - `schema-v1.js` memuat definisi bersama untuk migrasi awal. Pertahankan perilakunya ketika menambah migrasi baru.
-- `migrations/` memuat file JavaScript hasil CLI. `seeds/` kosong dan disiapkan untuk kebutuhan mendatang. Knex CLI berpindah ke direktori knexfile sehingga `./seeds` berlaku dari root lewat skrip npm.
+- `migrations/` memuat file JavaScript hasil CLI. `seeds/storage_plans.js` mengisi paket awal secara idempoten. Knex CLI berpindah ke direktori knexfile sehingga `./seeds` berlaku dari root lewat skrip npm.
 - `scripts/database.integration.js` dan `scripts/postgres.integration.js` berbagi pembuat klaster sementara `scripts/temporary-postgres.js`. Build browser menolak seluruh `src/database/` serta `src/server/`.
 
 Contoh akses dari modul Node ESM di root setelah migrasi, dengan `userId` berasal dari konteks tepercaya.
@@ -348,7 +348,7 @@ Jalankan dari root melalui Command Prompt atau terminal kompatibel. Tambahkan `-
 | `npm run migrate:down` / `npm run migrate:up`     | Batalkan satu migrasi terakhir atau jalankan migrasi berikutnya.                                                        |
 | `npm run migrate:rollback`                        | Batalkan batch terakhir.                                                                                                |
 | `npm run migrate:rollback:all -- --env test`      | Batalkan semua migrasi hanya di database uji yang aman dikosongkan.                                                     |
-| `npm run seed:make -- nama_seed` / `npm run seed` | Buat seed hanya bila perlu, atau jalankan semua seed. Saat ini tidak ada data awal.                                     |
+| `npm run seed:make -- nama_seed` / `npm run seed` | Buat seed hanya bila perlu, atau jalankan semua seed. Seed paket penyimpanan aman diulang.                              |
 
 Rollback bisa menghapus data. Cadangkan database dan verifikasi target lebih dahulu. Jangan mengubah berkas yang telah diterapkan bersama, menyunting riwayat Knex secara manual atau menjalankan unlock tanpa investigasi.
 
@@ -381,3 +381,7 @@ Lihat [instalasi Knex](https://knexjs.org/guide/), [migrasi dan seed](https://kn
 | 15     | `npm run migrate:make -- create_account_journey` | [20261223124809_create_account_journey.js](../src/database/migrations/20261223124809_create_account_journey.js) | Tabel relasional perjalanan di `life_archive` |
 
 Pada `life_archive`, kunci gabungan `(user_id, id)` mencegah kunjungan menunjuk tempat, foto atau jurnal akun lain. `visit_photos` dan `visit_journals` ikut terhapus bersama salah satu sisinya, sedangkan foto dan jurnal tidak ikut terhapus bersama kunjungan. `visits` menyimpan instan UTC dan zona, atau tanggal saja tanpa jam. `journey_revisions` menyimpan revisi per pemilik. Rollback kedua migrasi ditolak selama tabelnya berisi data.
+
+## Tabel penyimpanan dan langganan
+
+Migrasi 16 sampai 18 menambah lokasi media, langganan dan pekerjaan. Isi serta aturan rollback ada di [penyimpanan](penyimpanan.md#skema). Ketiganya hanya mengubah `life_archive`. Baris `media_assets` lama mendapat peran bila hubungannya jelas dan tetap tanpa lokasi sampai operator menjalankan `npm run storage -- identify`.

@@ -14,7 +14,7 @@ Buka alamat yang ditampilkan server, biasanya `http://127.0.0.1:4173`. `npm run 
 
 Server PostgreSQL menggunakan satu arsip untuk semua klien lokal. Jangan publikasikan port ini. Membuka `preview.html` langsung atau memakai `npm run preview` mengakses IndexedDB pada browser dan profil asal. Lihat [langkah migrasi](../README.md#memindahkan-arsip).
 
-Untuk mode akun terapkan migrasi 13 dengan `npm run migrate`, lalu jalankan `npm run api` dan buka alamat Hapi. HTML akun dibangun di memori saat startup. Hanya `preview.html` mandiri yang disertakan sebagai hasil build dalam paket.
+Untuk mode akun terapkan seluruh migrasi dengan `npm run migrate`, isi paket dengan `npm run seed`, lalu jalankan `npm run api` dan buka alamat Hapi. HTML akun dibangun di memori saat startup. Hanya `preview.html` mandiri yang disertakan sebagai hasil build dalam paket.
 
 ## Menyiapkan revisi untuk dibagikan
 
@@ -37,6 +37,6 @@ Kunci peta tidak pernah berada di paket. Sebelum membuka mode peta Google untuk 
 
 Jika indikator menunjukkan **Mode sesi** atau **Belum tersimpan**, unduh cadangan sebelum menutup tab. Periksa koneksi PostgreSQL, ukuran arsip, atau ketersediaan IndexedDB. Tekan **Coba lagi** untuk gangguan sementara. Jika ada konflik revisi, simpan salinan pekerjaan sesi sebelum memuat ulang.
 
-Tidak ada sinkronisasi cloud. Berkas JSON cadangan mengandung isi pribadi termasuk data gambar, sehingga perlakukan sebagai salinan penuh arsip.
+Arsip lokal tidak disinkronkan ke cloud. Untuk mode akun, ikuti [rilis bertahap dan pemulihan penyimpanan](penyimpanan.md#rilis-bertahap). Google Drive bukan cadangan otomatis. Berkas JSON cadangan mengandung isi pribadi termasuk data gambar, sehingga perlakukan sebagai salinan penuh arsip.
 
 Periksa [pemulihan migrasi](migrasi-akun.md) sebelum rollback atau pergantian lokasi media. Untuk backend akun, lihat [penyimpanan media privat](media.md). Cadangkan PostgreSQL dan objek bersama. Jangan sertakan direktori media dalam paket.

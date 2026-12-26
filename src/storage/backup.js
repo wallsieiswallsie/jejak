@@ -1,5 +1,5 @@
 import { setSelection } from '../editor/selection.js';
-import { exportBackup, importBackup } from '../model/backup.js';
+import { exportBackup, readBackup } from '../model/backup.js';
 import { journal } from '../model/queries.js';
 import { gallery, session } from '../model/session.js';
 import { resetArchiveSelection } from '../photos/archive.js';
@@ -10,7 +10,7 @@ import { save } from './archive.js';
 import { render } from '../ui/render.js';
 import { notify } from '../ui/toast.js';
 
-function download(blob, name) {
+export function download(blob, name) {
   const a = document.createElement('a'),
     url = URL.createObjectURL(blob);
   a.href = url;
@@ -28,7 +28,12 @@ export function downloadBackup(state) {
   );
 }
 
+let exporter = null;
+// Mode akun mengumpulkan media dari server sebelum menulis cadangan.
+export const setExporter = (value) => (exporter = value);
+
 function doBackup() {
+  if (exporter) return exporter();
   downloadBackup(session.state);
   notify('Backup mencakup jurnal, album, foto pribadi, dan riwayat lokasi bila ada.');
 }
@@ -52,7 +57,7 @@ export function bindStorageBackup() {
     ev.target.value = '';
     if (!f) return;
     try {
-      const state = importBackup(await f.text());
+      const { state, missing } = readBackup(await f.text());
       pendingRestore = state;
       byId('restoreSummary').textContent =
         state.journals.length +
@@ -72,6 +77,11 @@ export function bindStorageBackup() {
             state.tracks.length +
             ' lintasan'
           : '');
+      byId('restoreMissing').hidden = !missing;
+      byId('restoreMissing').textContent =
+        'Cadangan ini tidak lengkap. ' +
+        missing +
+        ' gambar tidak terbaca saat diunduh dan memakai versi kecil atau kosong.';
       byId('restoreDialog').showModal();
     } catch {
       notify('Cadangan tidak valid. Arsip lama tetap utuh.');

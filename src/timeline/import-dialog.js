@@ -1,7 +1,8 @@
 import { change, undo } from '../model/history.js';
 import { session } from '../model/session.js';
-import { readPhoto } from '../photos/import.js';
+import { readPhoto } from '../photos/source.js';
 import { byId, escapeHtml, uid } from '../shared/helpers.js';
+import { imageBlob, isImage } from '../shared/media.js';
 import { notify } from '../ui/toast.js';
 import { putVisit } from './commands.js';
 import { importLimit, planImport, readTimeline, UnsupportedFormat } from './google.js';
@@ -155,8 +156,7 @@ function reviewTimeline(parsed) {
 }
 
 /* ---------- Metadata foto ---------- */
-const archivePhotos = () =>
-  session.state.photos.filter((p) => !p.isDemo && p.data?.startsWith('data:image/'));
+const archivePhotos = () => session.state.photos.filter((p) => !p.isDemo && isImage(p.data));
 
 export function chooseMetadata() {
   const local = archivePhotos().length;
@@ -186,7 +186,7 @@ async function scan(items, archived) {
   let empty = 0;
   for (const [i, item] of items.entries()) {
     try {
-      const blob = archived ? dataBlob(item.data) : item;
+      const blob = archived ? await imageBlob(item.data) : item;
       const meta = await readMetadata(blob);
       if (meta.lat === null) empty++;
       else found.push({ item, meta });
@@ -198,12 +198,6 @@ async function scan(items, archived) {
     if (i % 10 === 9) await new Promise((resolve) => setTimeout(resolve));
   }
   reviewPhotos(found, empty, archived);
-}
-
-function dataBlob(url) {
-  const comma = url.indexOf(',');
-  const bytes = Uint8Array.from(atob(url.slice(comma + 1)), (c) => c.charCodeAt(0));
-  return new Blob([bytes]);
 }
 
 // Kunjungan yang sudah ada diusulkan bila foto diambil di dekatnya selama kunjungan itu.

@@ -8,6 +8,7 @@ import { session } from '../model/session.js';
 import { dateKey } from '../shared/dates.js';
 import { fileData } from '../shared/files.js';
 import { byId, clamp, escapeHtml, queryAll, uid } from '../shared/helpers.js';
+import { imageUrl } from '../shared/media.js';
 import { notify } from '../ui/toast.js';
 
 // The sticker lab creates original PNG assets locally; no external image service.
@@ -374,7 +375,10 @@ export function bindStickersStudio() {
   };
   byId('stickerArchivePhoto').onchange = (ev) => {
     const p = photo(ev.target.value);
-    if (p?.data) loadStickerImage(p.data, p.name);
+    if (p?.data)
+      imageUrl(p.preview ?? p.data)
+        .then((url) => loadStickerImage(url, p.name))
+        .catch(() => notify('Foto belum dapat dimuat. Coba lagi.'));
   };
   byId('removeBackground').onchange = () => {
     byId('bgToleranceLabel').hidden = !byId('removeBackground').checked;

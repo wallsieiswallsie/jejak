@@ -1,4 +1,5 @@
 import { escapeHtml } from '../shared/helpers.js';
+import { imageSource } from '../shared/media.js';
 
 export function photoMarkup(p, thumb = false) {
   if (!p) return '<div class="photo-art"></div>';
@@ -12,10 +13,12 @@ export function photoMarkup(p, thumb = false) {
       '"></div>'
     );
   }
+  // Kartu memakai miniatur dan halaman jurnal memakai pratinjau. Berkas asli hanya untuk unduhan.
+  const source = (thumb && p.thumb) || p.preview || p.data;
   return (
-    '<div class="photo-art"><img src="' +
-    escapeHtml(thumb && p.thumb ? p.thumb : p.data) +
-    '" alt="' +
+    '<div class="photo-art"><img ' +
+    imageSource(source) +
+    ' alt="' +
     escapeHtml(p.name) +
     '" ' +
     (thumb ? 'loading="lazy" decoding="async" ' : '') +

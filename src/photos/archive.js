@@ -2,6 +2,9 @@ import { drawFolders } from '../albums/list.js';
 import { albumById, albumChildren } from '../albums/queries.js';
 import { gallery, session } from '../model/session.js';
 import { orderedPhotos, photoMonths } from '../model/gallery.js';
+import { library } from '../model/library.js';
+import { bindGrid, clearGrid, renderGrid } from './grid.js';
+import { mediaService } from './source.js';
 import { photoMarkup } from './markup.js';
 import { dateLabel } from '../shared/dates.js';
 import { byId, escapeHtml } from '../shared/helpers.js';
@@ -44,7 +47,7 @@ export function renderArchive() {
   byId('uploadAlbum').hidden = overview || album?.id === 'demoTravel';
   drawFolders();
   if (overview) {
-    byId('archiveContent').replaceChildren();
+    clearGrid(byId('archiveContent'));
     archiveVisible = [];
     syncArchiveActions();
     return;
@@ -80,51 +83,66 @@ export function renderArchive() {
     '" aria-label="Tindakan ' +
     escapeHtml(p.name) +
     '">⋯</button></div></article>';
-  let out = '';
+  const content = byId('archiveContent');
   if (!photos.length) {
     const hasChildren = album && albumChildren(album.id).length;
-    const empty = gallery.archiveSearch
-      ? 'Tidak ada hasil'
-      : session.view === 'inbox'
-        ? 'Ruang Tunggu masih kosong'
-        : hasChildren
-          ? 'Belum ada foto langsung di sini'
-          : 'Belum ada foto';
-    const hint = gallery.archiveSearch
-      ? 'Coba kata kunci lain.'
-      : session.view === 'inbox'
-        ? 'Foto baru menunggu di sini sampai kamu memilih album.'
-        : album
-          ? 'Pilih “Tambah foto” untuk mengisi album ini atau buat subalbum.'
-          : 'Tambahkan foto kenangan dari perangkatmu.';
-    out += '<div class="archive-empty"><strong>' + empty + '</strong><p>' + hint + '</p></div>';
+    const empty = !library.complete
+      ? 'Foto masih dimuat'
+      : gallery.archiveSearch
+        ? 'Tidak ada hasil'
+        : session.view === 'inbox'
+          ? 'Ruang Tunggu masih kosong'
+          : hasChildren
+            ? 'Belum ada foto langsung di sini'
+            : 'Belum ada foto';
+    const hint = !library.complete
+      ? 'Hasilnya muncul begitu daftar foto selesai dibaca.'
+      : gallery.archiveSearch
+        ? 'Coba kata kunci lain.'
+        : session.view === 'inbox'
+          ? 'Foto baru menunggu di sini sampai kamu memilih album.'
+          : album
+            ? 'Pilih “Tambah foto” untuk mengisi album ini atau buat subalbum.'
+            : 'Tambahkan foto kenangan dari perangkatmu.';
+    clearGrid(content);
+    content.innerHTML =
+      '<div class="archive-empty"><strong>' + empty + '</strong><p>' + hint + '</p></div>';
   } else if (session.view === 'timeline') {
-    out += photoMonths(photos)
-      .map(
-        ({ month, photos }) =>
-          '<h2 class="archive-group">' +
-          new Date(month + '-01T12:00:00').toLocaleDateString('id-ID', {
-            month: 'long',
-            year: 'numeric',
-          }) +
-          '</h2><div class="archive-cards">' +
-          photos.map(card).join('') +
-          '</div>',
-      )
-      .join('');
-  } else out += '<div class="archive-cards">' + photos.map(card).join('') + '</div>';
-  byId('archiveContent').innerHTML = out;
+    const title = (month) =>
+      new Date(month + '-01T12:00:00').toLocaleDateString('id-ID', {
+        month: 'long',
+        year: 'numeric',
+      });
+    renderGrid(
+      content,
+      photoMonths(photos).map(({ month, photos }) => ({ title: title(month), photos })),
+      card,
+    );
+  } else renderGrid(content, [{ photos }], card);
   syncArchiveActions();
 }
 
+function syncLoading() {
+  byId('archiveLoading').hidden = library.complete;
+  byId('archiveLoadRetry').hidden = !library.failed;
+  byId('archiveLoadingText').textContent = library.failed
+    ? 'Sebagian daftar foto belum termuat. Foto yang tampil tetap dapat dipakai.'
+    : 'Memuat daftar foto ' + library.loaded + ' dari ' + library.total + '…';
+}
+
 function syncArchiveActions() {
+  syncLoading();
   const n = gallery.archiveSelected.size;
+  byId('archiveCloud').hidden = !mediaService()?.canMove();
+  byId('archiveCloud').disabled = !n;
   byId('archiveActions').hidden = !gallery.archiveMulti;
   byId('archiveSelectedCount').textContent = n + ' dipilih';
   byId('archiveMulti').classList.toggle('active', gallery.archiveMulti);
   byId('archiveMulti').setAttribute('aria-pressed', String(gallery.archiveMulti));
   byId('archiveMulti').textContent = gallery.archiveMulti ? 'Mode pilih aktif' : 'Pilih banyak';
   ['archiveMove', 'archiveNewAlbum', 'archivePaste'].forEach((id) => (byId(id).disabled = !n));
+  // Pilihan semua hasil baru benar sesudah daftar lengkap.
+  byId('archiveAll').disabled = !library.complete;
   byId('archiveUndo').disabled = !session.undoStack.length;
   byId('archiveUndoSingle').hidden = gallery.archiveMulti || !session.undoStack.length;
 }
@@ -141,6 +159,7 @@ export function resetArchiveSelection() {
 }
 
 export function bindPhotosArchive() {
+  bindGrid();
   byId('archiveSearch').oninput = (ev) => {
     gallery.archiveSearch = ev.target.value;
     renderArchive();

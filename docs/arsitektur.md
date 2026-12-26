@@ -28,8 +28,8 @@ Server menandai mode PostgreSQL pada HTML respons. Klien memakai GET dan PUT ke 
 `scripts/api.js` membangun HTML akun di memori. `src/account/main.js` memeriksa sesi, memuat profil dan membaca data sebelum memanggil `mount` di `src/main.js`. HTML mandiri memakai entry point lokal dan tidak memuat klien Hapi. Kedua jalur memakai editor, histori, antrean simpan, serta ekspor yang sama.
 
 - `src/storage/account/client.js` menangani JSON, byte gambar, cookie same-origin, header sesi, batas waktu dan kesalahan. Cookie tetap HttpOnly. Pergantian sesi mengunci editor. Hanya masuk kembali sebagai pemilik yang sama dapat melanjutkan pekerjaan lama. Keluar memuat ulang dokumen untuk membersihkan histori, clipboard dan gambar.
-- `src/storage/account/store.js` menyalin state untuk setiap giliran simpan. Adapter membuat album dan referensi media, menyimpan perubahan jurnal, lalu menghapus referensi yang tidak dipakai setelah undo. Setiap respons memperbarui peta ID dan revisi secara terpisah. Perubahan saat operasi berlangsung mendapat giliran berikutnya. Konflik tidak diselesaikan dengan menimpa revisi server.
-- Setiap permintaan tulis akun merupakan transaksi tersendiri. Ketika koneksi gagal, sebagian operasi mungkin sudah berhasil. Jika hasil mutasi koleksi tidak diketahui, adapter memeriksa ulang daftar beserta revisi atau metadata sebelum mencoba lagi. Perbedaan menghentikan penulisan untuk mencegah kiriman ganda. Cadangan versi 4 dibuat dari state lengkap tab, termasuk media dalam memori. Muat ulang membuka posisi awal migrasi jika masih tersedia, atau jurnal pertama. Posisi baca, zoom, pilihan dan histori hanya berlaku selama sesi editor.
+- `src/storage/account/store.js` menyalin state untuk setiap giliran simpan. Adapter membuat album dan referensi media, menyimpan perubahan jurnal, lalu menghapus referensi yang tidak dipakai setelah undo. Setiap respons memperbarui peta ID dan revisi secara terpisah. Foto dibaca per halaman dan penghapusan hanya berasal dari mutasi eksplisit di `src/model/removals.js`. Perubahan saat operasi berlangsung mendapat giliran berikutnya. Konflik tidak diselesaikan dengan menimpa revisi server.
+- Setiap permintaan tulis akun merupakan transaksi tersendiri. Ketika koneksi gagal, sebagian operasi mungkin sudah berhasil. Jika hasil mutasi koleksi tidak diketahui, adapter memeriksa ulang daftar beserta revisi atau metadata sebelum mencoba lagi. Perbedaan menghentikan penulisan untuk mencegah kiriman ganda. Cadangan versi 4 membaca seluruh halaman dan mengambil media satu per satu. Media yang gagal dilaporkan dan cadangan ditandai tidak lengkap. Muat ulang membuka posisi awal migrasi jika masih tersedia, atau jurnal pertama. Posisi baca, zoom, pilihan dan histori hanya berlaku selama sesi editor.
 
 `src/account/migration.js` menangani pilihan sumber dan pemeriksaan hasil. `src/server/account/migration/` menyimpan seluruh [migrasi akun](migrasi-akun.md) dalam satu transaksi arsip dengan pencatatan khusus untuk pemulihan media.
 
@@ -47,6 +47,8 @@ Server menandai mode PostgreSQL pada HTML respons. Klien memakai GET dan PUT ke 
 | `src/server/api.js`, `src/server/archive.js`                    | API lokal dan akses transaksional ke arsip JSONB.                                             |
 | `src/server/account/`                                           | Factory Hapi, siklus hidup, respons dan modul fitur backend akun.                             |
 | `src/server/account/media/`                                     | [Media privat](media.md), validasi gambar, metadata, adapter lokal dan S3, serta pembersihan. |
+| `src/server/account/storage/`, `billing/`                       | [Koneksi Drive, Cloud, kuota, pemindahan, worker dan langganan](penyimpanan.md).              |
+| `src/cloud/`                                                    | Panel penyimpanan bersama untuk akun dan simulasi luring.                                     |
 | `src/database/`                                                 | Koneksi Knex bersama dan migrasi kedua skema PostgreSQL.                                      |
 | `src/ui/`, `src/shared/`                                        | Render, dialog, menu, notifikasi, serta utilitas bersama.                                     |
 | `src/shell.html.in`, `src/views/`, `src/styles/`, `src/assets/` | Templat tampilan, CSS, font, lisensi, dan gambar contoh.                                      |
@@ -60,6 +62,8 @@ Server menandai mode PostgreSQL pada HTML respons. Klien memakai GET dan PUT ke 
 4. `src/storage/backup.js` mengunduh `session.state` sebagai JSON atau memvalidasi JSON masuk sebelum mengganti state aktif.
 
 Jalur impor foto membaca berkas menjadi data URL di browser dan membuat thumbnail. Karena data gambar ikut dalam state, ukuran arsip dapat meningkat seiring jumlah foto; pengukuran batas praktis masih menjadi pekerjaan produk.
+
+Mode akun tidak memuat gambar ke state. State memakai `jejak-media:<uuid>`. `src/storage/account/loader.js` mengambil varian sesuai kebutuhan, membatasi paralelisme dan cache, serta melepas Blob URL ketika keluar. Validasi cadangan portabel tetap menolak referensi ini.
 
 Jalur media akun memakai autentikasi Hapi dan `media_assets` di `life_archive`. Modul `src/shared/image-settings.js` menyamakan ukuran dan kualitas JPEG untuk impor lokal dan server. Konfigurasi adapter serta pemrosesan Sharp hanya ada pada proses Node.
 

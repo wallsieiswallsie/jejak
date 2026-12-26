@@ -4,6 +4,7 @@ import { journal, photo, spread, stickerAsset } from '../model/queries.js';
 import { session } from '../model/session.js';
 import { photoMarkup } from '../photos/markup.js';
 import { escapeHtml, round } from '../shared/helpers.js';
+import { imageSource } from '../shared/media.js';
 
 function elementStyle(it) {
   return (
@@ -79,7 +80,7 @@ export function itemMarkup(it, index, staticMode = false, thumbnail = false) {
   if (it.type === 'customSticker') {
     const a = stickerAsset(it.stickerId);
     html = a
-      ? '<img src="' + escapeHtml(a.data) + '" alt="' + escapeHtml(a.name) + '" draggable="false">'
+      ? '<img ' + imageSource(a.data) + ' alt="' + escapeHtml(a.name) + '" draggable="false">'
       : '';
   }
   if (it.type === 'shape')

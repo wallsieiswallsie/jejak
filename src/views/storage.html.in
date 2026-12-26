@@ -1,0 +1,28 @@
+<dialog id="storageDialog" class="folder-dialog storage-dialog" aria-labelledby="storageTitle">
+  <div class="modalhead">
+    <h2 id="storageTitle">Penyimpanan</h2>
+    <form method="dialog"><button class="icon-btn" aria-label="Tutup penyimpanan">×</button></form>
+  </div>
+  <p id="storageBanner" class="storage-banner" hidden></p>
+  <label id="storageScenarioField" class="field" hidden
+    >Contoh keadaan<select id="storageScenario">
+      <option value="baru">Akun baru</option>
+      <option value="drive">Google Drive terhubung</option>
+      <option value="campuran">Plus aktif, foto di dua tempat</option>
+      <option value="terputus">Google Drive terputus</option>
+      <option value="penuh">Kuota Cloud hampir penuh</option>
+      <option value="berakhir">Paket berakhir</option>
+    </select></label
+  >
+  <nav id="storageTabs" class="storage-tabs" aria-label="Bagian penyimpanan">
+    <button type="button" data-act="view" data-value="overview">Tempat</button
+    ><button type="button" data-act="view" data-value="plan">Paket</button
+    ><button type="button" data-act="view" data-value="move">Pindahkan</button
+    ><button type="button" data-act="view" data-value="files">Berkas</button>
+  </nav>
+  <p class="storage-message">
+    <span id="storageMessage" role="status"></span>
+    <a id="storageLink" target="_blank" rel="noopener noreferrer" hidden>Buka jendelanya</a>
+  </p>
+  <div id="storageBody"></div>
+</dialog>

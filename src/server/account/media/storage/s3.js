@@ -2,6 +2,7 @@ import {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   DeleteObjectCommand,
   paginateListObjectsV2,
 } from '@aws-sdk/client-s3';
@@ -18,8 +19,13 @@ export function s3Storage(config, bucket) {
   const target = (key) => ({ Bucket: bucket, Key: checkKey(key) });
 
   return {
+    provider: 's3',
+    async stat(key) {
+      const { ContentLength, ETag } = await client.send(new HeadObjectCommand(target(key)));
+      return { size: ContentLength, version: ETag ?? null };
+    },
     async put(key, bytes, mime) {
-      await client.send(
+      const { ETag } = await client.send(
         new PutObjectCommand({
           ...target(key),
           Body: bytes,
@@ -27,6 +33,7 @@ export function s3Storage(config, bucket) {
           IfNoneMatch: '*',
         }),
       );
+      return { key, version: ETag ?? null };
     },
     async get(key, size) {
       const { Body, ContentLength } = await client.send(new GetObjectCommand(target(key)));

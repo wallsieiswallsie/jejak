@@ -4,6 +4,7 @@ import { fitPage } from '../model/core.js';
 import { journal } from '../model/queries.js';
 import { session } from '../model/session.js';
 import { byId, clamp, escapeHtml } from '../shared/helpers.js';
+import { prefetchImages } from '../shared/media.js';
 import { save } from '../storage/archive.js';
 
 export function scheduleGeometry() {
@@ -122,6 +123,20 @@ export function renderReader() {
   stage.innerHTML = readerBase(readerLeaf, readerSingle ? null : readerLeaf + 1);
   sizeReader();
   updateReaderNav();
+  prefetchAround(Math.floor(readerLeaf / 2));
+}
+
+// Hanya halaman di sebelah yang disiapkan. Sisa jurnal dimuat ketika benar-benar didekati.
+function prefetchAround(index) {
+  const { photos, stickers = [] } = session.state;
+  const items = [1, -1].flatMap((step) => journal().spreads[index + step]?.items ?? []);
+  prefetchImages(
+    items.map((item) => {
+      const photo = item.type === 'photo' && photos.find((p) => p.id === item.photo);
+      if (photo) return photo.preview ?? photo.data;
+      return stickers.find((sticker) => sticker.id === item.stickerId)?.data;
+    }),
+  );
 }
 
 export function abortReaderTurn() {

@@ -1,4 +1,5 @@
 import { ownedRows, sessionUserId } from '../ownership.js';
+import { currentStatuses } from '../storage/quota.js';
 
 const photos = (db, credentials) => ownedRows(db, 'photos', credentials);
 
@@ -13,7 +14,26 @@ export function photoViews(db, credentials) {
       'thumb.id': 'photos.thumbnail_asset_id',
       'thumb.user_id': 'photos.user_id',
     })
+    .leftJoin('media_assets as preview', {
+      'preview.original_id': 'original.id',
+      'preview.user_id': 'photos.user_id',
+      'preview.role': db.raw("'preview'"),
+    })
+    .leftJoin(
+      db
+        .from('life_archive.media_locations')
+        .whereIn('status', currentStatuses)
+        .select('asset_id', 'provider', 'status', 'origin')
+        .as('location'),
+      'location.asset_id',
+      'original.id',
+    )
     .select(
+      'photos.id as row_id',
+      'location.provider as storage',
+      'location.status as storage_status',
+      'location.origin as storage_origin',
+      'preview.storage_key as preview_key',
       'photos.public_id',
       'photos.name',
       'photos.position',
@@ -27,6 +47,25 @@ export function photoViews(db, credentials) {
       ),
     )
     .orderBy('photos.position');
+}
+
+// Batas halaman memakai nilai kolom, bukan offset, sehingga foto baru tidak menggeser halaman.
+export function pageOf(query, { sort, q, limit, after }) {
+  const direction = sort === 'old' ? 'asc' : 'desc';
+  query.clearOrder().orderBy([
+    { column: 'photos.photo_date', order: direction },
+    { column: 'photos.id', order: 'asc' },
+  ]);
+  if (q?.trim()) query.whereRaw('position(lower(?) in lower(photos.name)) > 0', [q.trim()]);
+  if (after)
+    query.where((page) =>
+      page
+        .where('photos.photo_date', sort === 'old' ? '>' : '<', after.date)
+        .orWhere((tie) =>
+          tie.where('photos.photo_date', after.date).where('photos.id', '>', after.id),
+        ),
+    );
+  return limit ? query.limit(limit) : query;
 }
 
 export async function insertPhotos(db, credentials, items) {
@@ -54,8 +93,17 @@ export async function deletePhoto(db, credentials, id) {
     .where({ public_id: id })
     .whereNull('sample')
     .delete()
-    .returning('position');
+    .returning([
+      'position',
+      'name',
+      'media_asset_id',
+      db.raw("to_char(photo_date,'YYYY-MM-DD') as photo_date"),
+    ]);
   if (!row) return false;
+  // Media tetap tersimpan. Nama dan tanggalnya dipakai bila foto dipulihkan dari Penyimpanan.
+  await ownedRows(db, 'media_assets', credentials)
+    .where({ id: row.media_asset_id })
+    .update({ released: { name: row.name, photo_date: row.photo_date } });
   await photos(db, credentials).where('position', '>', row.position).decrement('position');
   return true;
 }

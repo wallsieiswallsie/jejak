@@ -22,7 +22,10 @@ export async function emptyAccount(db, credentials) {
     'places',
     'tracks',
   ]) {
-    if (await ownedRows(db, table, credentials).first('id')) return false;
+    const rows = ownedRows(db, table, credentials);
+    // Unggahan yang belum dipakai arsip tidak menghalangi impor pertama yang diulang.
+    if (table === 'media_assets') rows.whereNull('operation_id');
+    if (await rows.first('id')) return false;
   }
   return true;
 }
@@ -129,6 +132,7 @@ export async function finishImport(trx, credentials, id, digest, state, summary,
     visits: summary.visits,
     tracks: summary.tracks,
   })) {
+    if (n === null) continue;
     const row = await ownedRows(trx, table, credentials).count('* as total').first();
     if (Number(row.total) !== n) throw Boom.serverUnavailable();
   }

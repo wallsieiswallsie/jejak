@@ -13,6 +13,13 @@ export function backupState(data) {
   return { ...data.state, ...copyJourney(data.state) };
 }
 
-export function importBackup(text) {
-  return backupState(JSON.parse(text));
+// Cadangan yang dibuat saat sebagian gambar tidak terbaca menyebut jumlahnya sendiri.
+export const missingImages = (data) =>
+  Array.isArray(data?.incomplete) ? data.incomplete.length : 0;
+
+export function readBackup(text) {
+  const data = JSON.parse(text);
+  return { state: backupState(data), missing: missingImages(data) };
 }
+
+export const importBackup = (text) => readBackup(text).state;

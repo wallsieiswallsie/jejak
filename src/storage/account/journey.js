@@ -38,10 +38,7 @@ export function accountJourney(request, photos, journals) {
   }
   const changed = (key, rows, encode = (row) => row) =>
     rows.filter((row) => saved[key].get(row.id) !== row).map((row) => [row, encode(row)]);
-  const missing = (key, rows) => {
-    const ids = new Set(rows.map((row) => row.id));
-    return [...saved[key].keys()].filter((id) => !ids.has(id));
-  };
+  const gone = (key, ids = []) => [...ids].filter((id) => saved[key].has(id));
   // Server memberi ID baru pada foto unggahan. ID sumber ikut diterjemahkan agar tetap menunjuk
   // foto yang sama sesudah arsip dibaca ulang.
   const visitData = (v) => ({
@@ -67,13 +64,13 @@ export function accountJourney(request, photos, journals) {
       return state;
     },
     // Tempat lebih dulu daripada kunjungan, dan sebaliknya saat menghapus.
-    async write({ places, visits, tracks }) {
+    async write({ places, visits, tracks }, removed = {}) {
       await send('places', 'put', changed('places', places));
       await send('visits', 'put', changed('visits', visits, visitData));
       await send('tracks', 'put', changed('tracks', tracks));
-      await send('visits', 'remove', missing('visits', visits));
-      await send('tracks', 'remove', missing('tracks', tracks));
-      await send('places', 'remove', missing('places', places));
+      await send('visits', 'remove', gone('visits', removed.visits));
+      await send('tracks', 'remove', gone('tracks', removed.tracks));
+      await send('places', 'remove', gone('places', removed.places));
     },
   };
 }

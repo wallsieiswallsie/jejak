@@ -22,10 +22,16 @@ export function localStorage(directory) {
   }
 
   return {
+    provider: 'local',
     async put(key, bytes) {
       const file = path(key);
       await folder();
       await writeFile(file, bytes, { flag: 'wx', mode: 0o600 });
+      return { key, version: null };
+    },
+    async stat(key) {
+      await folder();
+      return { size: (await stat(key)).size, version: null };
     },
     async get(key, size) {
       await folder();

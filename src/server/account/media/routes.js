@@ -1,9 +1,8 @@
 import { createMediaHandlers } from './handlers.js';
-import { createMediaService } from './service.js';
 import { maxBytes, mediaParams, mimeTypes, uploadParams } from './validation.js';
 
-export function mediaRoutes(db, storage, prefix) {
-  const handlers = createMediaHandlers(createMediaService(db, storage));
+export function mediaRoutes(service, prefix) {
+  const handlers = createMediaHandlers(service);
   return [
     {
       method: 'POST',
@@ -19,6 +18,18 @@ export function mediaRoutes(db, storage, prefix) {
       path: prefix + '/media/{id}',
       options: { validate: { query: false, params: mediaParams } },
       handler: handlers.read,
+    },
+    {
+      method: 'POST',
+      path: prefix + '/media/{id}/url',
+      options: { validate: { query: false, params: mediaParams, payload: false } },
+      handler: handlers.url,
+    },
+    {
+      method: 'POST',
+      path: prefix + '/media/{id}/check',
+      options: { validate: { query: false, params: mediaParams, payload: false } },
+      handler: handlers.check,
     },
   ];
 }

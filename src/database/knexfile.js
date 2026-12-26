@@ -81,7 +81,11 @@ function config(name) {
       tableName: 'knex_migrations',
       schemaName: 'public',
     },
-    seeds: { directory: './seeds', extension: 'js', loadExtensions: ['.js'] },
+    seeds: {
+      directory: path.resolve(__dirname, 'seeds'),
+      extension: 'js',
+      loadExtensions: ['.js'],
+    },
   };
 }
 

@@ -1,14 +1,13 @@
 import { folderOptions } from '../albums/queries.js';
 import { renderPanel } from '../editor/inspector.js';
 import { selectOnly } from '../editor/selection.js';
-import { localDate, planPhotos } from '../model/core.js';
+import { planPhotos } from '../model/core.js';
 import { change, undo } from '../model/history.js';
 import { gallery, session } from '../model/session.js';
 import { resolveDestination, selectDestination } from './destination.js';
 import { applyPhotoPlan, openPlacement } from './placement.js';
-import { fileData } from '../shared/files.js';
-import { maxImageBytes, thumbnailQuality, thumbnailSize } from '../shared/image-settings.js';
-import { byId, uid } from '../shared/helpers.js';
+import { mediaService, readPhoto } from './source.js';
+import { byId, escapeHtml } from '../shared/helpers.js';
 import { notify } from '../ui/toast.js';
 
 export function beginUpload(intent) {
@@ -25,89 +24,124 @@ export function openUploadDestination(album) {
       photosOnly: true,
     });
   byId('uploadDestination').value = album && album !== 'demoTravel' ? album : '';
+  mediaService()?.prepareDialog();
   byId('uploadTargetDialog').showModal();
 }
 
-export async function readPhoto(f, album) {
-  if (!f.type.startsWith('image/')) throw new Error('Bukan gambar');
-  const account = document.body.dataset.storage === 'account';
-  if (
-    account &&
-    (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type) || f.size > maxImageBytes)
-  )
-    throw new Error('Format atau ukuran tidak didukung');
-  const data = await fileData(f),
-    img = new Image();
-  img.src = data;
-  await img.decode();
-  if (
-    account &&
-    (Math.max(img.naturalWidth, img.naturalHeight) > 8192 ||
-      img.naturalWidth * img.naturalHeight > 25000000)
-  )
-    throw new Error('Dimensi melebihi batas');
-  const c = document.createElement('canvas'),
-    scale = Math.min(1, thumbnailSize / Math.max(img.naturalWidth, img.naturalHeight));
-  c.width = Math.max(1, Math.round(img.naturalWidth * scale));
-  c.height = Math.max(1, Math.round(img.naturalHeight * scale));
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return {
-    id: uid(),
-    name: f.name,
-    data,
-    thumb: c.toDataURL('image/jpeg', thumbnailQuality / 100),
-    date: localDate(f.lastModified || Date.now()),
-    fileDate: localDate(f.lastModified || Date.now()),
-    dateSource: 'file',
-    album,
-    isDemo: false,
-  };
+let running = null;
+
+export const importing = () => !!running;
+
+// Hasil tetap berurutan seperti pilihan pengguna walaupun beberapa berkas dikirim bersamaan.
+async function readAll(list, intent, signal, onProgress) {
+  const service = mediaService();
+  const results = new Array(list.length);
+  const album = intent.kind === 'archive' ? intent.album : '';
+  const options = { signal, destination: intent.destination };
+  let next = 0,
+    done = 0,
+    stopped = null;
+  async function worker() {
+    while (next < list.length) {
+      const i = next++;
+      const source = list[i];
+      if (signal.aborted || stopped) {
+        results[i] = { source, error: stopped, skipped: true };
+        continue;
+      }
+      try {
+        const photo = source.driveId
+          ? await service.link(source, album, options)
+          : await readPhoto(source, album, options);
+        results[i] = { source, photo };
+      } catch (error) {
+        results[i] = { source, error, skipped: signal.aborted };
+        if (service?.stopsBatch(error)) stopped = error;
+      }
+      onProgress(++done);
+    }
+  }
+  await Promise.all(Array.from({ length: service?.parallel ?? 1 }, worker));
+  return results;
 }
 
-async function importPhotos(files, intent = gallery.uploadIntent) {
+function showProblems(failed, cancelled) {
+  const service = mediaService();
+  const first = failed.find((item) => !item.skipped)?.error;
+  const stopped = first && service.stopsBatch(first);
+  byId('uploadProblemMessage').textContent = cancelled
+    ? 'Unggahan dihentikan. Foto yang sudah selesai tetap disimpan.'
+    : stopped
+      ? service.describe(first)
+      : 'Foto lain sudah tersimpan. Hanya foto berikut yang perlu diulang.';
+  byId('uploadProblemList').innerHTML = failed
+    .slice(0, 50)
+    .map(
+      ({ source, error, skipped }) =>
+        '<li><strong>' +
+        escapeHtml(source.name ?? 'Foto dari Google Drive') +
+        '</strong><small>' +
+        escapeHtml(skipped || stopped ? 'Belum dikirim' : service.describe(error)) +
+        '</small></li>',
+    )
+    .join('');
+  byId('uploadProblemStorage').hidden = !stopped;
+  byId('uploadProblemDialog').showModal();
+}
+
+export async function importPhotos(files, intent = gallery.uploadIntent) {
   gallery.uploadIntent = null;
   const list = Array.from(files);
   if (!list.length) {
     gallery.replacingPhoto = null;
     return;
   }
+  if (running) return notify('Tunggu sampai unggahan sebelumnya selesai atau batalkan dahulu.');
   intent = intent || {
     kind: 'archive',
     album: '',
   };
-  const gen = ++gallery.importGeneration,
-    incoming = [],
-    failed = [];
+  const service = mediaService();
+  const gen = ++gallery.importGeneration;
   if (intent.kind === 'replace') list.splice(1);
   const progress = byId('importProgress');
+  const verb = service ? 'Mengunggah ' : 'Membaca ';
+  const count = (n) =>
+    (byId('importStatus').textContent = verb + n + ' / ' + list.length + ' foto…');
+  const controller = (running = new AbortController());
+  byId('importCancel').hidden = !service;
+  byId('importCancel').disabled = false;
+  byId('retryImport').hidden = true;
   progress.hidden = false;
-  progress.textContent = 'Membaca 0 / ' + list.length + ' foto…';
-  for (let i = 0; i < list.length; i++) {
-    try {
-      incoming.push(await readPhoto(list[i], intent.kind === 'archive' ? intent.album : ''));
-    } catch {
-      failed.push(list[i]);
-    }
-    progress.textContent = 'Membaca ' + (i + 1) + ' / ' + list.length + ' foto…';
+  count(0);
+  let results;
+  try {
+    results = await readAll(list, intent, controller.signal, count);
+  } finally {
+    running = null;
+    progress.hidden = true;
   }
-  gallery.failedImports = failed;
-  progress.hidden = true;
+  const incoming = results.filter((r) => r.photo).map((r) => r.photo);
+  const failed = results.filter((r) => !r.photo);
+  gallery.failedImports = failed.map((r) => r.source);
+  gallery.failedDestination = intent.destination;
   if (failed.length) {
     byId('retryImport').hidden = false;
     byId('retryImport').textContent = 'Coba lagi ' + failed.length + ' foto gagal';
-  } else byId('retryImport').hidden = true;
-  if (gen !== gallery.importGeneration) {
+    if (service) showProblems(failed, controller.signal.aborted);
+  }
+  if (gen !== gallery.importGeneration && (!service || intent.kind !== 'archive')) {
     gallery.replacingPhoto = null;
-    notify('Tujuan berubah. Impor dibatalkan; coba lagi.');
-    return;
+    if (!service || !incoming.length) {
+      notify('Tujuan berubah. Impor dibatalkan; coba lagi.');
+      return;
+    }
+    // Berkas sudah tersimpan, jadi fotonya menunggu di Ruang Tunggu.
+    intent = { kind: 'archive', album: '' };
   }
   gallery.replacingPhoto = null;
   if (!incoming.length) {
-    notify(
-      document.body.dataset.storage === 'account'
-        ? 'Gunakan JPEG, PNG, atau WebP statis hingga 10 MiB, 8.192 piksel per sisi dan 25 MP.'
-        : 'Tidak ada foto berhasil dibaca.',
-    );
+    if (!service) notify('Tidak ada foto berhasil dibaca.');
     return;
   }
   if (intent.kind === 'archive') {
@@ -177,6 +211,7 @@ export function bindPhotosImport() {
     beginUpload({
       kind: 'archive',
       album,
+      destination: byId('uploadStorage').value || undefined,
     });
   };
   byId('upload').addEventListener('cancel', () => {
@@ -190,8 +225,21 @@ export function bindPhotosImport() {
       importPhotos(list, {
         kind: 'archive',
         album: session.albumView && session.albumView !== 'demoTravel' ? session.albumView : '',
+        destination: gallery.failedDestination,
       });
   };
+  byId('importCancel').onclick = () => {
+    byId('importCancel').disabled = true;
+    byId('importStatus').textContent = 'Menghentikan unggahan…';
+    running?.abort();
+  };
+  byId('uploadProblemRetry').onclick = () => {
+    byId('uploadProblemDialog').close();
+    byId('retryImport').click();
+  };
+  window.addEventListener('beforeunload', (event) => {
+    if (running) event.preventDefault();
+  });
   byId('uploadAlbum').onclick = () => openUploadDestination(session.albumView);
   byId('upload').onchange = (ev) => {
     const files = Array.from(ev.target.files);

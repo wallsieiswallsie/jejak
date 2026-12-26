@@ -4,12 +4,13 @@ Roadmap ini adalah urutan kerja yang diusulkan, bukan komitmen tanggal atau daft
 
 ## Tahapan
 
-| Tahap                  | Hasil yang diharapkan                                                                                                 | Status                                                   |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Dasar produk           | Jurnal, editor, arsip foto, album bertingkat, linimasa, stiker, mode baca, cadangan manual, dan HTML mandiri.         | Sudah ada di source; tetap memerlukan pemeriksaan rilis. |
-| Pematangan rilis lokal | Jalankan matriks browser dan pemulihan; tambah fixture cadangan sintetis lintas versi; perbaiki temuan yang terbukti. | Usulan berikutnya.                                       |
-| Ketahanan arsip        | Ukur kapasitas praktis per browser, desain pesan kuota, dan tetapkan kebijakan versi cadangan/migrasi.                | Perlu data pengukuran dan keputusan produk.              |
-| Perluasan distribusi   | Evaluasi format berbagi lain atau sinkronisasi hanya setelah kebutuhan, privasi, dan model konflik disepakati.        | Penjajakan, di luar rilis inti.                          |
+| Tahap                  | Hasil yang diharapkan                                                                                                 | Status                                                          |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Dasar produk           | Jurnal, editor, arsip foto, album bertingkat, linimasa, stiker, mode baca, cadangan manual, dan HTML mandiri.         | Sudah ada di source; tetap memerlukan pemeriksaan rilis.        |
+| Pematangan rilis lokal | Jalankan matriks browser dan pemulihan; tambah fixture cadangan sintetis lintas versi; perbaiki temuan yang terbukti. | Usulan berikutnya.                                              |
+| Ketahanan arsip        | Ukur kapasitas praktis per browser, desain pesan kuota, dan tetapkan kebijakan versi cadangan/migrasi.                | Perlu data pengukuran dan keputusan produk.                     |
+| Penyimpanan akun       | Google Drive pribadi, JEJAK Cloud, langganan dan pemindahan media.                                                    | Kode dan tes tiruan selesai. Menunggu uji sandbox dan langsung. |
+| Perluasan distribusi   | Evaluasi format berbagi lain atau sinkronisasi hanya setelah kebutuhan, privasi, dan model konflik disepakati.        | Penjajakan, di luar rilis inti.                                 |
 
 ## Backlog prioritas awal
 
@@ -24,12 +25,14 @@ Roadmap ini adalah urutan kerja yang diusulkan, bukan komitmen tanggal atau daft
 
 ## Risiko dan penanganan
 
-| Risiko                                                           | Dampak                                                   | Penanganan saat ini / langkah berikutnya                                                   |
-| ---------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Penyimpanan browser dibersihkan, dibatasi, atau kehabisan ruang  | Arsip lokal dapat hilang atau perubahan tidak tersimpan. | Status simpan dan cadangan manual sudah ada; uji kegagalan dan tetapkan panduan kapasitas. |
-| Pemulihan mengganti arsip tujuan                                 | Data tujuan dapat tertimpa.                              | Dialog ringkasan dan opsi unduh arsip saat ini sudah ada; uji pemulihan end-to-end.        |
-| JSON cadangan mengandung foto dan cerita pribadi                 | Kebocoran bila berkas dibagikan sembarangan.             | Jangan masukkan ke repositori/paket; jelaskan bahwa JSON adalah salinan penuh arsip.       |
-| Perubahan skema memutus cadangan lama                            | Pengguna tidak dapat memindahkan arsip.                  | Pertahankan versi 2/3; tambahkan migrasi dan fixture sebelum perubahan skema.              |
-| Perilaku browser berbeda untuk file lokal, IndexedDB, atau cetak | Pengalaman antarperangkat tidak konsisten.               | Pakai server lokal untuk uji persistensi dan jalankan matriks browser yang disepakati.     |
+| Risiko                                                           | Dampak                                                   | Penanganan saat ini / langkah berikutnya                                                          |
+| ---------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Penyimpanan browser dibersihkan, dibatasi, atau kehabisan ruang  | Arsip lokal dapat hilang atau perubahan tidak tersimpan. | Status simpan dan cadangan manual sudah ada; uji kegagalan dan tetapkan panduan kapasitas.        |
+| Pemulihan mengganti arsip tujuan                                 | Data tujuan dapat tertimpa.                              | Dialog ringkasan dan opsi unduh arsip saat ini sudah ada; uji pemulihan end-to-end.               |
+| JSON cadangan mengandung foto dan cerita pribadi                 | Kebocoran bila berkas dibagikan sembarangan.             | Jangan masukkan ke repositori/paket; jelaskan bahwa JSON adalah salinan penuh arsip.              |
+| Drive terputus, penuh, atau berkas diubah dari luar              | Sebagian foto tidak terbuka.                             | Status dibedakan, letak foto dipertahankan, dan tersedia hubungkan atau tautkan ulang.            |
+| Biaya Cloud, egress dan transaksi melebihi harga paket           | Layanan merugi.                                          | Belum diukur. Ikuti [cara estimasi](penyimpanan.md#memperkirakan-biaya) sebelum menetapkan harga. |
+| Perubahan skema memutus cadangan lama                            | Pengguna tidak dapat memindahkan arsip.                  | Pertahankan versi 2/3; tambahkan migrasi dan fixture sebelum perubahan skema.                     |
+| Perilaku browser berbeda untuk file lokal, IndexedDB, atau cetak | Pengalaman antarperangkat tidak konsisten.               | Pakai server lokal untuk uji persistensi dan jalankan matriks browser yang disepakati.            |
 
 Keputusan tentang browser minimum, kapasitas, penghapusan, versi cadangan, dan format ekspor dicatat di [PRD](PRD.md) sebelum pekerjaan terkait dimulai.

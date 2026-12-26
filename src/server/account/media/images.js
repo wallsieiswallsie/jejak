@@ -4,6 +4,8 @@ import {
   coverBackground,
   coverQuality,
   coverSize,
+  previewQuality,
+  previewSize,
   thumbnailQuality,
   thumbnailSize,
 } from '../../../shared/image-settings.js';
@@ -20,6 +22,19 @@ async function derivative(image, size, transparent, quality) {
   const output = transparent
     ? scaled.png()
     : scaled.flatten({ background: coverBackground }).jpeg({ quality });
+  const { data, info } = await output.toBuffer({ resolveWithObject: true });
+  return { bytes: data, mime: 'image/' + info.format, width: info.width, height: info.height };
+}
+
+// Foto transparan memakai WebP agar warna halaman jurnal tetap terlihat di belakangnya.
+async function preview(image, transparent) {
+  const scaled = image.clone().autoOrient().resize(previewSize, previewSize, {
+    fit: 'inside',
+    withoutEnlargement: true,
+  });
+  const output = transparent
+    ? scaled.webp({ quality: previewQuality })
+    : scaled.jpeg({ quality: previewQuality });
   const { data, info } = await output.toBuffer({ resolveWithObject: true });
   return { bytes: data, mime: 'image/' + info.format, width: info.width, height: info.height };
 }
@@ -42,9 +57,10 @@ export async function prepareImages(kind, bytes, mime, { originalOnly = false } 
       throw Boom.badRequest();
     }
     // Force a full decode, even when the thumbnail decoder could skip source pixels.
-    await image.stats();
+    const stats = await image.stats();
     const result = { original: { bytes, mime, width, height } };
     if (originalOnly) return result;
+    if (kind === 'photo') result.preview = await preview(image, !stats.isOpaque);
     result.thumbnail = await derivative(image, thumbnailSize, kind === 'sticker', thumbnailQuality);
     if (kind === 'cover') {
       result.cover = await derivative(image, coverSize, false, coverQuality);

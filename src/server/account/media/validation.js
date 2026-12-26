@@ -4,6 +4,7 @@ import { isMediaId } from './storage/keys.js';
 
 export const maxBytes = maxImageBytes;
 export const mimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
+export const destinations = ['google_drive', 'gcs', 'server'];
 export const kinds = ['photo', 'cover', 'sticker'];
 
 export function uploadParams(params) {
@@ -14,6 +15,19 @@ export function uploadParams(params) {
 export function mediaParams(params) {
   if (!isMediaId(params.id)) throw Boom.badRequest();
   return params;
+}
+
+// Tujuan per kelompok unggahan. Tanpa header, server memakai pilihan akun.
+export function uploadDestination(request) {
+  const value = request.headers['x-jejak-destination'];
+  if (value !== undefined && !destinations.includes(value)) throw Boom.badRequest();
+  return value;
+}
+
+export function uploadKey(request) {
+  const value = request.headers['x-jejak-upload-key'];
+  if (value !== undefined && !isMediaId(value)) throw Boom.badRequest();
+  return value;
 }
 
 function matchesContainer(bytes, mime) {

@@ -47,7 +47,9 @@ Rentang X dan Y 0–100, zoom 1–2,5. Jika foto pilihan keluar dari album, trig
 | GET `/timeline`      | Daftar kelompok `{ "month": "2026-11", "photos": [...] }` menurut bulan tanggal foto pribadi, termasuk Ruang Tunggu.                            |
 | POST `/photos/demo`  | Tanpa isi. Pasang album Bandung beserta empat foto bawaan dan kembalikan album. Aman diulang.                                                   |
 
-Kedua daftar foto dan Linimasa menerima `q` untuk mencari potongan nama secara literal tanpa membedakan kapital. Gunakan `sort=new` (terbaru, bawaan), `sort=old` (terlama) atau `sort=name` (nama, lokal Indonesia). Posisi koleksi memecah seri. Linimasa mengelompokkan setelah pengurutan, sesuai tampilan browser. Daftar dikembalikan utuh tanpa paginasi.
+Kedua daftar foto dan Linimasa menerima `q` untuk mencari potongan nama secara literal tanpa membedakan kapital. Gunakan `sort=new` (terbaru, bawaan), `sort=old` (terlama) atau `sort=name` (nama, lokal Indonesia). Posisi koleksi memecah seri. Linimasa mengelompokkan setelah pengurutan, sesuai tampilan browser. Tanpa `limit`, daftar dikembalikan utuh seperti sebelumnya.
+
+Untuk membaca bertahap kirim `limit` 1 sampai 100, lalu isi `cursor` dengan `next_cursor` dari respons sebelumnya sampai nilainya `null`. Cursor berlaku untuk urutan `new` dan `old`, dan tetap benar ketika foto ditambah atau dihapus di antara dua halaman. Halaman yang belum dimuat tidak pernah dianggap terhapus. Aplikasi hanya mengirim DELETE untuk foto yang secara eksplisit dilepas pengguna.
 
 ### Menambahkan dan mengoreksi tanggal
 

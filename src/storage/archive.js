@@ -1,5 +1,6 @@
 import { basicState } from '../model/core.js';
 import { copyJourney } from '../model/journey.js';
+import { removals } from '../model/removals.js';
 import { journal, stickerAssets } from '../model/queries.js';
 import { session, storage } from '../model/session.js';
 import { byId } from '../shared/helpers.js';
@@ -8,13 +9,13 @@ import { serverStore } from './server.js';
 
 let store;
 let savedLabel = 'Tersimpan di browser ini';
-let writing = false;
+let current = null;
 let pending = false;
 let dirty = false;
 let conflict = false;
 
 export const hasChanges = () => dirty;
-export const isSaving = () => writing;
+export const isSaving = () => !!current;
 export function discardAndReload() {
   dirty = false;
   location.reload();
@@ -39,20 +40,28 @@ function failed(status) {
 }
 
 // Keep one write in flight. Edits made during that request are sent with its new revision.
+// Hasilnya true bila semua perubahan sampai saat itu sudah tersimpan.
 export async function save() {
-  if (storage.loadingArchive) return;
+  if (storage.loadingArchive) return false;
   session.state.leafSide = session.pageTarget;
   dirty = true;
-  if (storage.readFailed) return failed();
-  if (conflict) return;
+  if (storage.readFailed) {
+    failed();
+    return false;
+  }
+  if (conflict) return false;
   pending = true;
-  if (writing) return;
-  writing = true;
+  current ??= flush();
+  await current;
+  return !dirty;
+}
+
+async function flush() {
   saveStatus('saving', 'Menyimpan…');
   try {
     while (pending) {
       pending = false;
-      await store.write(session.state);
+      await store.write(session.state, removals());
     }
     dirty = false;
     saveStatus('saved', savedLabel);
@@ -69,7 +78,7 @@ export async function save() {
       );
     } else failed(error.status);
   } finally {
-    writing = false;
+    current = null;
   }
 }
 

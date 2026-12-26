@@ -28,10 +28,11 @@ export function remoteId(map, id) {
   return record.public_id;
 }
 
-export async function removeMissing(request, path, records, desired) {
-  const ids = new Set(desired.map((row) => row.id));
+// ids berasal dari tindakan hapus pengguna. Baris yang sekadar tidak termuat tidak pernah masuk.
+export async function removeRecords(request, path, records, ids = []) {
+  const wanted = new Set(ids);
   for (const [id, row] of [...records].reverse()) {
-    if (ids.has(id)) continue;
+    if (!wanted.has(id)) continue;
     await request(
       path + '/' + encodeURIComponent(row.public_id),
       'DELETE',

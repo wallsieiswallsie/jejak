@@ -1,8 +1,9 @@
 import Boom from '@hapi/boom';
 import { sessionUserId, ownedRows } from './ownership.js';
-import { findAsset } from './media/repository.js';
+import { findAsset, released } from './media/repository.js';
 import { managedKey, prefix } from './media/storage/keys.js';
 import { mimeTypes } from './media/validation.js';
+import { problem } from './storage/errors.js';
 
 // Serialize collection writes per owner, including inserts into an empty collection.
 // Run reads after acquiring the lock so sibling names and positions are current.
@@ -36,6 +37,7 @@ export async function assetId(db, credentials, id, jpegOnly = false) {
   if (id == null) return null;
   const asset = await findAsset(db, credentials, id).forShare();
   if (!asset) throw Boom.notFound();
+  if (await released(db, asset.id)) throw problem('MEDIA_RELEASED');
   if (!mimeTypes.includes(asset.mime_type) || (jpegOnly && asset.mime_type !== 'image/jpeg')) {
     throw Boom.badRequest();
   }

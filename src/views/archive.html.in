@@ -41,6 +41,10 @@
       <option value="name">Nama A–Z</option></select
     ><button id="archiveMulti" class="btn outlined">Pilih banyak</button>
   </div>
+  <div id="archiveLoading" class="archive-loading" hidden>
+    <span id="archiveLoadingText" role="status"></span
+    ><button id="archiveLoadRetry" class="btn outlined" hidden>Muat lagi</button>
+  </div>
   <div id="archiveContent"></div>
   <div id="archiveActions" class="archive-actions" hidden>
     <div>
@@ -52,6 +56,7 @@
       <button id="archiveMove" class="btn outlined">Pindahkan ke album</button
       ><button id="archiveNewAlbum" class="btn outlined">Buat album</button
       ><button id="archivePaste" class="btn green">Tempel ke jurnal</button
+      ><button id="archiveCloud" class="btn outlined" hidden>Pindahkan ke JEJAK Cloud</button
       ><button id="archiveUndo" class="btn outlined">Urungkan</button>
     </div>
   </div>

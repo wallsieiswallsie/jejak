@@ -6,12 +6,19 @@ import { addAlbum, readAlbum } from '../albums/service.js';
 import { findAlbum } from '../albums/repository.js';
 import { albumId, assetId, publicAsset, writeCollection } from '../collection.js';
 import * as repository from './repository.js';
+import { encodeCursor } from './validation.js';
 
 function present(row) {
   if (!row) throw Boom.notFound();
-  const { original_key, thumbnail_key, ...photo } = row;
+  const { row_id, original_key, thumbnail_key, preview_key, storage, storage_status, ...rest } =
+    row;
+  const { storage_origin, ...photo } = rest;
   return {
     ...photo,
+    storage: storage && ['google_drive', 'gcs'].includes(storage) ? storage : 'server',
+    storage_status: storage_status ?? 'active',
+    linked: storage_origin === 'linked',
+    preview_asset_id: publicAsset(preview_key),
     media_asset_id: publicAsset(original_key),
     thumbnail_asset_id: publicAsset(thumbnail_key),
     is_demo: photo.sample !== null,
@@ -30,11 +37,23 @@ async function destination(trx, credentials, id) {
   return target;
 }
 
-async function list(db, credentials, { album_id, inbox, q, sort }) {
+async function list(db, credentials, { album_id, inbox, q, sort, ids, limit, after }) {
   const query = repository.photoViews(db, credentials);
+  if (ids) return (await query.whereIn('photos.public_id', ids)).map(present);
   if (album_id !== undefined) query.where('albums.public_id', album_id);
   else query.whereNull('photos.sample');
   if (inbox) query.whereNull('photos.album_id');
+  if (limit) {
+    const counted = query.clone().clearOrder().clearSelect().count('* as total').first();
+    const total = Number((await repository.pageOf(counted, { q }).clearOrder()).total);
+    const rows = await repository.pageOf(query, { sort, q, limit: limit + 1, after });
+    const items = rows.slice(0, limit);
+    return {
+      items: items.map(present),
+      next_cursor: rows.length > limit ? encodeCursor(sort, items.at(-1)) : null,
+      total,
+    };
+  }
   return orderedPhotos((await query).map(present), q, sort);
 }
 
@@ -56,6 +75,7 @@ async function update(trx, credentials, ids, input) {
   } else if (input.album_id !== undefined) {
     changes.album_id = await destination(trx, credentials, input.album_id);
   }
+  if (input.name !== undefined) changes.name = input.name;
   if (input.photo_date !== undefined) {
     changes.photo_date = input.photo_date;
     changes.date_source = input.date_source ?? 'capture';
@@ -82,7 +102,15 @@ export function createPhotoService(db) {
     },
     create(credentials, input) {
       return writeCollection(db, credentials, async (trx) => {
-        const public_id = randomUUID();
+        const public_id = input.public_id ?? randomUUID();
+        // Jawaban yang hilang dapat diulang dengan ID sama tanpa membuat foto kedua.
+        const [saved] = input.public_id
+          ? await repository.selectedPhotos(trx, credentials, [public_id])
+          : [];
+        if (saved) {
+          if (publicAsset(saved.original_key) !== input.media_asset_id) throw Boom.conflict();
+          return present(saved);
+        }
         await repository.insertPhotos(trx, credentials, [
           {
             public_id,

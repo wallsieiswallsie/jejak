@@ -1,4 +1,5 @@
 import { copyJourney, validJourney } from './journey.js';
+import { mediaId } from '../shared/media.js';
 
 const PAGE_RATIO = 0.76;
 
@@ -59,7 +60,7 @@ export function getAlbumTrail(albums, id) {
   return trail.reverse();
 }
 
-export function validFolders(albums, photos) {
+export function validFolders(albums, photos, references = false) {
   const known = new Map(albums.map((a) => [a.id, a])),
     owners = new Map(photos.map((p) => [p.id, p.album])),
     done = new Set();
@@ -77,7 +78,10 @@ export function validFolders(albums, photos) {
     if (
       a.coverImage != null &&
       (typeof a.coverImage !== 'string' ||
-        !/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(a.coverImage))
+        !(
+          (references && mediaId(a.coverImage)) ||
+          /^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(a.coverImage)
+        ))
     )
       return false;
     const visiting = new Set();
@@ -92,7 +96,11 @@ export function validFolders(albums, photos) {
   return true;
 }
 
-export function validateBackup(s) {
+// references hanya untuk keadaan akun saat berjalan. Berkas cadangan wajib memuat gambarnya sendiri.
+export function validateBackup(s, { references = false } = {}) {
+  const image = (value) =>
+    typeof value === 'string' &&
+    (value.startsWith('data:image/') || (references && !!mediaId(value)));
   if (!basicState(s)) return false;
   const ids = (a) =>
     a.every((x) => x && typeof x.id === 'string' && x.id.length) &&
@@ -108,21 +116,16 @@ export function validateBackup(s) {
         typeof p.date === 'string' &&
         /^\d{4}-\d{2}-\d{2}$/.test(p.date) &&
         (!p.album || albums.has(p.album)) &&
-        (p.isDemo || (typeof p.data === 'string' && p.data.startsWith('data:image/'))),
+        (p.isDemo || image(p.data)),
     )
   )
     return false;
   if (
     !s.albums.every((a) => typeof a.name === 'string') ||
-    !(s.stickers || []).every(
-      (a) =>
-        typeof a.name === 'string' &&
-        typeof a.data === 'string' &&
-        a.data.startsWith('data:image/'),
-    )
+    !(s.stickers || []).every((a) => typeof a.name === 'string' && image(a.data))
   )
     return false;
-  if (!validFolders(s.albums, s.photos) || !validJourney(s)) return false;
+  if (!validFolders(s.albums, s.photos, references) || !validJourney(s)) return false;
   return s.journals.every(
     (j) =>
       typeof j.name === 'string' &&

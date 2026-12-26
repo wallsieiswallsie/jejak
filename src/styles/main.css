@@ -10,8 +10,9 @@
 @import './garden.css';
 @import './theme-scenes.css';
 @import './timeline.css';
+@import './storage.css';
 
-.account-locked > :not(#accountGate) {
+.account-locked > :not(#accountGate, #storageDialog) {
   visibility: hidden !important;
 }
 #accountGate::backdrop {

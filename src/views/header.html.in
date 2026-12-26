@@ -48,5 +48,8 @@
     ><button id="warningDownload" class="btn green">Unduh cadangan</button>
   </div>
 </section>
-<div id="importProgress" role="status" class="import-progress" hidden></div>
+<div id="importProgress" class="import-progress" hidden>
+  <span id="importStatus" role="status"></span
+  ><button id="importCancel" class="btn outlined" hidden>Batalkan</button>
+</div>
 <button id="retryImport" class="btn outlined retry-import" hidden></button>

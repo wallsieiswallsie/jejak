@@ -8,6 +8,7 @@ import { session } from '../model/session.js';
 import { clearPhotoIntent } from '../photos/destination.js';
 import { openReader } from '../reader/controls.js';
 import { byId, clone, uid } from '../shared/helpers.js';
+import { settleImages } from '../shared/media.js';
 import { render } from '../ui/render.js';
 import { notify } from '../ui/toast.js';
 
@@ -112,6 +113,7 @@ export function bindJournalCommands() {
     if (session.view !== 'journal') return;
     byId('optionsDialog').close();
     await document.fonts.ready;
+    await settleImages(byId('book'));
     window.print();
   };
 }

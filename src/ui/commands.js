@@ -14,6 +14,7 @@ import { beginUpload, openUploadDestination } from '../photos/import.js';
 import { addPhoto, openPlacement } from '../photos/placement.js';
 import { openPhotoPreview } from '../photos/preview.js';
 import { byId } from '../shared/helpers.js';
+import { downloadImage } from '../shared/media.js';
 import { save } from '../storage/archive.js';
 import { hideDrawers, isDrawer, showInspector } from './drawers.js';
 import { render } from './render.js';
@@ -104,12 +105,10 @@ export function bindUiCommands() {
     if (d.pickSticker) addCustomSticker(d.pickSticker);
     if (d.downloadSticker) {
       const st = stickerAsset(d.downloadSticker);
-      if (st) {
-        const a = document.createElement('a');
-        a.href = st.data;
-        a.download = st.name + '.png';
-        a.click();
-      }
+      if (st)
+        downloadImage(st.data, st.name + '.png').catch(() =>
+          notify('Berkas belum dapat dimuat. Coba lagi.'),
+        );
     }
     if (d.archiveSticker) {
       change(() => {
@@ -159,12 +158,9 @@ export function bindUiCommands() {
     if (d.uploadAlbum) openUploadDestination(d.uploadAlbum);
     if (d.downloadPhoto) {
       const p = photo(d.downloadPhoto);
-      if (p?.data) {
-        const a = document.createElement('a');
-        a.href = p.data;
-        a.download = p.name;
-        a.click();
-      } else notify('Ini adalah foto contoh jurnal.');
+      if (p?.data)
+        downloadImage(p.data, p.name).catch(() => notify('Berkas belum dapat dimuat. Coba lagi.'));
+      else notify('Ini adalah foto contoh jurnal.');
     }
     if (d.action === 'backAlbums') {
       session.albumView = null;

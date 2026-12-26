@@ -1,4 +1,5 @@
 import { render } from './ui/render.js';
+import { bindStorageSimulation } from './cloud/simulation.js';
 import { bindFolders } from './albums/events.js';
 import { bindEditorDrag } from './editor/drag.js';
 import { bindEditorInputs } from './editor/inputs.js';
@@ -51,4 +52,7 @@ export function mount(account) {
   return start(render, account);
 }
 
-if (document.body.dataset.storage !== 'account') mount();
+if (document.body.dataset.storage !== 'account') {
+  bindStorageSimulation();
+  mount();
+}

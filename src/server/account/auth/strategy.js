@@ -33,6 +33,8 @@ export function installAuth(server, service, prefix, origin) {
   server.ext('onPreAuth', (request, h) => {
     const reading = ['get', 'head', 'options'].includes(request.method);
     if (reading && request.route.settings.auth === false) return h.continue;
+    // Hanya rute webhook yang memeriksa tanda tangannya sendiri. Rute lain tetap wajib same-origin.
+    if (request.route.settings.app?.webhook) return h.continue;
     const { headers } = request;
     const { host, port } = server.info;
     const expected = new URL(origin || (secure ? 'https://' : 'http://') + host + ':' + port);

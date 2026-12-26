@@ -1,35 +1,40 @@
-import { fileData } from '../../shared/files.js';
+import { mediaId, mediaRef } from '../../shared/media.js';
 
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+// Foto diunggah saat dipilih dan langsung berbentuk rujukan. Stiker dan sampul yang dibuat di
+// editor masih berupa data URL sampai penyimpanan berikutnya.
 export function accountMedia(request) {
-  // Keep asset IDs outside editor history and portable backups. Undo and redo
-  // can reuse a confirmed upload even if the related record was removed.
-  const assets = { cover: new Map(), photo: new Map(), sticker: new Map() };
-  const downloads = new Map();
-  function read(id) {
-    if (!downloads.has(id))
-      downloads.set(id, request('media/' + encodeURIComponent(id)).then(fileData));
-    return downloads.get(id);
-  }
+  const uploads = new Map();
+  const ids = new Map();
   return {
-    read,
-    async load(kind, id, thumb) {
-      const data = await read(id);
-      assets[kind].set(data, { id, thumb });
-      return data;
+    photoFields: (p) => ({
+      data: mediaRef(p.media_asset_id),
+      thumb: mediaRef(p.thumbnail_asset_id),
+      preview: mediaRef(p.preview_asset_id),
+    }),
+    // ID yang sama dikirim lagi saat jawaban hilang, jadi foto dan berkas tidak pernah ganda.
+    createId(id) {
+      if (uuid.test(id)) return id;
+      if (!ids.has(id)) ids.set(id, crypto.randomUUID());
+      return ids.get(id);
     },
     async upload(kind, data) {
-      const cache = assets[kind];
-      if (!cache.has(data)) {
+      const known = mediaId(data);
+      if (known) return { id: known };
+      const cacheKey = kind + ':' + data;
+      if (!uploads.has(cacheKey)) uploads.set(cacheKey, { key: crypto.randomUUID() });
+      const entry = uploads.get(cacheKey);
+      if (!entry.id) {
         const [prefix, encoded] = data.split(',');
         const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
         const blob = new Blob([bytes], { type: prefix.slice(5, -7) });
-        const result = await request('media/' + kind, 'POST', blob);
-        cache.set(data, {
-          id: kind === 'cover' ? result.cover.id : result.original.id,
-          thumb: result.thumbnail.id,
-        });
+        const { key } = entry;
+        const result = await request('media/' + kind, 'POST', blob, { key });
+        entry.id = kind === 'cover' ? result.cover.id : result.original.id;
+        entry.thumb = result.thumbnail.id;
       }
-      return cache.get(data);
+      return entry;
     },
   };
 }

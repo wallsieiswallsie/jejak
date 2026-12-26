@@ -1,0 +1,344 @@
+.storage-dialog {
+  width: min(820px, 94vw);
+}
+.storage-dialog[aria-busy='true'] #storageBody {
+  opacity: 0.6;
+}
+.storage-banner,
+.storage-note,
+.dialog-warning {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff4df;
+  border: 1px solid #ba925e;
+  color: #624a2e !important;
+}
+.storage-card + .storage-cards,
+.storage-note + div,
+.storage-note + section {
+  margin-top: 12px;
+}
+.storage-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0;
+  border-bottom: 1px solid #ddd8ca;
+}
+.storage-tabs button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--sub);
+}
+.storage-tabs button[aria-current='page'] {
+  border-color: var(--green);
+  color: var(--ink);
+  font-weight: 700;
+}
+.storage-message {
+  min-height: 1.4em;
+  margin: 6px 0;
+}
+.storage-message span {
+  color: var(--ink);
+}
+.storage-cards,
+.storage-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+.storage-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid #ddd8ca;
+  border-radius: 10px;
+  background: #fffef9;
+}
+.storage-cards .storage-card,
+.storage-plans .storage-card {
+  margin: 0;
+}
+.storage-cards,
+.storage-plans {
+  margin-bottom: 12px;
+}
+.storage-card.needs-attention {
+  border-color: #ba925e;
+}
+.storage-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.storage-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.storage-card p {
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+.storage-badge {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: #e3eadb;
+  color: #2f4a35;
+  font-size: 0.78rem;
+}
+.needs-attention .storage-badge {
+  background: #f3ded0;
+  color: #7a3f2a;
+}
+.storage-price {
+  margin-top: 8px;
+  font:
+    1.5rem/1.2 Georgia,
+    serif;
+}
+.storage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.storage-card progress {
+  width: 100%;
+  height: 10px;
+  margin-top: 12px;
+  accent-color: #48684d;
+}
+.storage-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 12px 0 0;
+}
+.storage-facts dt {
+  color: var(--sub);
+}
+.storage-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.storage-privacy {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--sub);
+}
+.storage-privacy summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.storage-privacy ul {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.storage-list,
+.problem-list {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.storage-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #e6e1d4;
+}
+.storage-list li > div:not(.storage-actions) {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.storage-list .storage-actions {
+  margin: 0;
+  padding: 0;
+}
+.storage-list img,
+.storage-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #e8e4d9;
+}
+.storage-list small,
+.problem-list small {
+  display: block;
+  color: var(--sub);
+}
+.problem-list {
+  max-height: 180px;
+  overflow: auto;
+}
+.problem-list li {
+  padding: 6px 0;
+  border-top: 1px solid #e6e1d4;
+  overflow-wrap: anywhere;
+}
+.photo-place {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #edf1e8;
+}
+.photo-place[data-state='problem'] {
+  background: #fff4df;
+}
+.photo-place p {
+  margin: 0;
+}
+#photoPlaceActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#photoPlaceActions:not(:empty) {
+  margin-top: 8px;
+}
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+.field-row input {
+  flex: 1;
+  min-width: 0;
+}
+.choice-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 0;
+  border: 0;
+}
+.choice-list label {
+  font-size: 0.875rem;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid #ddd8ca;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.choice-list label:has(:checked) {
+  border-color: #48684d;
+  background: #edf1e8;
+}
+.choice-list strong {
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+.choice-list input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.choice-list small {
+  font-size: 0.8125rem;
+  display: block;
+  margin-top: 3px;
+  color: var(--sub);
+}
+#releaseDialog,
+#uploadProblemDialog {
+  width: min(520px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+}
+.import-progress:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.archive-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: var(--sub);
+}
+.archive-chunk + .archive-chunk {
+  margin-top: 16px;
+}
+/* Wadah tetap berukuran sama selama gambar dimuat atau gagal dibuka. */
+img[data-media]:not([src]) {
+  opacity: 0;
+}
+.photo-art:has(> img[data-media]:not([data-state='ready'])),
+.storage-list img[data-media]:not([src]) {
+  background: #e8e4d9;
+  opacity: 1;
+}
+.photo-art:has(> img[data-state='failed']) {
+  display: grid;
+  place-items: center;
+}
+.photo-art:has(> img[data-state='failed'])::after {
+  content: 'Foto belum dapat dibuka';
+  grid-area: 1 / 1;
+  padding: 6px;
+  color: #6b4a34;
+  font-size: 0.75rem;
+  text-align: center;
+}
+.photo-art > img[data-state='failed'] {
+  grid-area: 1 / 1;
+}
+@media (max-width: 560px) {
+  .storage-tabs {
+    gap: 0;
+  }
+  .storage-tabs button {
+    flex: 1 1 auto;
+    padding: 8px 2px;
+    white-space: nowrap;
+  }
+  .storage-dialog {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px;
+  }
+  .storage-actions .btn {
+    flex: 1 1 100%;
+  }
+  .storage-list .storage-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+.choice-card {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 16px;
+  border: 1px solid #a9b4a4;
+  border-radius: 10px;
+  background: #fffef9;
+  color: var(--ink);
+  text-align: left;
+}
+.choice-card:hover {
+  background: #edf1e8;
+}
+.choice-card strong {
+  display: block;
+  font-size: 1rem;
+}
+.choice-card small {
+  display: block;
+  margin-top: 4px;
+  color: var(--sub);
+  font-size: 0.875rem;
+}
