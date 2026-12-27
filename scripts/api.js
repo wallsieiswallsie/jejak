@@ -1,10 +1,10 @@
 import { readPort } from './config.cjs';
 import { startApi } from '../src/server/account/start.js';
-import { compile } from './compile.js';
+import { compileWeb } from './web.js';
 
 try {
   const port = readPort('JEJAK_API_PORT', 4174);
-  const html = compile({ account: true });
+  const html = await compileWeb({ account: true });
   const { default: db } = await import('../src/database/index.js');
   const { server, stop } = await startApi({ db, port, html });
   const shutdown = () =>

@@ -1,8 +1,12 @@
 # Operasional lokal dan paket rilis
 
+Untuk server HTTP, instal dependensi pengembangan bersama dependensi runtime melalui `npm ci --include=dev`. Vite, plugin React dan esbuild dipakai saat startup untuk menyusun HTML dalam memori. Sertakan src/, scripts/, berkas paket dan aset. Jangan meletakkan .env atau direktori proyek pada rute statis. Lihat [empat mode, pengujian dan prosedur kembali](refactor-react.md).
+
+JEJAK_NO_DOTENV=1 menonaktifkan pembacaan .env saat seluruh konfigurasi sudah dipasok oleh proses. Tanpa opsi ini, pemuatan .env tetap berlaku seperti sebelumnya.
+
 ## Menjalankan proyek
 
-Gunakan Node.js 22+, npm dan database PostgreSQL khusus JEJAK. Untuk database lama, cadangkan dan baca [panduan adopsi](database.md#adopsi-arsip-lokal). Jika `.env` belum ada, salin `.env.example` ke `.env` lalu isi `DATABASE_URL` lokal. Jalankan perintah berikut dari akar proyek.
+Gunakan Node.js 22.12+ atau 24+, npm dan database PostgreSQL khusus JEJAK. Untuk database lama, cadangkan dan baca [panduan adopsi](database.md#adopsi-arsip-lokal). Jika `.env` belum ada, salin `.env.example` ke `.env` lalu isi `DATABASE_URL` lokal. Jalankan perintah berikut dari akar proyek.
 
 ```sh
 npm ci

@@ -12,7 +12,10 @@
 @import './timeline.css';
 @import './storage.css';
 
-.account-locked > :not(#accountGate, #storageDialog) {
+#app {
+  display: contents;
+}
+.account-locked > #app > :not(#accountGate, #storageDialog) {
   visibility: hidden !important;
 }
 #accountGate::backdrop {
@@ -41,5 +44,5 @@
   margin: 0;
 }
 .photo-art.sample-photo {
-  background-image: url('../assets/travel-samples.png');
+  background-image: url('../assets/travel-samples.webp');
 }

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { exportBackup, importBackup } from '../src/model/backup.js';
 import { defaultState } from '../src/model/defaults.js';
-import { session, storage } from '../src/model/session.js';
-import { bindStorageArchive, save, start } from '../src/storage/archive.js';
+import { session, storage } from '../src/model/session.ts';
+import { readStatus, retrySave, save, start } from '../src/storage/archive.js';
 
 test('Cadangan v2, v3 dan v4 dapat diekspor ulang. Versi asing dan referensi rusak ditolak', () => {
   const state = defaultState();
@@ -37,12 +37,11 @@ function setupServerView(t) {
   });
   storage.loadingArchive = true;
   storage.readFailed = false;
-  bindStorageArchive();
   return getElementById;
 }
 
 test('Perubahan beruntun dikirim dengan revisi terbaru dan status menunggu konfirmasi', async (t) => {
-  const element = setupServerView(t);
+  setupServerView(t);
   const writes = [];
   const first = Promise.withResolvers();
   t.mock.method(globalThis, 'fetch', async (_, { method, body }) => {
@@ -56,7 +55,7 @@ test('Perubahan beruntun dikirim dengan revisi terbaru dan status menunggu konfi
   session.state.journals[0].name = 'Terbaru';
   save();
   assert.equal(writes.length, 1);
-  assert.equal(element('saveStatus').dataset.state, 'saving');
+  assert.equal(readStatus().state, 'saving');
   first.resolve(Response.json({ revision: 6 }));
   await saving;
   assert.deepEqual(
@@ -64,11 +63,11 @@ test('Perubahan beruntun dikirim dengan revisi terbaru dan status menunggu konfi
     [5, 6],
   );
   assert.equal(writes[1].state.journals[0].name, 'Terbaru');
-  assert.equal(element('saveStatus').textContent, 'Tersimpan di PostgreSQL');
+  assert.equal(readStatus().label, 'Tersimpan di PostgreSQL');
 });
 
 test('Gagal baca dan coba lagi tidak menimpa arsip server dengan isi sesi', async (t) => {
-  const element = setupServerView(t);
+  setupServerView(t);
   const methods = [];
   t.mock.method(globalThis, 'fetch', async (_, { method }) => {
     methods.push(method);
@@ -77,9 +76,9 @@ test('Gagal baca dan coba lagi tidak menimpa arsip server dengan isi sesi', asyn
   });
   await start(() => {});
   await save();
-  await element('retrySave').onclick();
+  await retrySave();
   await save();
   assert.deepEqual(methods, ['GET', 'GET']);
-  assert.equal(element('saveStatus').textContent, 'Mode sesi');
-  assert.equal(element('saveWarning').hidden, false);
+  assert.equal(readStatus().label, 'Mode sesi');
+  assert.match(readStatus().warning, /Arsip sebelumnya ditemukan/);
 });

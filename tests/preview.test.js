@@ -9,7 +9,17 @@ import { compile, root, validateBrowserInputs } from '../scripts/compile.js';
 
 test('Shader lokal boleh masuk, modul Node dan konfigurasi tetap di luar HTML', () => {
   const client = { 'src/reader/coast-shaders.js': {}, 'src/main.js': {} };
-  assert.doesNotThrow(() => validateBrowserInputs(client));
+  assert.doesNotThrow(() =>
+    validateBrowserInputs({
+      ...client,
+      'node_modules/react/cjs/react.production.js': {},
+      'node_modules/react-dom/client.js': {},
+      'node_modules/zustand/esm/vanilla.mjs': {},
+      'node_modules/@tanstack/query-core/build/modern/query.js': {},
+      'node_modules/@tanstack/react-query/build/modern/useQuery.js': {},
+      'node_modules/react-hook-form/dist/index.esm.mjs': {},
+    }),
+  );
   for (const path of [
     'src/server/api.js',
     'src/database/knexfile.js',
@@ -21,6 +31,14 @@ test('Shader lokal boleh masuk, modul Node dan konfigurasi tetap di luar HTML', 
     'node_modules/three/build/three.module.js',
     'src/node_modules/dotenv/index.js',
     'scripts/dev.js',
+    'node_modules/react/../dotenv/index.js',
+    'node_modules/react/.env.js',
+    'node_modules/react/node_modules/dotenv/index.js',
+    'node_modules/dotenv/index.js',
+    'node_modules/@tanstack/dotenv/index.js',
+    'node_modules/@evil/react/index.js',
+    'node_modules/@tanstack/query-core/../../dotenv/index.js',
+    'node_modules/react-hook-form/node_modules/pg/index.js',
   ]) {
     assert.throws(() => validateBrowserInputs({ ...client, [path]: {} }), /modul klien/, path);
   }
@@ -35,6 +53,29 @@ test('HTML mandiri memuat semua aset tanpa menyertakan konfigurasi Node', (t) =>
   });
   const html = compile();
   assert.ok(!html.includes(marker));
+  for (const dependency of [
+    'react',
+    'react-dom',
+    'react-router',
+    'motion',
+    'lucide-react',
+    'zustand',
+    '@tanstack/query-core',
+    '@tanstack/react-query',
+    'react-hook-form',
+  ]) {
+    const dir = resolve(root, 'node_modules', dependency);
+    const license = readdirSync(dir).find((name) => /^license(\.md)?$/i.test(name));
+    assert.ok(license);
+    assert.ok(
+      html.includes(
+        readFileSync(resolve(dir, license), 'utf8')
+          .replaceAll('\r\n', '\n')
+          .replaceAll('--', '- -'),
+      ),
+      dependency,
+    );
+  }
   assert.ok(!html.includes('process.env'));
   assert.ok(!html.includes('import.meta.env'));
   assert.ok(!html.includes('DATABASE_URL'));
@@ -52,7 +93,8 @@ test('HTML mandiri memuat semua aset tanpa menyertakan konfigurasi Node', (t) =>
   assert.ok(!styles.includes('@import'));
   const assets = [...styles.matchAll(/url\(\s*["']?([^"')]+)/g)].map((match) => match[1]);
   assert.ok(assets.every((url) => url.startsWith('data:')));
-  assert.ok(assets.some((url) => url.startsWith('data:image/png')));
+  const sample = readFileSync(resolve(root, 'src/assets/travel-samples.webp')).toString('base64');
+  assert.equal(assets.filter((url) => url === 'data:image/webp;base64,' + sample).length, 1);
   const fonts = readdirSync(resolve(root, 'src/assets/fonts')).filter((file) =>
     file.endsWith('.woff2'),
   );
@@ -82,7 +124,7 @@ test('Modul aplikasi dapat diimpor tanpa siklus ketergantungan', () => {
   for (const folder of ['src', 'scripts', 'tests']) {
     const directory = resolve(root, folder);
     for (const file of readdirSync(directory, { recursive: true })) {
-      if (/\.[cm]?js$/.test(file)) visit(resolve(directory, file));
+      if (/\.(?:[cm]?js|tsx?)$/.test(file)) visit(resolve(directory, file));
     }
   }
 });

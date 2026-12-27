@@ -1,6 +1,6 @@
-import { session } from '../model/session.js';
-import { byId } from '../shared/helpers.js';
-import { storagePanel } from './panel.js';
+import { closeDialog } from '../app/dialogs.ts';
+import { session } from '../model/session.ts';
+import { storagePanel } from './panel.ts';
 
 // Contoh di memori untuk pratinjau offline. Tidak ada jaringan, OAuth, unggahan, pembayaran atau
 // perubahan arsip. Semua angka di bawah ini karangan.
@@ -279,9 +279,10 @@ function simulate(name) {
   };
 }
 
-export function bindStorageSimulation() {
-  let request = simulate('baru');
-  const panel = storagePanel({
+let request = simulate('baru');
+let panel;
+export function startSimulation() {
+  panel = storagePanel({
     request: (...args) => request(...args),
     describe: (error) => error.message,
     visit: async (start) => {
@@ -292,21 +293,14 @@ export function bindStorageSimulation() {
     banner:
       'Simulasi. Tidak ada koneksi Google, unggahan, atau pembayaran, dan arsipmu tidak berubah. Pilih contoh keadaan di bawah.',
   });
-  const scenario = byId('storageScenario');
-  byId('storageScenarioField').hidden = false;
-  scenario.onchange = () => {
-    request = simulate(scenario.value);
-    panel.reset();
-    panel.open();
-  };
-  const open = () => {
-    byId('navigationDialog').close();
-    byId('backupDialog').close();
-    panel.open();
-  };
-  for (const id of ['menuStorage', 'storageButton']) {
-    byId(id).hidden = false;
-    byId(id).textContent = 'Penyimpanan (simulasi)';
-    byId(id).onclick = open;
-  }
+}
+export function chooseScenario(name) {
+  request = simulate(name);
+  panel.reset();
+  panel.open();
+}
+export function openSimulation() {
+  closeDialog('navigationDialog');
+  closeDialog('backupDialog');
+  panel.open();
 }

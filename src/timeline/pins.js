@@ -9,8 +9,12 @@ export function createPins(root) {
     if (!el) {
       el = document.createElement('button');
       el.type = 'button';
-      el.innerHTML =
-        '<span class="pin-mark" aria-hidden="true"></span><span class="pin-name"></span>';
+      const mark = document.createElement('span');
+      mark.className = 'pin-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      const name = document.createElement('span');
+      name.className = 'pin-name';
+      el.append(mark, name);
       root.append(el);
       used.set(key, el);
     }

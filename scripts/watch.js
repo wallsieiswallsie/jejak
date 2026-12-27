@@ -6,9 +6,9 @@ export function watchPreview(onBuild) {
   let debounce;
   const watcher = watch(resolve(root, 'src'), { recursive: true }, () => {
     clearTimeout(debounce);
-    debounce = setTimeout(() => {
+    debounce = setTimeout(async () => {
       try {
-        onBuild(writePreview());
+        await onBuild(writePreview());
       } catch (error) {
         console.error(error.message);
       }

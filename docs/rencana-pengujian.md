@@ -28,7 +28,7 @@ npm run check
 
 `tests/journal-api.test.js` memeriksa kontrak Hapi, katalog font, model Bandung, gaya dan field yang ditolak. `scripts/journals.integration.js` dalam `test:db` memeriksa tujuh tipe item, urutan layer dan spread, duplikasi grup, tema, pengarsipan stiker, isolasi dua akun, konflik dua tab dan rollback setelah kegagalan INSERT.
 
-Untuk uji opsional `npm run test:browser`, sediakan Chrome, PostgreSQL di PATH dan Playwright untuk Node (misalnya `npm install --no-save --package-lock=false playwright` atau arahkan `JEJAK_TEST_PLAYWRIGHT` ke modul Playwright yang tersedia). Tes memakai profil Chrome sementara, klaster PostgreSQL terisolasi, media sintetis di memori dan akun sementara. Pengujian migrasi membandingkan JSON v2 dan IndexedDB setelah pemuatan ulang dan ekspor v3, termasuk respons yang hilang setelah commit. Tes memeriksa sesi, profil, editor, histori, gangguan jaringan, konflik antartab, pergantian akun, payload tanpa unggahan ulang, dan pemulihan cadangan akun di ketiga jalur lokal. Server pengembangan membangun ulang `preview.html`.
+Untuk uji opsional `npm run test:browser`, sediakan Chrome, PostgreSQL di PATH dan Playwright dari lockfile proyek. Tes memakai profil Chrome sementara, klaster PostgreSQL terisolasi, media sintetis di memori dan akun sementara. Pengujian migrasi membandingkan JSON v2 dan IndexedDB setelah pemuatan ulang dan ekspor v3, termasuk respons yang hilang setelah commit. Tes memeriksa sesi, profil, editor, histori, gangguan jaringan, konflik antartab, pergantian akun, payload tanpa unggahan ulang, dan pemulihan cadangan akun di ketiga jalur lokal. Server pengembangan membangun ulang `preview.html`.
 
 `npm run test:postgres` menjalankan `scripts/migration.integration.js` pada klaster sekali pakai. Tes memutus koneksi unggahan, menguji kegagalan penyimpanan dan transaksi, pemulihan kunci tertunda, dua permintaan serentak, sumber rusak, benturan akun serta isolasi media.
 
@@ -99,3 +99,11 @@ Semua tes memakai klaster PostgreSQL sementara, foto sintetis, serta Google, Clo
 | `npm run measure:gallery` | Jumlah permintaan, byte dan waktu membuka galeri 1.000 foto.                                                                                  |
 
 Uji manual dengan kredensial sungguhan ada di [pemeriksaan sebelum peluncuran](penyimpanan.md#pemeriksaan-sebelum-peluncuran).
+
+## React dan startup produksi
+
+Jalankan npm run typecheck, npm run test:components, lalu npm run test:e2e setelah build. Untuk memeriksa IndexedDB lama, isi JEJAK_BASELINE dengan lokasi HTML versi sebelumnya. Playwright menyalinnya ke berkas uji sementara sebelum mengganti isinya dengan build baru pada URL yang sama. Data seluruh skenario bersifat sintetis.
+
+Tes komponen memasang seluruh aplikasi di StrictMode. Cakupannya: satu perintah menjadi satu langkah riwayat, peringatan sebelum menutup halaman, formulir kunjungan, pemilih font, pemindahan foto, serta penghapusan nama akun saat keluar.
+
+Jalankan npm run test:production untuk memulai entry API dengan NODE_ENV production di loopback, klaster sementara dan direktori media sementara. Proses anak mengabaikan .env lewat JEJAK_NO_DOTENV=1. Pengujian memeriksa HTML, kebijakan CSP, kesiapan database dan penolakan akses ke kode sumber. Pemeriksaan ini tidak menguji TLS, proksi, atau layanan cloud eksternal.

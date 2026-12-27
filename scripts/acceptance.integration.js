@@ -296,9 +296,11 @@ test('Alur penyimpanan di browser', { timeout: 240000 }, async (t) => {
       const info = await sharp(Buffer.from(photo.data.split(',')[1], 'base64')).metadata();
       assert.equal(info.width, 2400);
     }
+    // Compile once before navigation so its timeout measures loading, not the build.
+    const offlineHtml = compile();
     const local = await context.newPage();
     await local.route('**/*', (route) =>
-      route.fulfill({ contentType: 'text/html', body: compile() }),
+      route.fulfill({ contentType: 'text/html', body: offlineHtml }),
     );
     await local.goto('http://pratinjau.example/');
     await saved(local);

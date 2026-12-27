@@ -3,6 +3,7 @@ import { mediaId } from '../shared/media.js';
 
 const PAGE_RATIO = 0.76;
 
+/** @param {Date | number | string} [value] */
 export const localDate = (value = new Date()) => {
   const d = new Date(value);
   return [

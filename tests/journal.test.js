@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getSelected, insertAndSelect } from '../src/editor/selection.js';
+import { getSelected, insertAndSelect } from '../src/editor/selection.ts';
 import { copyState, fitPage, planPhotos, validateBackup } from '../src/model/core.js';
 import { defaultState } from '../src/model/defaults.js';
 import { customStickerItem } from '../src/model/items.js';
-import { spread, stickerAssets } from '../src/model/queries.js';
-import { session } from '../src/model/session.js';
-import { photoMarkup } from '../src/photos/markup.js';
+import { spread, stickerAssets } from '../src/model/queries.ts';
+import { session } from '../src/model/session.ts';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import { SamplePhoto } from '../src/photos/markup.js';
 
 test('Jurnal contoh dapat dicadangkan dan disalin secara independen', () => {
   const demo = defaultState();
@@ -64,7 +66,7 @@ test('Ukuran halaman menyesuaikan satu atau dua halaman di layar', () => {
 });
 
 test('Nama foto ditampilkan sebagai teks biasa', () => {
-  const html = photoMarkup({ name: '" <judul> &', sample: 0 });
+  const html = renderToStaticMarkup(createElement(SamplePhoto, { name: '" <judul> &', sample: 0 }));
   assert.ok(html.includes('&quot; &lt;judul&gt; &amp;'));
   assert.ok(!html.includes('<judul>'));
 });

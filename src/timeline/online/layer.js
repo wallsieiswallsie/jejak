@@ -1,17 +1,12 @@
+import { showDialog } from '../../app/dialogs.ts';
 import { webglAvailable } from '../globe/renderer.js';
 import { readConfig } from './config.js';
 import { forgetGoogleMap, openGoogleMap } from './google-map.js';
 import { askRoutes } from './directions.js';
 import { loadMaps, onDenied, wasDenied } from './loader.js';
+import { layerView, mapConsent, names } from './views.ts';
 
 const memory = 'jejak-peta';
-const names = { lokal: 'Lokal', peta: 'Peta', satelit: 'Satelit' };
-const titles = {
-  lokal: 'Peta OpenStreetMap luring',
-  peta: 'Peta Google',
-  satelit: 'Satelit Google dengan label',
-};
-
 function remembered() {
   try {
     const value = localStorage.getItem(memory);
@@ -32,30 +27,11 @@ let choice = null; // null berarti pengguna belum pernah memilih
 let config = null; // janji konfigurasi, dibaca sekali per halaman
 
 function consent(then) {
-  let dialog = document.getElementById('mapConsent');
-  if (!dialog) {
-    dialog = document.createElement('dialog');
-    dialog.id = 'mapConsent';
-    dialog.className = 'earth-dialog';
-    dialog.setAttribute('aria-labelledby', 'mapConsentTitle');
-    dialog.innerHTML = `<div class="modalhead"><h2 id="mapConsentTitle">Aktifkan peta Google?</h2>
-        <button type="button" class="icon-btn" value="tutup" aria-label="Tutup">×</button></div>
-      <p>Peta jalan akan dimuat dari Google. Google dapat mengetahui wilayah peta yang kamu lihat, alamat IP dan jenis browsermu.</p>
-      <p>JEJAK tidak mengirim foto, catatan, nama tempat, tanggal atau isi jurnal. Pilihan ini diingat di browser ini dan dapat diubah kapan saja lewat tombol Lokal.</p>
-      <p class="earth-hint"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Kebijakan Privasi Google</a> · <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">Ketentuan Google Maps</a></p>
-      <div class="dialog-actions"><button type="button" class="btn outlined" value="tutup">Tetap lokal</button><button type="button" class="btn green" value="ya">Aktifkan</button></div>`;
-    document.body.append(dialog);
-  }
-  dialog.onclick = (ev) => {
-    const { value } = ev.target.closest('button') ?? {};
-    if (!value) return;
-    dialog.close();
-    if (value === 'ya') then();
-  };
-  dialog.showModal();
+  mapConsent.publish({ accept: then });
+  showDialog('mapConsent');
 }
 
-// Satu pengendali per panggung. host: { box, controls, changed }.
+// Satu pengendali per panggung. host: { box, changed }.
 export function attachLayer(host) {
   let state = 'periksa'; // periksa | kosong | lokal | siap | memuat | tampil | gagal
   let settings = null,
@@ -78,28 +54,7 @@ export function attachLayer(host) {
   }
 
   function draw() {
-    const { controls } = host;
-    if (state === 'periksa' || state === 'kosong') {
-      controls.innerHTML =
-        state === 'kosong' ? '<small>Peta daring belum diatur di server.</small>' : '';
-      return;
-    }
-    const focused = controls.contains(document.activeElement)
-      ? document.activeElement.dataset.layer
-      : null;
-    const active = online() ? choice : 'lokal';
-    controls.innerHTML =
-      `<div class="earth-layers" role="group" aria-label="Lapisan peta">${Object.entries(names)
-        .map(
-          ([id, name]) =>
-            `<button type="button" data-layer="${id}" aria-pressed="${id === active}" title="${titles[id]}">${name}</button>`,
-        )
-        .join('')}</div>` +
-      (state === 'memuat' ? '<small role="status">Memuat peta Google…</small>' : '') +
-      (state === 'gagal'
-        ? `<small role="alert">${reason}</small><button type="button" class="text-button" data-layer="ulang">Coba lagi</button>`
-        : '');
-    if (focused) controls.querySelector(`[data-layer="${focused}"]`)?.focus();
+    layerView.publish({ state, active: online() ? choice : 'lokal', reason, choose });
   }
 
   function close() {
@@ -184,11 +139,6 @@ export function attachLayer(host) {
     else go();
   }
 
-  const click = (ev) => {
-    const { layer } = ev.target.closest('[data-layer]')?.dataset ?? {};
-    if (layer) choose(layer);
-  };
-  host.controls.addEventListener('click', click);
   const release = onDenied(() => {
     if (state === 'memuat' || state === 'tampil') fail(denied);
   });
@@ -242,8 +192,7 @@ export function attachLayer(host) {
       alive = false;
       close();
       release();
-      host.controls.removeEventListener('click', click);
-      host.controls.replaceChildren();
+      layerView.publish(null);
     },
   };
 }

@@ -8,15 +8,7 @@
     <!-- styles -->
   </head>
   <body>
-    <!-- view:header -->
-    <!-- view:journal -->
-    <!-- view:archive -->
-    <!-- view:timeline -->
-    <!-- view:entry -->
-    <!-- view:stickers -->
-    <!-- view:dialogs -->
-    <!-- view:albums -->
-    <!-- view:storage -->
+    <div id="app"></div>
     <!-- script -->
   </body>
 </html>

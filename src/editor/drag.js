@@ -1,15 +1,15 @@
-import { heightPct } from './actions.js';
-import { renderPanel } from './inspector.js';
-import { selectItem, syncSelection } from './interaction.js';
-import { editableSelection, getSelected, setSelection } from './selection.js';
-import { renderContext } from './toolbar.js';
-import { checkpoint } from '../model/history.js';
-import { spread } from '../model/queries.js';
-import { session } from '../model/session.js';
-import { clearPhotoIntent } from '../photos/destination.js';
+import { heightPct } from './actions.ts';
+import { renderPanel } from './inspector.ts';
+import { selectItem, syncSelection } from './interaction.ts';
+import { editableSelection, getSelected, setSelection } from './selection.ts';
+import { renderContext } from './toolbar.ts';
+import { checkpoint } from '../model/history.ts';
+import { spread } from '../model/queries.ts';
+import { session } from '../model/session.ts';
+import { clearPhotoIntent } from '../photos/destination.ts';
 import { byId, clamp, queryAll, round } from '../shared/helpers.js';
 import { save } from '../storage/archive.js';
-import { render } from '../ui/render.js';
+import { render } from '../ui/render.ts';
 
 let drag = null;
 
@@ -28,7 +28,7 @@ function pageBounds(page) {
 }
 
 function endDrag(ev) {
-  if (!drag) return;
+  if (!drag || ev.pointerId !== drag.pointer) return;
   if (drag.moved) {
     if (drag.mode === 'move' && ev.type === 'pointerup') {
       const dest = 1 - drag.anchorPage,
@@ -62,9 +62,13 @@ function endDrag(ev) {
   drag = null;
 }
 
-export function bindEditorDrag() {
-  byId('book').addEventListener('pointerdown', (ev) => {
-    if (session.readMode || session.inlineEdit) return;
+// Mesin seret memiliki gaya sementara elemen sampai render() berikutnya menggantinya.
+// React menyerahkan elemen #book dan memanggil fungsi yang dikembalikan saat dilepas.
+export function bindEditorDrag(book) {
+  const abort = new AbortController();
+  const on = (name, run) => book.addEventListener(name, run, { signal: abort.signal });
+  on('pointerdown', (ev) => {
+    if (drag || session.readMode || session.inlineEdit) return;
     const el = ev.target.closest('[data-item]'),
       pageEl = ev.target.closest('.page'),
       handle = ev.target.closest('[data-handle]');
@@ -143,9 +147,10 @@ export function bindEditorDrag() {
       angle: pointerAngle(ev.clientX, ev.clientY, cx, cy),
       moved: false,
     };
-    byId('book').setPointerCapture(ev.pointerId);
+    // Keep click and double-click targeted at the item, including inline text.
+    el.setPointerCapture(ev.pointerId);
   });
-  byId('book').addEventListener('pointermove', (ev) => {
+  on('pointermove', (ev) => {
     if (!drag || ev.pointerId !== drag.pointer) return;
     const dx = ev.clientX - drag.startX,
       dy = ev.clientY - drag.startY,
@@ -274,6 +279,11 @@ export function bindEditorDrag() {
       }
     });
   });
-  byId('book').addEventListener('pointerup', endDrag);
-  byId('book').addEventListener('pointercancel', endDrag);
+  on('pointerup', endDrag);
+  on('pointercancel', endDrag);
+  on('lostpointercapture', endDrag);
+  return () => {
+    abort.abort();
+    drag = null;
+  };
 }

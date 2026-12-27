@@ -1,43 +1,45 @@
-import { photoMarkup } from '../photos/markup.js';
-import { dateLabel } from '../shared/dates.js';
-import { escapeHtml } from '../shared/helpers.js';
+import { cardTargets } from './views.ts';
 import { photoLabel } from './photo-pick.js';
 import { durationText, visitTime } from './time.js';
-
+import { dateLabel } from '../shared/dates.js';
 const mix = (a, b, u) => a + (b - a) * u;
 export const thumbHeight = (width) => Math.round(((width - 10) * 2) / 3 + 32);
-
-function shotHtml(visit, { list, source }, index) {
-  if (!list.length) return '';
-  const photo = list[index];
-  const more =
-    list.length > 1
-      ? `<button type="button" class="tour-more" data-earth="nextPhoto" data-id="${escapeHtml(visit.id)}" aria-label="Foto ${index + 1} dari ${list.length}. Lihat berikutnya">${index + 1}/${list.length} ›</button>`
-      : '';
-  return `<div class="tour-shot"><button type="button" data-preview-photo="${escapeHtml(photo.id)}" aria-label="Buka foto ${escapeHtml(photo.name)}">${photoMarkup(photo, true)}</button><span class="tour-kind">${photoLabel(photo, source)}</span>${more}</div>`;
-}
-
-function cardHtml({ row, zone, pick, index, album }) {
-  const time = visitTime(row.visit, zone);
-  const length = durationText(row.visit);
-  const photo = pick.list[index];
-  // Tanggal pengambilan hanya disebut bila sudah terverifikasi, terpisah dari jam kunjungan.
-  const taken = photo?.dateSource === 'capture' ? 'Diambil ' + dateLabel(photo.date) + ' · ' : '';
-  return `${shotHtml(row.visit, pick, index)}<h2>${escapeHtml(row.place.name)}</h2>
-    <div class="tour-text"><p>${escapeHtml(time.date)}</p><p>${escapeHtml(time.time)}${length ? ' · ' + length : ''}</p>${
-      row.orderUnknown ? '<p>Urutan pada hari ini belum pasti.</p>' : ''
-    }${photo ? `<p class="tour-file">${taken}${escapeHtml(photo.name)} · ${escapeHtml(album(photo))}</p>` : ''}</div>`;
-}
 
 // Satu elemen per kunjungan yang tampil. Isi dibuat sekali, setiap frame hanya mengubah gayanya.
 export function createCards(root) {
   const used = new Map();
   const heights = new Map();
 
+  // Geometry belongs to the animation loop. React only renders changed card content.
+  const targets = new Map();
+  let nextKey = 0;
+  function update(el, { row, zone, pick, index, album }) {
+    const photo = pick.list[index];
+    targets.set(el, {
+      el,
+      key: targets.get(el)?.key ?? ++nextKey,
+      visit: row.visit.id,
+      place: row.place.name,
+      time: visitTime(row.visit, zone),
+      duration: durationText(row.visit),
+      uncertain: !!row.orderUnknown,
+      photo: photo ? { ...photo } : undefined,
+      index,
+      total: pick.list.length,
+      album: photo ? album(photo) : '',
+      kind: photo ? photoLabel(photo, pick.source) : '',
+      taken: photo?.dateSource === 'capture' ? dateLabel(photo.date) : '',
+    });
+    cardTargets.publish([...targets.values()]);
+  }
+  function remove(el) {
+    if (targets.delete(el)) cardTargets.publish([...targets.values()]);
+    el.remove();
+  }
   function create(content) {
     const el = document.createElement('article');
     el.className = 'tour-card active';
-    el.innerHTML = cardHtml(content);
+    update(el, content);
     return el;
   }
   return {
@@ -48,7 +50,7 @@ export function createCards(root) {
         el.style.cssText = `width:${width}px;visibility:hidden`;
         root.append(el);
         heights.set(key, el.offsetHeight);
-        el.remove();
+        remove(el);
       }
       return heights.get(key);
     },
@@ -67,7 +69,7 @@ export function createCards(root) {
         } else if (el.dataset.photo !== String(content.index)) {
           el.dataset.photo = content.index;
           const focused = el.contains(document.activeElement);
-          el.innerHTML = cardHtml(content);
+          update(el, content);
           if (focused) el.querySelector('.tour-more')?.focus({ preventScroll: true });
         }
         el.classList.toggle('active', big > 0.5);
@@ -75,7 +77,7 @@ export function createCards(root) {
       }
       for (const [id, el] of used)
         if (!keep.has(id)) {
-          el.remove();
+          remove(el);
           used.delete(id);
         }
     },
@@ -86,6 +88,10 @@ export function createCards(root) {
     },
     clear() {
       heights.clear();
+      if (targets.size) {
+        targets.clear();
+        cardTargets.publish([]);
+      }
       for (const el of used.values()) el.remove();
       used.clear();
     },

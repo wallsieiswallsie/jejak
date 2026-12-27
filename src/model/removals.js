@@ -1,4 +1,4 @@
-import { session } from './session.js';
+import { session } from './session.ts';
 
 // Hanya ID yang benar-benar dilepas lewat tindakan pengguna boleh dihapus di server. Data yang
 // belum termuat, tersaring, gagal dibaca atau luring tidak pernah dianggap dihapus.

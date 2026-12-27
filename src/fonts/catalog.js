@@ -1,5 +1,3 @@
-import { escapeHtml } from '../shared/helpers.js';
-
 export const fontFamilies = Object.assign(Object.create(null), {
   hand: 'Caveat,cursive',
   serif: 'Georgia,serif',
@@ -100,26 +98,3 @@ export const fontGroups = [
     ],
   ],
 ];
-
-export const fontOptions = (selected = 'hand') =>
-  fontGroups
-    .map(
-      ([group, fonts]) =>
-        '<optgroup label="' +
-        escapeHtml(group) +
-        '">' +
-        fonts
-          .map(
-            ([value, label]) =>
-              '<option value="' +
-              value +
-              '"' +
-              (selected === value ? ' selected' : '') +
-              '>' +
-              escapeHtml(label) +
-              '</option>',
-          )
-          .join('') +
-        '</optgroup>',
-    )
-    .join('');

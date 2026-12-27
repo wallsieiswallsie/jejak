@@ -2,7 +2,8 @@ import { randomBytes } from 'node:crypto';
 import { watchPreview } from './watch.js';
 import { createServer } from 'node:http';
 import { readPort } from './config.cjs';
-import { compile, writePreview } from './compile.js';
+import { compileWeb } from './web.js';
+import { writePreview } from './compile.js';
 import { archiveApi } from '../src/server/api.js';
 import { mapsConfig, mapsPolicy, withNonce } from '../src/server/maps/config.js';
 import { createMapsApi, mapsPaths } from '../src/server/maps/local.js';
@@ -32,9 +33,13 @@ const maps = mapsConfig();
 const mapsApi = createMapsApi(maps);
 // Berkas preview.html tetap mandiri. Halaman dari server memuat juga adapter peta daring.
 writePreview();
-let page = compile({ online: true });
-const watcher = watchPreview(() => {
-  page = compile({ online: true });
+let page = await compileWeb();
+let generation = 0;
+const watcher = watchPreview(async () => {
+  const id = ++generation;
+  const next = await compileWeb();
+  if (id !== generation) return;
+  page = next;
   for (const client of clients) client.write('data: reload\n\n');
 });
 

@@ -1,6 +1,6 @@
-import { albumById } from '../albums/queries.js';
-import { session } from '../model/session.js';
-import { byId, escapeHtml } from '../shared/helpers.js';
+import { albumById } from '../albums/queries.ts';
+import { session } from '../model/session.ts';
+import { byId } from '../shared/helpers.js';
 import { createBase, resolutionOf, streetState } from './base-map.js';
 import { createCamera } from './camera.js';
 import { allTime, rangeText, selectVisits, summaryText } from './filter.js';
@@ -20,14 +20,6 @@ import {
 import { mapProvider } from './map-provider.js';
 import { bindGestures } from './gestures.js';
 import { createGlobe, webglAvailable } from './globe/renderer.js';
-import {
-  choosePanel,
-  menuPanel,
-  periodPanel,
-  placePanel,
-  placeRows,
-  placesPanel,
-} from './panel.js';
 import { createPins } from './pins.js';
 import { createMemories } from './memories.js';
 import { createPlan, scaleBar } from './plan.js';
@@ -35,9 +27,29 @@ import { connector, createRoute, routePairs, routeRegions } from './route.js';
 import { createCards } from './tour-cards.js';
 import { buildTour, evaluate, placeSpan, sceneAt, settle, stopTime } from './tour.js';
 import { deviceZone, visitDate, visitTime } from './time.js';
+import {
+  earthBar,
+  earthPanel,
+  globeView,
+  legend,
+  localMap,
+  panelSmall,
+  pickView,
+  placeSearch,
+  stageView,
+  timelineView,
+  tourView,
+} from './views.ts';
 
 const nusantara = { lat: 4, lon: 114 };
-const speeds = [0.5, 1, 2, 4];
+
+// Dipanggil dari putaran gambar, jadi hanya perubahan nyata yang diterbitkan.
+function show(view, fields) {
+  const now = view.read();
+  if (Object.keys(fields).some((key) => fields[key] !== now[key])) view.patch(fields);
+}
+
+/** @returns {any} */
 const fresh = () => ({
   mode: 'idle', // idle | explore | tour
   range: allTime,
@@ -87,7 +99,6 @@ export function keepForReturn() {
   if (live) ui.camera = { ...live.camera.view };
   saved = ui;
 }
-export const canReturn = () => !!saved;
 
 export function selection() {
   const data = journeyData();
@@ -129,8 +140,7 @@ function framing(mode = ui.mode, panel = !!ui.panel) {
     return { frame, radius: Math.min(height * 0.33, width * 0.41) };
   }
   if (panel && !ui.pick) {
-    if (narrow())
-      frame.y = byId('earthPanel').classList.contains('small') ? height / 2 - 30 : height * 0.22;
+    if (narrow()) frame.y = panelSmall.read() ? height / 2 - 30 : height * 0.22;
     else frame.x = (width - 368) / 2;
   } else if (mode === 'tour' && narrow())
     frame.y = height * 0.52; // ruang untuk kartu di atas pin
@@ -153,11 +163,7 @@ function projections(view, frame) {
   return { globe: globeProjection(view, frame), local: localProjection(view, frame) };
 }
 
-function status(text) {
-  const el = byId('earthStatus');
-  el.hidden = !text;
-  el.textContent = text;
-}
+const status = (text) => show(stageView, { status: text });
 
 async function startGlobe() {
   const mine = live;
@@ -168,26 +174,24 @@ async function startGlobe() {
   }
   try {
     // Kanvas baru setiap kali masuk: konteks lama sudah dilepas saat keluar.
-    const canvas = byId('earthGlobe').cloneNode(false);
-    canvas.classList.remove('ready');
-    byId('earthGlobe').replaceWith(canvas);
-    const globe = await createGlobe(canvas, {
+    globeView.publish({ key: globeView.read().key + 1, ready: false });
+    const globe = await createGlobe(byId('earthGlobe'), {
       level: Math.min(innerWidth, innerHeight) < 600 ? 2 : 3,
       onLost() {
         mine.lost = mine.flat = mine.dirty = true;
-        canvas.classList.remove('ready');
+        globeView.patch({ ready: false });
       },
       onRestored() {
         mine.lost = mine.flat = false;
         mine.dirty = true;
-        canvas.classList.add('ready');
+        globeView.patch({ ready: true });
       },
     });
     if (live !== mine) return globe.dispose();
     mine.globe = globe;
     mine.dirty = true;
     draw(0);
-    canvas.classList.add('ready');
+    globeView.patch({ ready: true });
   } catch (error) {
     if (live !== mine) return;
     console.warn('Bumi 3D tidak dapat dibuka.', error);
@@ -259,16 +263,11 @@ function mount() {
       live.camera.fly(target, { reduced: reduced(), seconds: 0.45 });
     },
     tap(at) {
-      if (ui.pick && at) ui.pick.choose(at);
+      if (!ui.pick || !at) return;
+      ui.pick.at = at;
+      drawChrome();
     },
   });
-  live.failed = (ev) => {
-    const id = ev.target.closest?.('[data-preview-photo]')?.dataset.previewPhoto;
-    if (!id) return;
-    live.broken.add(id);
-    refreshMemories();
-  };
-  byId('earthCards').addEventListener('error', live.failed, true);
   live.observer = new ResizeObserver(measure);
   live.observer.observe(stage);
   live.visibility = () => {
@@ -279,7 +278,6 @@ function mount() {
   live.online =
     mapProvider()?.attach({
       box: byId('earthMap'),
-      controls: byId('earthLayers'),
       changed() {
         mine.dirty = true;
       },
@@ -300,7 +298,6 @@ export function unmountTimeline() {
   old.release();
   old.pins.clear();
   old.cards.clear();
-  byId('earthCards').removeEventListener('error', old.failed, true);
   old.online?.detach();
   old.base.dispose();
   old.plan.dispose();
@@ -308,10 +305,9 @@ export function unmountTimeline() {
 }
 
 function wake() {
-  const tools = live.stage.querySelector('.earth-tools');
-  tools.classList.add('awake');
+  show(stageView, { awake: true });
   clearTimeout(live.sleep);
-  live.sleep = setTimeout(() => tools.classList.remove('awake'), 2600);
+  live.sleep = setTimeout(() => stageView.patch({ awake: false }), 2600);
 }
 
 export function setPlaying(on) {
@@ -337,7 +333,6 @@ export function seek(time) {
   ui.time = clamp(time, 0, live.tour.duration);
   live.dirty = true;
 }
-export const tourLength = () => live?.tour?.duration ?? 0;
 export function stepScene(direction) {
   const { tour } = live;
   const index = sceneAt(tour, ui.time);
@@ -400,6 +395,12 @@ function refreshMemories() {
   live.dirty = true;
 }
 
+// Berkas foto gagal dimuat: kartu memakai foto berikutnya dari kunjungan yang sama.
+export function brokenPhoto(id) {
+  live?.broken.add(id);
+  refreshMemories();
+}
+
 // Foto lain dari kunjungan yang sama. Tur dijeda supaya kartunya tidak berganti saat dilihat.
 export function nextPhoto(visitId) {
   setPlaying(false);
@@ -411,9 +412,7 @@ export function showSummary(index = 0) {
   const { regions, end } = live.tour;
   setPlaying(false);
   if (end) return flyTo(end.camera);
-  [...live.stage.querySelectorAll('[data-earth=region]')].forEach((el, i) =>
-    el.setAttribute('aria-pressed', i === index),
-  );
+  tourView.patch({ region: index });
   flyTo(summaryView(regions[index].places));
 }
 
@@ -433,6 +432,7 @@ export function startTour(visitId) {
   if (!rows.length) return;
   ui.mode = 'tour';
   ui.panel = null;
+  tourView.patch({ region: -1 });
   ui.shots = new Map();
   openTour(rows);
   live.scene = null;
@@ -480,6 +480,7 @@ export function zoomBy(factor) {
   flyTo({ ...view, span: clamp(view.span * factor, min, max) }, { seconds: 0.3 });
 }
 
+/** @param {string} id @param {string | null} [visitId] */
 export function openPlace(id, visitId = null) {
   const found = group(id);
   if (!found) return;
@@ -516,31 +517,42 @@ export function currentPoint() {
 }
 
 function drawPanel() {
-  const panel = byId('earthPanel');
   const value = selection();
-  let html = '';
+  let content = null;
   if (ui.panel === 'place' && !group(ui.place)) ui.panel = 'places';
-  if (ui.panel === 'places')
-    html = placesPanel({ selection: value, query: ui.query, zone: ui.zone });
+  if (ui.panel === 'places') {
+    placeSearch.publish(ui.query);
+    content = { kind: 'places', selection: value, zone: ui.zone };
+  }
   if (ui.panel === 'place')
-    html = placePanel({
+    content = {
+      kind: 'place',
       group: group(ui.place),
       zone: ui.zone,
       selected: ui.visit,
       photos: lookup('photos'),
       journals: lookup('journals'),
       sample: !!ui.sample,
-    });
-  if (ui.panel === 'choose') html = choosePanel(ui.chosen.map(group).filter(Boolean));
+    };
+  if (ui.panel === 'choose')
+    content = { kind: 'choose', groups: ui.chosen.map(group).filter(Boolean) };
   if (ui.panel === 'period') {
     const { visits = [] } = journeyData();
     const days = new Set(visits.map((v) => visitDate(v, ui.zone)));
     const years = [...new Set([...days].map((d) => d.slice(0, 4)))].sort().reverse();
     ui.month ??= (ui.range.from ?? [...days].sort().at(-1) ?? new Date().toISOString()).slice(0, 7);
-    html = periodPanel({ range: ui.range, zone: ui.zone, month: ui.month, days, years });
+    content = {
+      kind: 'period',
+      range: { ...ui.range },
+      zone: ui.zone,
+      month: ui.month,
+      days,
+      years,
+    };
   }
   if (ui.panel === 'menu')
-    html = menuPanel({
+    content = {
+      kind: 'menu',
       links: ui.links,
       tracks: ui.tracks,
       hasTracks: value.tracks.length > 0,
@@ -548,36 +560,16 @@ function drawPanel() {
       canEstimate: !!live.online?.routes && value.places.length > 1,
       estimated: ui.estimates.size > 0,
       sample: !!ui.sample,
-    });
+    };
   const key = ui.panel + (ui.panel === 'place' ? ui.place : '');
-  const changed = panel.dataset.key !== key;
-  panel.hidden = !html;
-  live.stage.toggleAttribute('data-panel', !!html);
-  if (!html) {
-    delete panel.dataset.key;
-    return panel.replaceChildren();
-  }
-  const top = panel.scrollTop;
-  const focused = panel.contains(document.activeElement) && document.activeElement;
-  const mark = focused && [focused.dataset.earth, focused.dataset.id];
-  panel.innerHTML = html;
-  panel.dataset.key = key;
-  if (changed) {
-    panel.classList.remove('small');
-    panel.scrollTop = 0;
-    byId('earthPanelTitle').focus({ preventScroll: true });
-  } else {
-    panel.scrollTop = top;
-    if (mark?.[0])
-      [...panel.querySelectorAll('[data-earth]')]
-        .find((el) => el.dataset.earth === mark[0] && el.dataset.id === mark[1])
-        ?.focus({ preventScroll: true });
-  }
+  const changed = earthPanel.read()?.key !== key;
+  if (content && changed) panelSmall.publish(false);
+  earthPanel.publish(content && { key, view: content });
 }
 
 export function searchPlaces(query) {
   ui.query = query;
-  byId('earthPlaces').innerHTML = placeRows(selection(), query, ui.zone);
+  placeSearch.publish(query);
 }
 
 const clockText = (s) => {
@@ -588,47 +580,31 @@ const clockText = (s) => {
 export function drawChrome() {
   if (!live) return;
   live.dirty = true;
-  live.stage.dataset.mode = ui.mode;
-  live.stage.toggleAttribute('data-pick', !!ui.pick);
-  byId('earthPick').hidden = !ui.pick;
-  const bar = byId('earthBar');
+  show(stageView, { mode: ui.mode });
+  pickView.publish(ui.pick && { at: ui.pick.at });
   const value = selection();
-  const total = journeyData().visits?.length ?? 0;
-  if (ui.mode === 'idle') {
-    bar.innerHTML =
-      '<button type="button" class="btn green" data-earth="show">Tampilkan kegiatan</button><button type="button" class="text-button" data-earth="months">Foto per bulan</button>';
-  } else if (ui.mode === 'explore') {
-    const add =
-      '<button type="button" class="btn outlined" data-earth="add">Tambah kunjungan</button>';
-    const menu =
-      '<button type="button" class="btn outlined" data-earth="menu" aria-label="Menu kegiatan">⋯</button>';
-    if (!total)
-      bar.innerHTML =
-        '<p class="earth-message"><strong>Belum ada kunjungan di arsip.</strong> Catat satu tempat, impor riwayat, atau lihat contohnya dulu.</p>' +
-        '<button type="button" class="btn green" data-earth="add">Tambah kunjungan</button><button type="button" class="btn outlined" data-earth="sample">Coba perjalanan contoh</button>' +
-        menu;
-    else {
-      const none = !value.rows.length;
-      bar.innerHTML =
-        `<button type="button" class="btn outlined earth-period" data-earth="period" aria-label="Pilih periode. ${escapeHtml(rangeText(ui.range))}, ${summaryText(value)}"><strong>${escapeHtml(rangeText(ui.range))}</strong><small>${ui.sample ? 'Contoh · ' : ''}${summaryText(value)}</small></button>` +
-        (none
-          ? '<button type="button" class="btn outlined" data-earth="allTime">Tampilkan semua waktu</button>'
-          : '<button type="button" class="btn outlined" data-earth="places">Daftar tempat</button>') +
-        `<button type="button" class="btn green" data-earth="play" ${none ? 'disabled title="Tidak ada kunjungan pada periode ini"' : ''}>Putar perjalanan</button>` +
-        (ui.sample || narrow() ? '' : add) +
-        menu;
-    }
-  } else {
-    const marks = live.tour.scenes
-      .map((s) => `<i style="left:${((s.arrive / live.tour.duration) * 100).toFixed(2)}%"></i>`)
-      .join('');
-    bar.innerHTML = `<div class="tour-buttons"><button type="button" data-earth="restart" aria-label="Ulang dari awal" title="Ulang dari awal">↺</button><button type="button" data-earth="previous" aria-label="Kunjungan sebelumnya" title="Kunjungan sebelumnya">⏮</button><button type="button" class="tour-play" data-earth="toggle"></button><button type="button" data-earth="next" aria-label="Kunjungan berikutnya" title="Kunjungan berikutnya">⏭</button></div>
-      <div class="tour-track"><input id="tourSeek" type="range" min="0" max="${live.tour.duration}" step="0.01" aria-label="Posisi dalam tur" /><div class="tour-marks" aria-hidden="true">${marks}</div></div>
-      <div class="tour-side"><label><span class="earth-hidden">Kecepatan</span><select id="tourSpeed">${speeds.map((s) => `<option value="${s}"${s === ui.speed ? ' selected' : ''}>${String(s).replace('.', ',')}×</option>`).join('')}</select></label><button type="button" data-earth="exitTour" aria-label="Keluar dari tur" title="Keluar dari tur">×</button></div>
-      <div class="tour-info"><span id="tourMoment"></span><span id="tourLegend" class="tour-legend"></span><span id="tourClock"></span></div>
-      <div id="tourEnd" class="tour-end" hidden><button type="button" class="btn outlined" data-earth="summary">Lihat rangkuman</button><button type="button" class="btn green" data-earth="restart">Putar ulang</button>${regionButtons()}</div>`;
-  }
-  byId('earthGap').hidden = true;
+  if (ui.mode === 'idle') earthBar.publish({ mode: 'idle' });
+  else if (ui.mode === 'explore')
+    earthBar.publish({
+      mode: 'explore',
+      total: journeyData().visits?.length ?? 0,
+      none: !value.rows.length,
+      range: rangeText(ui.range),
+      summary: summaryText(value),
+      sample: !!ui.sample,
+      narrow: narrow(),
+    });
+  else
+    earthBar.publish({
+      mode: 'tour',
+      duration: live.tour.duration,
+      marks: live.tour.scenes.map(
+        (scene) => ((scene.arrive / live.tour.duration) * 100).toFixed(2) + '%',
+      ),
+      regions: live.tour.regions.map((r) => r.name),
+      speed: ui.speed,
+    });
+  show(tourView, { gap: '' });
   live.scene = null;
   live.legend = null;
   // Foto, album atau tanggal dapat berubah lewat pratinjau, jadi isi kartu disusun ulang.
@@ -639,28 +615,10 @@ export function drawChrome() {
   syncTour();
 }
 
-function regionButtons() {
-  const { regions } = live.tour;
-  if (regions.length < 2) return '';
-  return `<span class="tour-regions" role="group" aria-label="Wilayah perjalanan">${regions
-    .map(
-      (region, i) =>
-        `<button type="button" class="choice" data-earth="region" data-id="${i}" aria-pressed="false">${escapeHtml(region.name)}</button>`,
-    )
-    .join('')}</span>`;
-}
-
 function syncTour() {
   if (ui.mode !== 'tour' || !live?.tour) return;
-  const play = live.stage.querySelector('.tour-play');
   const ended = ui.time >= live.tour.duration && !ui.playing;
-  const label = ui.playing ? 'Jeda' : ended ? 'Putar ulang' : 'Putar';
-  if (play.getAttribute('aria-label') !== label) {
-    play.textContent = ui.playing ? '⏸' : ended ? '↻' : '▶';
-    play.setAttribute('aria-label', label);
-    play.title = label;
-  }
-  byId('tourEnd').hidden = !ended;
+  show(tourView, { playing: ui.playing, ended });
 }
 
 function drawLegend({ done, active }) {
@@ -676,9 +634,7 @@ function drawLegend({ done, active }) {
   const key = parts.join();
   if (live.legend === key) return;
   live.legend = key;
-  byId('tourLegend').innerHTML = parts
-    .map(([kind, text]) => `<span><i class="${kind}" aria-hidden="true"></i>${text}</span>`)
-    .join('');
+  legend.publish(parts);
 }
 
 function drawTour(state) {
@@ -688,21 +644,20 @@ function drawTour(state) {
   const input = byId('tourSeek');
   if (document.activeElement !== input || ui.playing) input.value = ui.time;
   input.setAttribute('aria-valuetext', row.place.name + ', ' + label);
-  byId('tourClock').textContent = clockText(ui.time) + ' / ' + clockText(live.tour.duration);
-  const gap = byId('earthGap');
-  gap.hidden = !state.gap;
-  if (gap.textContent !== state.gap) gap.textContent = state.gap;
-  const moment = state.arrived ? label : 'Menuju ' + row.place.name;
-  const text = byId('tourMoment');
-  if (text.textContent !== moment) text.textContent = moment;
+  const next = {
+    clock: clockText(ui.time) + ' / ' + clockText(live.tour.duration),
+    gap: state.gap || '',
+    moment: state.arrived ? label : 'Menuju ' + row.place.name,
+  };
   if (state.arrived && live.scene !== state.index) {
     live.scene = state.index;
-    byId('earthLive').textContent = row.place.name + '. ' + label;
+    next.spoken = row.place.name + '. ' + label;
   }
+  show(tourView, next);
 }
 
 function draw(dt) {
-  const { camera, stage } = live;
+  const { camera } = live;
   const view = camera.view;
   const target = framing().frame;
   const old = live.frame ?? target;
@@ -808,7 +763,10 @@ function draw(dt) {
       seen: state && ((id) => live.route.seen(id, state)),
     });
   else live.pins.clear();
-  if (ui.pick?.at) ui.pick.mark(project(ui.pick.at.lat, ui.pick.at.lon));
+  const mark = byId('earthPickMark');
+  const picked = ui.pick?.at && project(ui.pick.at.lat, ui.pick.at.lon);
+  mark.hidden = !picked?.visible;
+  if (picked) mark.style.transform = `translate(${picked.x}px, ${picked.y}px)`;
 
   const radius = globeRadius(view, frame);
   const shadow = byId('earthShadow');
@@ -827,24 +785,23 @@ function draw(dt) {
   surface.style.cssText = full
     ? 'width:100%;height:calc(100% - var(--legal))'
     : `width:${reach * 2}px;height:${reach * 2}px;border-radius:50%;transform:translate(${live.frame.x - reach}px,${live.frame.y - reach}px)`;
-  const local = byId('earthLocal');
-  local.hidden = a < 0.5 || ui.mode === 'idle';
+  const local = a >= 0.5 && ui.mode !== 'idle';
   const resolution = resolutionOf(pair.local, view.lat);
   const google = online?.shown > 0.5 && a > 0.5;
   const streets = a > 0.5 && !google ? streetState(view, frame, resolution) : '';
-  if (!local.hidden) {
-    const bar = scaleBar(resolution);
-    byId('earthScale').textContent = bar.text;
-    byId('earthScale').style.width = bar.width + 'px';
-    const note = byId('earthLocalText'),
-      text = streetNote(streets, online);
-    if (note.textContent !== text) note.textContent = text;
-  }
-  byId('earthCredit').hidden = !['penuh', 'tepi'].includes(streets);
+  const bar = local && scaleBar(resolution);
+  show(
+    localMap,
+    bar
+      ? { visible: true, scale: bar.text, width: bar.width, note: streetNote(streets, online) }
+      : { visible: false },
+  );
+  show(stageView, {
+    view: a > 0.5 ? 'sekitar' : 'bumi',
+    google,
+    credit: ['penuh', 'tepi'].includes(streets),
+  });
   if (state) drawTour(state);
-  stage.dataset.view = a > 0.5 ? 'sekitar' : 'bumi';
-  if (google) stage.dataset.map = 'google';
-  else delete stage.dataset.map;
 }
 
 // Batas peta luring disebut apa adanya, beserta jalan keluarnya untuk mode ini.
@@ -939,33 +896,19 @@ function adapt(gap) {
   } else if (live.pace > 180 && level === 0) {
     live.globe.dispose();
     live.globe = null;
-    live.stage.querySelector('#earthGlobe').classList.remove('ready');
+    globeView.patch({ ready: false });
     live.flat = live.dirty = true;
     status(flatText);
   }
 }
 
-export function timelineInfo() {
-  return (
-    live && {
-      ...live.globe?.info(),
-      flat: live.flat,
-      camera: { ...live.camera.view },
-      owner: live.camera.owner,
-      local: live.local,
-      map: live.online?.state ?? 'luring',
-      shown: live.online?.shown ?? 0,
-      time: ui.time,
-    }
-  );
-}
-
 export function renderTimeline() {
   const active = session.view === 'timeline' && !months;
-  byId('timelineView').classList.toggle('hidden', !active);
-  if (session.view === 'timeline') byId('archiveView').classList.toggle('hidden', active);
-  byId('timelineBack').hidden = !showingMonths();
-  byId('timelineReturn').hidden = !saved || session.view !== 'journal';
+  show(timelineView, {
+    active,
+    months: showingMonths(),
+    canReturn: !!saved && session.view === 'journal',
+  });
   if (!active) return unmountTimeline();
   if (!live) mount();
   if (ui.mode === 'tour') {

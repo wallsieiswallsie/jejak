@@ -4,6 +4,7 @@ Dokumen di folder ini adalah rancangan kerja untuk JEJAK — Life Archive. Bagia
 
 | Dokumen                                               | Kegunaan                                                                               |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [Refaktor React](refactor-react.md)                   | Peta migrasi, pengukuran galeri dan prosedur pemulihan.                                |
 | [PRD](PRD.md)                                         | Masalah, tujuan, ruang lingkup, kebutuhan, kriteria penerimaan, dan keputusan terbuka. |
 | [Alur pengguna](alur-pengguna.md)                     | Langkah utama serta kondisi gagal yang harus terlihat oleh pengguna.                   |
 | [Arsitektur](arsitektur.md)                           | Batas modul, aliran data, dan proses pembuatan HTML mandiri.                           |

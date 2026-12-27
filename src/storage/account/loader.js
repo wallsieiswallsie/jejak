@@ -5,6 +5,10 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Memuat gambar yang mendekati layar, menggabungkan permintaan sama, membatalkan yang tidak lagi
 // dibutuhkan, dan menyimpan blob dengan batas byte. Satu loader hanya untuk satu akun dan sesi.
+/**
+ * @param {(...args: any[]) => Promise<any>} request
+ * @param {{ limit?: number, onError?: (error: any, id: string) => void, direct?: (id: string) => unknown }} [options]
+ */
 export function mediaLoader(request, { limit = 96 * 1024 * 1024, onError, direct } = {}) {
   const cache = new Map(); // id ke { url, blob }, urutan Map adalah urutan pemakaian
   const jobs = new Map(); // id ke { promise, controller, images, pinned }

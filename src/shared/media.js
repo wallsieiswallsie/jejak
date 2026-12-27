@@ -1,5 +1,3 @@
-import { escapeHtml } from './helpers.js';
-
 // Mode akun menyimpan rujukan media, bukan base64. Arsip offline tetap memakai data URL.
 const scheme = 'jejak-media:';
 const pattern = /^jejak-media:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -12,12 +10,6 @@ export const isImage = (value) =>
 
 let loader = null;
 export const setMediaLoader = (value) => (loader = value);
-
-// Rujukan dimuat saat gambar mendekati layar. Ukuran dan posisi wadah tidak bergantung pada muatannya.
-export function imageSource(value) {
-  const id = mediaId(value);
-  return id ? 'data-media="' + id + '"' : 'src="' + escapeHtml(value) + '"';
-}
 
 export async function imageUrl(value) {
   const id = mediaId(value);

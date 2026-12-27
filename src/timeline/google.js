@@ -86,6 +86,10 @@ function readPath(segment, points) {
 }
 
 // Diproses bertahap supaya halaman tetap responsif dan dapat dibatalkan.
+/**
+ * @param {any} data
+ * @param {{ signal?: AbortSignal, progress?: (done: number) => void, batch?: number }} [options]
+ */
 export async function readTimeline(data, { signal, progress = () => {}, batch = 2000 } = {}) {
   const { format, segments } = timelineSegments(data);
   const visits = [],

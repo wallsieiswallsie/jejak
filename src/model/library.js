@@ -1,4 +1,4 @@
-import { session } from './session.js';
+import { session } from './session.ts';
 
 // Keadaan daftar foto akun yang dimuat bertahap. Tidak ikut riwayat edit maupun cadangan.
 export const library = {

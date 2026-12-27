@@ -1,5 +1,6 @@
-import { session } from '../model/session.js';
-import { byId, escapeHtml } from '../shared/helpers.js';
+import { signal } from '../app/signal.ts';
+import { session } from '../model/session.ts';
+import { byId } from '../shared/helpers.js';
 import { createGarden } from './garden.js';
 import { gardenZones } from './garden-route.js';
 import { readerThemes } from './theme-assets.js';
@@ -22,8 +23,7 @@ const decoded = new Map();
 const storage = () => window.localStorage;
 const builders = { garden: createGarden, ...sceneBuilders };
 
-let themeId = defaultTheme,
-  scene = null,
+let scene = null,
   outgoing = null,
   fade = null,
   resizeFrame = 0;
@@ -113,76 +113,45 @@ const switcher = createThemeSwitcher({ load, mount, clear });
 
 export function syncTheme() {
   if (!wanted()) {
-    setPanel(false);
+    themeMenu.publish(false);
     switcher.release();
     return;
   }
-  switcher.request(themeId);
+  switcher.request(themeSelection.read());
   if (calm.matches) dropOutgoing();
   else if (document.hidden) fade?.pause();
   else if (fade?.playState === 'paused') fade.play();
   scene?.set(mode());
 }
 
-function setPanel(open) {
-  byId('readerThemePanel').hidden = !open;
-  byId('readerThemeButton').setAttribute('aria-expanded', String(open));
+export const themeMenu = signal(false);
+export const themeSelection = signal(defaultTheme);
+export function chooseTheme(value) {
+  const id = resolveTheme(readerThemes, value);
+  themeSelection.publish(id);
+  saveTheme(id, storage);
+  syncTheme();
 }
-
+// Mesin suasana memiliki isi #readerScenery serta penanda scene pada body.
 export function bindThemes() {
-  const picker = byId('readerThemePicker'),
-    button = byId('readerThemeButton'),
-    panel = byId('readerThemePanel'),
-    name = byId('readerThemeName');
-  themeId = readTheme(readerThemes, storage);
-  name.textContent = readerThemes[themeId].label;
-  for (const [id, { label, thumb }] of Object.entries(readerThemes)) {
-    const option = document.createElement('label');
-    option.innerHTML =
-      '<input type="radio" name="readerTheme" value="' +
-      id +
-      '"><img alt="" width="160" height="90"><span>' +
-      escapeHtml(label) +
-      '</span>';
-    option.querySelector('input').checked = id === themeId;
-    option.querySelector('img').src = thumb;
-    panel.append(option);
-  }
-  button.addEventListener('click', () => {
-    // WebKit can leave keyboard focus on the book after a pointer click.
-    button.focus({ preventScroll: true });
-    setPanel(panel.hidden);
-  });
-  panel.addEventListener('click', ({ target }) => {
-    if (target.matches('input')) target.focus({ preventScroll: true });
-  });
-  panel.addEventListener('change', ({ target }) => {
-    themeId = resolveTheme(readerThemes, target.value);
-    name.textContent = readerThemes[themeId].label;
-    saveTheme(themeId, storage);
-    syncTheme();
-  });
-  picker.addEventListener('keydown', (event) => {
-    if (event.key.startsWith('Arrow')) event.stopPropagation();
-    if (event.key === 'Escape' && !panel.hidden) {
-      event.preventDefault();
-      event.stopPropagation();
-      setPanel(false);
-      button.focus();
-    }
-  });
-  document.addEventListener('click', ({ target }) => {
-    if (!panel.hidden && !picker.contains(target)) setPanel(false);
-  });
-  picker.addEventListener('focusout', ({ relatedTarget }) => {
-    if (relatedTarget && !picker.contains(relatedTarget)) setPanel(false);
-  });
-  desktop.addEventListener('change', syncTheme);
-  calm.addEventListener('change', syncTheme);
-  document.addEventListener('visibilitychange', syncTheme);
-  window.addEventListener('resize', () => {
-    // The reader resizes its book in the frame requested just before this one.
+  const abort = new AbortController();
+  const { signal: until } = abort;
+  themeSelection.publish(readTheme(readerThemes, storage));
+  desktop.addEventListener('change', syncTheme, { signal: until });
+  calm.addEventListener('change', syncTheme, { signal: until });
+  document.addEventListener('visibilitychange', syncTheme, { signal: until });
+  window.addEventListener(
+    'resize',
+    () => {
+      // The reader resizes its book in the frame requested just before this one.
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => scene?.layout(measure()));
+    },
+    { signal: until },
+  );
+  return () => {
+    abort.abort();
     cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => scene?.layout(measure()));
-  });
+    switcher.release();
+  };
 }

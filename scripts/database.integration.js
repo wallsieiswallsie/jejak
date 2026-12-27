@@ -89,180 +89,186 @@ async function catalog(db) {
   };
 }
 
-test('Knex pada klaster PostgreSQL sekali pakai', { timeout: 300000 }, async (t) => {
-  // No env file or existing database is eligible for the destructive suite.
-  const db = await temporaryDatabase(t);
-  try {
-    await t.test(
-      'Konfigurasi test tidak beralih ke database utama dan memverifikasi TLS',
-      async () => {
-        const { default: configs } = await import('../src/database/knexfile.js');
-        const url = process.env.TEST_DATABASE_URL;
-        try {
-          assert.throws(configs.development.connection, /DATABASE_URL/);
-          process.env.DATABASE_URL = url;
-          process.env.TEST_DATABASE_URL = '';
-          assert.throws(configs.test.connection, /Isi TEST_DATABASE_URL/);
-          process.env.TEST_DATABASE_URL = url;
-          assert.throws(configs.test.connection, /terpisah/);
-          process.env.DATABASE_URL = '';
-          process.env.TEST_DATABASE_URL = url + '?sslmode=disable';
-          assert.throws(configs.test.connection, /tanpa parameter/);
-          process.env.TEST_DATABASE_URL = url;
-          process.env.DATABASE_SSL = 'true';
-          assert.equal(configs.test.connection().ssl.rejectUnauthorized, true);
-        } finally {
-          Object.assign(process.env, {
-            DATABASE_URL: '',
-            TEST_DATABASE_URL: url,
-            DATABASE_SSL: 'false',
-          });
-        }
-      },
-    );
-    const target = new URL(process.env.TEST_DATABASE_URL);
-    const server = await db.raw(
-      "SELECT current_database() AS name, inet_server_addr() AS host, inet_server_port() AS port, current_setting('server_version') AS version",
-    );
-    const { name, host, port, version } = server.rows[0];
-    assert.equal(name, 'postgres');
-    assert.equal(host, '127.0.0.1');
-    assert.equal(port, Number(target.port));
-    t.diagnostic('PostgreSQL ' + version);
-    const schemas = () => db('pg_namespace').where('nspname', schema).first();
-    assert.equal(await schemas(), undefined);
-    assert.equal(
-      await db('pg_tables').whereNotIn('schemaname', ['pg_catalog', 'information_schema']).first(),
-      undefined,
-    );
-
-    run('migrate:list');
-    assert.deepEqual(await history(db), []);
-    const api = createServer({ db });
+test(
+  'Knex pada klaster PostgreSQL sekali pakai',
+  { timeout: Number(process.env.JEJAK_TEST_DB_TIMEOUT ?? 300000) },
+  async (t) => {
+    // No env file or existing database is eligible for the destructive suite.
+    const db = await temporaryDatabase(t);
     try {
-      assert.equal((await api.inject('/api/v1/ready')).statusCode, 503);
-      assert.equal((await api.inject('/api/v1/health')).statusCode, 200);
-      run('migrate');
-      assert.equal((await api.inject('/api/v1/ready')).statusCode, 200);
-    } finally {
-      await api.stop();
-    }
-    run('migrate:list');
-    assert.deepEqual(await history(db), files);
-    await checkArchive(t, db);
-    const initial = await catalog(db);
-    assert.deepEqual([...new Set(initial.columns.map((c) => c.table_name))], tables);
-    assert.deepEqual(initial.functions, [
-      'check_album_path',
-      'reset_photo_cover',
-      'touch_updated_at',
-    ]);
-    for (const table of tables.filter((name) => !links.includes(name))) {
-      const columns = initial.columns.filter((c) => c.table_name === table);
-      assert.ok(columns.some((c) => c.column_name === 'id' && c.data_type === 'integer'));
-      for (const key of ['created_at', 'updated_at']) {
+      await t.test(
+        'Konfigurasi test tidak beralih ke database utama dan memverifikasi TLS',
+        async () => {
+          const { default: configs } = await import('../src/database/knexfile.js');
+          const url = process.env.TEST_DATABASE_URL;
+          try {
+            assert.throws(configs.development.connection, /DATABASE_URL/);
+            process.env.DATABASE_URL = url;
+            process.env.TEST_DATABASE_URL = '';
+            assert.throws(configs.test.connection, /Isi TEST_DATABASE_URL/);
+            process.env.TEST_DATABASE_URL = url;
+            assert.throws(configs.test.connection, /terpisah/);
+            process.env.DATABASE_URL = '';
+            process.env.TEST_DATABASE_URL = url + '?sslmode=disable';
+            assert.throws(configs.test.connection, /tanpa parameter/);
+            process.env.TEST_DATABASE_URL = url;
+            process.env.DATABASE_SSL = 'true';
+            assert.equal(configs.test.connection().ssl.rejectUnauthorized, true);
+          } finally {
+            Object.assign(process.env, {
+              DATABASE_URL: '',
+              TEST_DATABASE_URL: url,
+              DATABASE_SSL: 'false',
+            });
+          }
+        },
+      );
+      const target = new URL(process.env.TEST_DATABASE_URL);
+      const server = await db.raw(
+        "SELECT current_database() AS name, inet_server_addr() AS host, inet_server_port() AS port, current_setting('server_version') AS version",
+      );
+      const { name, host, port, version } = server.rows[0];
+      assert.equal(name, 'postgres');
+      assert.equal(host, '127.0.0.1');
+      assert.equal(port, Number(target.port));
+      t.diagnostic('PostgreSQL ' + version);
+      const schemas = () => db('pg_namespace').where('nspname', schema).first();
+      assert.equal(await schemas(), undefined);
+      assert.equal(
+        await db('pg_tables')
+          .whereNotIn('schemaname', ['pg_catalog', 'information_schema'])
+          .first(),
+        undefined,
+      );
+
+      run('migrate:list');
+      assert.deepEqual(await history(db), []);
+      const api = createServer({ db });
+      try {
+        assert.equal((await api.inject('/api/v1/ready')).statusCode, 503);
+        assert.equal((await api.inject('/api/v1/health')).statusCode, 200);
+        run('migrate');
+        assert.equal((await api.inject('/api/v1/ready')).statusCode, 200);
+      } finally {
+        await api.stop();
+      }
+      run('migrate:list');
+      assert.deepEqual(await history(db), files);
+      await checkArchive(t, db);
+      const initial = await catalog(db);
+      assert.deepEqual([...new Set(initial.columns.map((c) => c.table_name))], tables);
+      assert.deepEqual(initial.functions, [
+        'check_album_path',
+        'reset_photo_cover',
+        'touch_updated_at',
+      ]);
+      for (const table of tables.filter((name) => !links.includes(name))) {
+        const columns = initial.columns.filter((c) => c.table_name === table);
+        assert.ok(columns.some((c) => c.column_name === 'id' && c.data_type === 'integer'));
+        for (const key of ['created_at', 'updated_at']) {
+          assert.ok(
+            columns.some(
+              (c) =>
+                c.column_name === key &&
+                c.data_type === 'timestamp with time zone' &&
+                c.column_default &&
+                c.is_nullable === 'NO',
+            ),
+          );
+        }
         assert.ok(
-          columns.some(
-            (c) =>
-              c.column_name === key &&
-              c.data_type === 'timestamp with time zone' &&
-              c.column_default &&
-              c.is_nullable === 'NO',
+          initial.triggers.some(
+            (row) => row.event_object_table === table && row.trigger_name === 'touch_updated_at',
           ),
         );
+        assert.ok(
+          initial.keys.some((k) => k.table_name === table && k.constraint_type === 'PRIMARY KEY'),
+        );
       }
-      assert.ok(
-        initial.triggers.some(
-          (row) => row.event_object_table === table && row.trigger_name === 'touch_updated_at',
-        ),
+      t.diagnostic(`${initial.columns.length} kolom dan ${initial.indexes.length} indeks`);
+      run('migrate');
+      assert.deepEqual(await history(db), files);
+      // Riwayat yang sudah terisi tidak boleh hilang karena rollback.
+      const [owner] = await db('life_archive.users')
+        .insert({ public_id: 'rollback' })
+        .returning('id');
+      const row = { user_id: owner.id, public_id: 'p', name: 'Tempat', lat: 0, lon: 0 };
+      await checkStorageRollback(db, owner.id);
+      assert.deepEqual(await history(db), files.slice(0, -3));
+      await db('life_archive.places').insert(row);
+      await assert.rejects(db.migrate.down(), /sudah terisi/);
+      await db('life_archive.places').delete();
+      await db('life_archive.users').where({ id: owner.id }).delete();
+      run('migrate:down');
+      assert.deepEqual(await history(db), files.slice(0, -4));
+      assert.equal(await db.schema.withSchema(schema).hasTable('visits'), false);
+      assert.equal(await db.schema.withSchema(schema).hasTable('journey_revisions'), false);
+      await db('jejak.places').insert({ document: { id: 'p' }, position: 1 });
+      await assert.rejects(db.migrate.down(), /sudah terisi/);
+      await db('jejak.places').delete();
+      run('migrate:down');
+      assert.equal(await db.schema.withSchema('jejak').hasTable('visits'), false);
+      assert.equal(await db.schema.withSchema('jejak').hasTable('archive'), true);
+      run('migrate:down');
+      assert.deepEqual(await history(db), files.slice(0, -6));
+      assert.equal(await db.schema.withSchema(schema).hasTable('archive_imports'), false);
+      run('migrate:down');
+      for (const table of ['journals', 'stickers']) {
+        assert.equal(await db.schema.withSchema(schema).hasColumn(table, 'revision'), false);
+      }
+      const stickers = await db('life_archive.stickers').orderBy('id');
+      assert.ok(stickers.length);
+      run('migrate:up');
+      assert.deepEqual(
+        await db('life_archive.stickers').orderBy('id'),
+        stickers.map((row) => ({ ...row, revision: 1 })),
       );
-      assert.ok(
-        initial.keys.some((k) => k.table_name === table && k.constraint_type === 'PRIMARY KEY'),
+      run('migrate:down');
+      run('migrate:down');
+      assert.deepEqual(await history(db), files.slice(0, -8));
+      assert.equal(await db.schema.withSchema(schema).hasColumn('users', 'email'), false);
+      assert.equal(await db.schema.withSchema(schema).hasTable('sessions'), false);
+      assert.equal(await db.schema.withSchema(schema).hasTable('auth_limits'), false);
+      const beforeAuth = await catalog(db);
+      const legacy = await db('life_archive.users').orderBy('id');
+      run('migrate:down');
+      assert.equal(await db.schema.withSchema('jejak').hasTable('archive'), false);
+      assert.deepEqual(await catalog(db), beforeAuth);
+      run('migrate:down');
+      assert.equal(
+        await db('pg_tables').where({ schemaname: schema, tablename: 'journal_items' }).first(),
+        undefined,
       );
+      run('migrate:up');
+      assert.deepEqual(await catalog(db), beforeAuth);
+      run('migrate:up');
+      run('migrate:up');
+      assert.deepEqual(
+        await db('life_archive.users').orderBy('id'),
+        legacy.map((row) => ({ ...row, email: null, password_hash: null })),
+      );
+      for (let i = 0; i < 7; i++) run('migrate:up');
+      assert.deepEqual(await history(db), files);
+      assert.equal(await db.schema.withSchema('jejak').hasTable('archive'), true);
+      run('migrate:rollback');
+      assert.deepEqual(await history(db), files.slice(0, -1));
+      run('migrate');
+      assert.deepEqual(await catalog(db), initial);
+      run('migrate:rollback:all');
+      assert.equal(await schemas(), undefined);
+      assert.equal(await db('pg_namespace').where({ nspname: 'jejak' }).first(), undefined);
+      assert.deepEqual(await history(db), []);
+      run('migrate');
+      run('migrate:list');
+      assert.deepEqual(await history(db), files);
+      assert.deepEqual(await catalog(db), initial);
+      run('seed');
+      await t.test('Autentikasi dan kepemilikan pada Hapi', (t) => checkAuth(t, db));
+    } finally {
+      await db.destroy();
     }
-    t.diagnostic(`${initial.columns.length} kolom dan ${initial.indexes.length} indeks`);
-    run('migrate');
-    assert.deepEqual(await history(db), files);
-    // Riwayat yang sudah terisi tidak boleh hilang karena rollback.
-    const [owner] = await db('life_archive.users')
-      .insert({ public_id: 'rollback' })
-      .returning('id');
-    const row = { user_id: owner.id, public_id: 'p', name: 'Tempat', lat: 0, lon: 0 };
-    await checkStorageRollback(db, owner.id);
-    assert.deepEqual(await history(db), files.slice(0, -3));
-    await db('life_archive.places').insert(row);
-    await assert.rejects(db.migrate.down(), /sudah terisi/);
-    await db('life_archive.places').delete();
-    await db('life_archive.users').where({ id: owner.id }).delete();
-    run('migrate:down');
-    assert.deepEqual(await history(db), files.slice(0, -4));
-    assert.equal(await db.schema.withSchema(schema).hasTable('visits'), false);
-    assert.equal(await db.schema.withSchema(schema).hasTable('journey_revisions'), false);
-    await db('jejak.places').insert({ document: { id: 'p' }, position: 1 });
-    await assert.rejects(db.migrate.down(), /sudah terisi/);
-    await db('jejak.places').delete();
-    run('migrate:down');
-    assert.equal(await db.schema.withSchema('jejak').hasTable('visits'), false);
-    assert.equal(await db.schema.withSchema('jejak').hasTable('archive'), true);
-    run('migrate:down');
-    assert.deepEqual(await history(db), files.slice(0, -6));
-    assert.equal(await db.schema.withSchema(schema).hasTable('archive_imports'), false);
-    run('migrate:down');
-    for (const table of ['journals', 'stickers']) {
-      assert.equal(await db.schema.withSchema(schema).hasColumn(table, 'revision'), false);
-    }
-    const stickers = await db('life_archive.stickers').orderBy('id');
-    assert.ok(stickers.length);
-    run('migrate:up');
-    assert.deepEqual(
-      await db('life_archive.stickers').orderBy('id'),
-      stickers.map((row) => ({ ...row, revision: 1 })),
-    );
-    run('migrate:down');
-    run('migrate:down');
-    assert.deepEqual(await history(db), files.slice(0, -8));
-    assert.equal(await db.schema.withSchema(schema).hasColumn('users', 'email'), false);
-    assert.equal(await db.schema.withSchema(schema).hasTable('sessions'), false);
-    assert.equal(await db.schema.withSchema(schema).hasTable('auth_limits'), false);
-    const beforeAuth = await catalog(db);
-    const legacy = await db('life_archive.users').orderBy('id');
-    run('migrate:down');
-    assert.equal(await db.schema.withSchema('jejak').hasTable('archive'), false);
-    assert.deepEqual(await catalog(db), beforeAuth);
-    run('migrate:down');
-    assert.equal(
-      await db('pg_tables').where({ schemaname: schema, tablename: 'journal_items' }).first(),
-      undefined,
-    );
-    run('migrate:up');
-    assert.deepEqual(await catalog(db), beforeAuth);
-    run('migrate:up');
-    run('migrate:up');
-    assert.deepEqual(
-      await db('life_archive.users').orderBy('id'),
-      legacy.map((row) => ({ ...row, email: null, password_hash: null })),
-    );
-    for (let i = 0; i < 7; i++) run('migrate:up');
-    assert.deepEqual(await history(db), files);
-    assert.equal(await db.schema.withSchema('jejak').hasTable('archive'), true);
-    run('migrate:rollback');
-    assert.deepEqual(await history(db), files.slice(0, -1));
-    run('migrate');
-    assert.deepEqual(await catalog(db), initial);
-    run('migrate:rollback:all');
-    assert.equal(await schemas(), undefined);
-    assert.equal(await db('pg_namespace').where({ nspname: 'jejak' }).first(), undefined);
-    assert.deepEqual(await history(db), []);
-    run('migrate');
-    run('migrate:list');
-    assert.deepEqual(await history(db), files);
-    assert.deepEqual(await catalog(db), initial);
-    run('seed');
-    await t.test('Autentikasi dan kepemilikan pada Hapi', (t) => checkAuth(t, db));
-  } finally {
-    await db.destroy();
-  }
-});
+  },
+);
 
 // Setiap langkah turun menolak bila masih ada data yang tidak dapat dipulihkan tanpanya.
 async function checkStorageRollback(db, user_id) {

@@ -1,9 +1,10 @@
-import { layoutBook, renderBook } from '../editor/book.js';
-import { itemMarkup } from '../editor/markup.js';
+import { layoutBook, renderBook } from '../editor/book.ts';
+import { leafSnapshot } from '../editor/markup.ts';
+import { readerNav, readerStageView, readingPages } from './views.ts';
 import { fitPage } from '../model/core.js';
-import { journal } from '../model/queries.js';
-import { session } from '../model/session.js';
-import { byId, clamp, escapeHtml } from '../shared/helpers.js';
+import { journal } from '../model/queries.ts';
+import { session } from '../model/session.ts';
+import { byId, clamp } from '../shared/helpers.js';
 import { prefetchImages } from '../shared/media.js';
 import { save } from '../storage/archive.js';
 
@@ -44,11 +45,16 @@ const readerIsSingle = () =>
 const readerStep = () => (readerSingle ? 1 : 2);
 
 function sizeReader() {
-  const stage = byId('readerStage'),
-    shelf = stage.parentElement,
+  const shelf = byId('readerStage').parentElement,
     n = readerStep();
   const w = fitPage(shelf.clientWidth - 16, Math.max(0, shelf.clientHeight - 16), n) * n;
-  stage.style.width = Math.min(w, n === 1 ? 475 : 960) + 'px';
+  const next = {
+    single: readerSingle,
+    cover: journal().cover || '#465d48',
+    width: Math.min(w, n === 1 ? 475 : 960) + 'px',
+  };
+  const now = readerStageView.read();
+  if (Object.keys(next).some((key) => next[key] !== now[key])) readerStageView.publish(next);
 }
 
 const readerLimit = () => Math.max(0, readerTotal() - readerStep());
@@ -57,70 +63,32 @@ function normalizeReaderLeaf(n) {
   return clamp(Math.floor(n / readerStep()) * readerStep(), 0, readerLimit());
 }
 
-function readerPage(n, side, face = false) {
-  const j = journal(),
-    s = j.spreads[Math.floor(n / 2)],
-    p = n % 2;
-  if (!s) return '';
-  const o = s.pageOverrides?.[p] || {},
-    paper = o.paper ?? j.paper,
-    color = o.color ?? j.pageColor;
-  const content = s.items
-    .map((it, i) => (it.page === p && !it.hidden ? itemMarkup(it, i, true) : ''))
-    .join('');
-  return (
-    '<div class="page reader-page ' +
-    side +
-    (face ? ' reader-face-page' : '') +
-    '" data-paper="' +
-    escapeHtml(paper) +
-    '" style="--page-bg:' +
-    escapeHtml(color) +
-    '" aria-label="Halaman ' +
-    (n + 1) +
-    '">' +
-    content +
-    '<div class="page-num">' +
-    (n + 1) +
-    '</div></div>'
-  );
-}
-
 function readerBase(left, right) {
-  return (
-    '<div class="reader-base">' +
-    readerPage(left, right == null && left % 2 ? 'right' : 'left') +
-    (right == null ? '' : readerPage(right, 'right')) +
-    '</div>'
-  );
+  return (right == null ? [left] : [left, right]).map((n) => leafSnapshot(journal(), n));
 }
 
 function updateReaderNav() {
   const total = readerTotal(),
     last = Math.min(total, readerLeaf + readerStep());
-  byId('readerTitle').textContent = journal().name;
-  byId('readerSpreadName').textContent = journal().spreads[Math.floor(readerLeaf / 2)]?.title || '';
-  byId('readerPosition').textContent =
-    (readerStep() === 1 ? 'Hal. ' + (readerLeaf + 1) : 'Hal. ' + (readerLeaf + 1) + '–' + last) +
-    ' dari ' +
-    total;
-  byId('readerProgress').setAttribute('aria-valuemax', total);
-  byId('readerProgress').setAttribute('aria-valuenow', last);
-  byId('readerProgress').firstElementChild.style.width = (last / total) * 100 + '%';
-  byId('readerPrev').disabled = readerLeaf === 0;
-  byId('readerNext').disabled = readerLeaf >= readerLimit();
+  readerNav.publish({
+    title: journal().name,
+    spread: journal().spreads[Math.floor(readerLeaf / 2)]?.title || '',
+    position:
+      (readerStep() === 1 ? 'Hal. ' + (readerLeaf + 1) : 'Hal. ' + (readerLeaf + 1) + '–' + last) +
+      ' dari ' +
+      total,
+    last,
+    total,
+    prev: readerLeaf > 0,
+    next: readerLeaf < readerLimit(),
+  });
 }
-
 export function renderReader() {
   if (!session.readMode) return;
-  byId('readerExperience').hidden = false;
+
   readerSingle = readerIsSingle();
   readerLeaf = normalizeReaderLeaf(session.readerLogicalLeaf);
-  const stage = byId('readerStage');
-  stage.classList.toggle('single', readerSingle);
-  stage.classList.remove('turning');
-  stage.style.setProperty('--cover', journal().cover || '#465d48');
-  stage.innerHTML = readerBase(readerLeaf, readerSingle ? null : readerLeaf + 1);
+  readingPages.publish({ base: readerBase(readerLeaf, readerSingle ? null : readerLeaf + 1) });
   sizeReader();
   updateReaderNav();
   prefetchAround(Math.floor(readerLeaf / 2));
@@ -149,8 +117,7 @@ function beginReaderTurn(dir) {
   if (!session.readMode || readerTurn) return false;
   const target = readerLeaf + dir * readerStep();
   if (target < 0 || target > readerLimit()) return false;
-  const one = readerSingle,
-    stage = byId('readerStage');
+  const one = readerSingle;
   let base, front, back, side;
   if (one) {
     base = readerBase(target, null);
@@ -168,21 +135,15 @@ function beginReaderTurn(dir) {
     back = target + 1;
     side = 'left';
   }
-  const frontMarkup = readerPage(front, side, true),
-    backMarkup =
-      back == null
-        ? '<div class="reader-blank"></div>'
-        : readerPage(back, dir > 0 ? 'left' : 'right', true);
-  stage.innerHTML =
-    base +
-    '<div class="reader-turn-under"></div><div class="reader-sheet ' +
-    (dir > 0 ? 'forward' : 'backward') +
-    '" aria-hidden="true"><div class="turn-face turn-front">' +
-    frontMarkup +
-    '</div><div class="turn-face turn-back">' +
-    backMarkup +
-    '</div></div>';
-  stage.classList.add('turning');
+  readingPages.publish({
+    base,
+    turn: {
+      side,
+      dir,
+      front: leafSnapshot(journal(), front),
+      back: back == null ? undefined : leafSnapshot(journal(), back),
+    },
+  });
   readerTurn = {
     dir,
     target,
@@ -243,7 +204,7 @@ export function requestReaderTurn(dir) {
   if (beginReaderTurn(dir)) settleReaderTurn(true);
 }
 
-const readerStage = byId('readerStage');
+let readerStage;
 
 function finishReaderGesture(ev, cancel = false) {
   const g = readerGesture;
@@ -262,8 +223,13 @@ function finishReaderGesture(ev, cancel = false) {
   }
 }
 
-export function bindReader() {
-  readerStage.addEventListener('pointerdown', (ev) => {
+// Mesin gestur dan pembalikan kertas. React memasangnya sekali dan melepasnya saat unmount.
+export function bindReader(stage) {
+  readerStage = stage;
+  const abort = new AbortController();
+  const { signal } = abort;
+  const on = (name, run) => stage.addEventListener(name, run, { signal });
+  on('pointerdown', (ev) => {
     if (!session.readMode || readerTurn || !ev.isPrimary || ev.button !== 0) return;
     readerGesture = {
       id: ev.pointerId,
@@ -274,7 +240,7 @@ export function bindReader() {
     };
     readerStage.setPointerCapture(ev.pointerId);
   });
-  readerStage.addEventListener('pointermove', (ev) => {
+  on('pointermove', (ev) => {
     const g = readerGesture;
     if (!g || g.id !== ev.pointerId) return;
     const dx = ev.clientX - g.x,
@@ -298,17 +264,28 @@ export function bindReader() {
       );
     }
   });
-  readerStage.addEventListener('pointerup', (ev) => finishReaderGesture(ev));
-  readerStage.addEventListener('pointercancel', (ev) => finishReaderGesture(ev, true));
-  readerStage.addEventListener('lostpointercapture', (ev) => finishReaderGesture(ev, true));
-  readerMedia.addEventListener('change', scheduleGeometry);
-  window.addEventListener('resize', () => {
-    if (session.readMode && readerTurn) {
-      abortReaderTurn();
-      renderReader();
-    }
-    scheduleGeometry();
-  });
-  new ResizeObserver(scheduleGeometry).observe(byId('bookArea'));
-  new ResizeObserver(scheduleGeometry).observe(byId('readerStage').parentElement);
+  on('pointerup', (ev) => finishReaderGesture(ev));
+  on('pointercancel', (ev) => finishReaderGesture(ev, true));
+  on('lostpointercapture', (ev) => finishReaderGesture(ev, true));
+  readerMedia.addEventListener('change', scheduleGeometry, { signal });
+  window.addEventListener(
+    'resize',
+    () => {
+      if (session.readMode && readerTurn) {
+        abortReaderTurn();
+        renderReader();
+      }
+      scheduleGeometry();
+    },
+    { signal },
+  );
+  const observer = new ResizeObserver(scheduleGeometry);
+  observer.observe(byId('bookArea'));
+  observer.observe(stage.parentElement);
+  return () => {
+    abort.abort();
+    observer.disconnect();
+    cancelAnimationFrame(session.resizeFrame);
+    abortReaderTurn();
+  };
 }

@@ -12,7 +12,7 @@ Buka `preview.html` di Chrome, Edge, Firefox, atau Safari terbaru. CSS, JavaScri
 
 ## Mengembangkan aplikasi
 
-Gunakan Node.js 22 atau lebih baru, npm dan PostgreSQL 12+ (diuji dengan 17). Siapkan database khusus JEJAK dengan akun yang bisa membuat skema. Salin `.env.example` ke `.env` dan isi `DATABASE_URL` dengan URI koneksi PostgreSQL milik Anda. Buka terminal di folder yang memuat `package.json`.
+Gunakan Node.js 22.12+ atau 24+, npm dan PostgreSQL 12+ (diuji dengan 17). Siapkan database khusus JEJAK dengan akun yang bisa membuat skema. Salin `.env.example` ke `.env` dan isi `DATABASE_URL` dengan URI koneksi PostgreSQL milik Anda. Buka terminal di folder yang memuat `package.json`.
 
 ```sh
 npm ci
@@ -80,6 +80,11 @@ Linimasa memakai `GET` dan `PATCH /api/v1/journey` untuk tempat, kunjungan dan l
 | `npm run preview`                        | Menjalankan server lokal dengan penyimpanan IndexedDB.                                                        |
 | `npm run test:postgres`                  | Menguji migrasi dan pemulihan di PostgreSQL sementara dengan initdb dan pg_ctl.                               |
 | `npm run test:timeline`                  | Menguji Linimasa bumi dan peta jalan di Chrome, dengan SDK peta tiruan.                                       |
+| `npm run typecheck`                      | Memeriksa TypeScript dan TSX dalam mode strict.                                                               |
+| `npm run test:production`                | Memulai API dengan konfigurasi produksi dan PostgreSQL sementara.                                             |
+| `npm run test:components`                | Menjalankan Vitest dan React Testing Library.                                                                 |
+| `npm run test:e2e`                       | Menjalankan alur pengguna di Chrome melalui Playwright.                                                       |
+| `npm run vendor:check`                   | Membandingkan kode vendor dan lisensi dengan paket sumber terkunci.                                           |
 | `npm run vendor`                         | Membuat ulang pustaka browser di `src/vendor/` dari versi terkunci.                                           |
 | `npm run build`                          | Membuat ulang satu HTML mandiri dari source.                                                                  |
 | `npm run format`                         | Menyeragamkan format sumber dengan Prettier.                                                                  |
@@ -102,14 +107,16 @@ Migrasi skema tidak mengunggah data browser. Untuk memindahkan IndexedDB ke Post
 
 1. Di perangkat dan browser asal, buka **Cadangan → Unduh cadangan**.
 2. Buka JEJAK di alamat tujuan. Cadangkan dulu arsip yang sudah ada di sana.
-3. Pilih **Cadangan → Pulihkan cadangan**, lalu pilih JSON milik sendiri. Versi cadangan 2 dan 3 didukung.
+3. Pilih **Cadangan → Pulihkan cadangan**, lalu pilih JSON milik sendiri. Versi cadangan 2, 3 dan 4 didukung.
 4. Periksa ringkasan sebelum memilih **Ganti dengan cadangan**. Tindakan ini mengganti arsip tujuan. Pastikan status penyimpanan berhasil dan periksa ulang setelah memuat ulang tab.
 
 ## Struktur source
 
+Lihat [matriks migrasi React](docs/refactor-react.md) untuk batas komponen, kepemilikan data, hasil pengukuran dan cara kembali ke versi sebelumnya. Server HTTP menyusun HTML dengan Vite saat proses Node dimulai. Gunakan `npm ci --include=dev` pada mesin yang menjalankan server. HTML mandiri memakai esbuild dari komponen yang sama.
+
 | Lokasi                                       | Tanggung jawab                                                           |
 | -------------------------------------------- | ------------------------------------------------------------------------ |
-| `src/main.js`                                | Menghubungkan event dan memulai pemuatan arsip.                          |
+| `src/main.js`                                | Memasang UI React dan memulai pemuatan arsip.                            |
 | `src/model/`                                 | Data awal, state sesi, histori, validasi cadangan, dan tata letak foto.  |
 | `src/journal/`, `src/editor/`, `src/reader/` | Navigasi jurnal, manipulasi objek, dan tampilan baca.                    |
 | `src/albums/`, `src/photos/`                 | Hierarki album, sampul, unggahan, dan penempatan foto.                   |
@@ -119,7 +126,7 @@ Migrasi skema tidak mengunggah data browser. Untuk memindahkan IndexedDB ke Post
 | `src/server/account/`                        | Server Hapi, autentikasi, profil, kepemilikan dan pemeriksaan kesehatan. |
 | `src/database/`                              | Konfigurasi, koneksi dan migrasi Knex untuk kedua skema.                 |
 | `src/ui/`, `src/shared/`                     | Komponen antarmuka dan fungsi bersama.                                   |
-| `src/shell.html.in`, `src/views/`            | Templat halaman dan potongan tampilan.                                   |
+| `src/shell.html.in`, `src/views/`            | Shell HTML dan komponen React untuk setiap tampilan.                     |
 | `src/styles/`, `src/assets/`                 | CSS, font, pemberitahuan lisensi, dan foto contoh.                       |
 | `scripts/`, `tests/`                         | Build, konfigurasi lokal, pemantauan perubahan, dan tes otomatis.        |
 

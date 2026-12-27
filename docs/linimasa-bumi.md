@@ -7,7 +7,7 @@ Linimasa membuka bumi kecil yang dapat diputar. **Tampilkan kegiatan** memunculk
 | Berkas di `src/timeline/`                                               | Tanggung jawab                                                                                        |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `stage.js`                                                              | Masa hidup panggung, satu loop render, keadaan tampilan, mode bumi, kegiatan dan tur.                 |
-| `events.js`                                                             | Klik, papan ketik, geser playhead dan rentang waktu.                                                  |
+| `events.ts`                                                             | Klik, papan ketik, geser playhead dan rentang waktu.                                                  |
 | `geo.js`, `camera.js`, `gestures.js`                                    | Konvensi koordinat, proyeksi, jalur kamera dan input.                                                 |
 | `time.js`, `filter.js`, `cluster.js`                                    | Zona waktu, rentang, jumlah tempat dan kunjungan, pengelompokan pin.                                  |
 | `tour.js`                                                               | Segmen tur dan `evaluate(tur, detik)` yang murni, sehingga seek mundur selalu sama.                   |
@@ -17,12 +17,13 @@ Linimasa membuka bumi kecil yang dapat diputar. **Tampilkan kegiatan** memunculk
 | `globe/`                                                                | Renderer Three.js, shader daratan, laut, pohon, awan dan tingkat kualitas.                            |
 | `mercator.js`, `base-map.js`, `streets.js`, `land-rings.js`             | Bidang Web Mercator, latar bumi 2D dan pantai, serta jalan OpenStreetMap luring.                      |
 | `map-provider.js`, `online/`                                            | Titik sambung dan adapter Google Maps, hanya di build server.                                         |
-| `plan.js`, `pins.js`, `panel.js`                                        | Garis perjalanan, penunjuk, pin DOM dan isi panel.                                                    |
-| `visit-editor.js`, `record-dialog.js`, `import-dialog.js`               | Dialog kunjungan, rekaman dan impor. Tidak ada yang tersimpan sebelum disetujui.                      |
+| `plan.js`, `pins.js`, `panel.js`                                        | Garis perjalanan, penunjuk, pin DOM dan zona waktu.                                                   |
+| `visit-editor.ts`, `record-dialog.ts`, `import-dialog.ts`               | Dialog kunjungan, rekaman dan impor. Tidak ada yang tersimpan sebelum disetujui.                      |
+| `views.ts` dan berkas `.tsx`                                            | Snapshot tampilan serta komponen React untuk bilah, panel, kartu dan dialog.                          |
 | `google.js`, `photo-metadata.js`, `record.js`, `stays.js`               | Pembaca data tanpa UI, dapat diuji di Node.                                                           |
 | `commands.js`, `places.js`, dan [`journey.js`](../src/model/journey.js) | Perubahan arsip yang murni, saran tempat serta validasi yang sama untuk browser dan server.           |
 
-`stage.js` dipanggil oleh `render.js`, jadi tidak boleh mengimpor `history.js`. Kamera, filter, cluster, posisi pemutar dan perjalanan contoh tidak masuk arsip atau cadangan.
+`stage.js` dipanggil oleh `render.ts`, jadi tidak boleh mengimpor `history.ts`. Kamera, filter, cluster, posisi pemutar dan perjalanan contoh tidak masuk arsip atau cadangan.
 
 ## Garis dan foto selama tur
 
@@ -63,7 +64,7 @@ python3 -I scripts/geo/prepare.py FOLDER_SUMBER src/assets/earth
 
 ## Pustaka vendor
 
-`three` 0.188.0 dan `exifr` 7.1.3 (keduanya MIT) dikunci di `package-lock.json`. Entry browser tetap tidak boleh mengimpor paket npm. `npm run vendor` membundel berkas yang disebut satu per satu di `scripts/vendor.js` ke `src/vendor/`, bersama lisensinya. Berkas lain, traversal, `.env` dan symlink ditolak. `npm run vendor:check` dan tes hanya membandingkan hasil, tidak memperbaruinya. Untuk memperbarui versi, ubah versi di `package.json` dan `scripts/vendor.js`, jalankan `npm install`, lalu `npm run vendor`.
+`three` 0.188.0 dan `exifr` 7.1.3 (keduanya MIT) dikunci di `package-lock.json`. Kedua pustaka ini tidak diimpor langsung dari npm oleh entry browser. `npm run vendor` membundel berkas yang disebut satu per satu di `scripts/vendor.js` ke `src/vendor/`, bersama lisensinya. Berkas lain, traversal, `.env` dan symlink ditolak. `npm run vendor:check` dan tes hanya membandingkan hasil, tidak memperbaruinya. Untuk memperbarui versi, ubah versi di `package.json` dan `scripts/vendor.js`, jalankan `npm install`, lalu `npm run vendor`.
 
 Build menghapus spasi JavaScript dan CSS agar `preview.html` tetap di bawah batas 26 MB.
 

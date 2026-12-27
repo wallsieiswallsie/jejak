@@ -1,8 +1,11 @@
 const { resolve } = require('node:path');
 
-const { error } = require('dotenv').config({ path: resolve(__dirname, '../.env'), quiet: true });
-if (error && error.code !== 'ENOENT') {
-  throw new Error('Tidak dapat membaca .env.');
+// A process with explicit configuration can opt out of loading a developer's .env.
+if (process.env.JEJAK_NO_DOTENV !== '1') {
+  const { error } = require('dotenv').config({ path: resolve(__dirname, '../.env'), quiet: true });
+  if (error && error.code !== 'ENOENT') {
+    throw new Error('Tidak dapat membaca .env.');
+  }
 }
 
 exports.readPort = function readPort(name = 'JEJAK_PORT', fallback = 4173) {

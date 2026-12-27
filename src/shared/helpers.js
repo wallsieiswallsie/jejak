@@ -3,20 +3,8 @@ export const byId = (id) => document.getElementById(id),
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
+/** @template T @param {T} o @returns {T} */
 export const clone = (o) => JSON.parse(JSON.stringify(o));
-
-export const escapeHtml = (s) =>
-  String(s ?? '').replace(
-    /[&<>"']/g,
-    (c) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[c],
-  );
 
 export const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 

@@ -1,6 +1,9 @@
 import { clone, uid } from '../shared/helpers.js';
 
 // A group belongs to a single spread. Keep links to media but give copies new identities.
+/** @typedef {import('./archive.ts').Item} Item */
+
+/** @param {Item[]} items @returns {Item[]} */
 export function copyItems(items, nextId = uid) {
   const groups = new Map();
   return clone(items).map((item) => {
@@ -13,6 +16,7 @@ export function copyItems(items, nextId = uid) {
   });
 }
 
+/** @returns {Item} */
 export const textItem = (
   page,
   x,
@@ -37,6 +41,7 @@ export const textItem = (
   rot,
 });
 
+/** @returns {Item} */
 export const photoItem = (page, x, y, w, photo, caption = '', rot = 0, frame = 'polaroid') => ({
   id: uid(),
   type: 'photo',
@@ -50,6 +55,7 @@ export const photoItem = (page, x, y, w, photo, caption = '', rot = 0, frame = '
   frame,
 });
 
+/** @returns {Item} */
 export const tapeItem = (page, x, y, w, color = '#ccb98e', rot = 0) => ({
   id: uid(),
   type: 'tape',
@@ -61,6 +67,7 @@ export const tapeItem = (page, x, y, w, color = '#ccb98e', rot = 0) => ({
   rot,
 });
 
+/** @returns {Item} */
 export const customStickerItem = (page, stickerId) => ({
   id: uid(),
   type: 'customSticker',
@@ -73,6 +80,7 @@ export const customStickerItem = (page, stickerId) => ({
   opacity: 100,
 });
 
+/** @returns {Item} */
 export const labelItem = (page, x, y, w, text, color = '#6d8262', rot = 0) => ({
   id: uid(),
   type: 'label',
@@ -85,6 +93,7 @@ export const labelItem = (page, x, y, w, text, color = '#6d8262', rot = 0) => ({
   rot,
 });
 
+/** @returns {import('./archive.ts').Spread} */
 export function newSpread(title = 'Halaman baru') {
   return {
     id: uid(),

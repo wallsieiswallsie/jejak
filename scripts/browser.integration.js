@@ -7,7 +7,8 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import sharp from 'sharp';
-import { compile, output } from './compile.js';
+import { output } from './compile.js';
+import { compileWeb } from './web.js';
 import { temporaryDatabase } from './temporary-postgres.js';
 import { createServer } from '../src/server/account/server.js';
 import { importBackup } from '../src/model/backup.js';
@@ -248,7 +249,7 @@ test('Chrome — akun, arsip lokal dan pratinjau', async (t) => {
     get: async (key) => files.get(key),
     remove: async (key) => files.delete(key),
   };
-  const api = createServer({ db, storage, html: compile({ account: true }), origin: '' });
+  const api = createServer({ db, storage, html: await compileWeb({ account: true }), origin: '' });
   try {
     await db.migrate.latest();
     await api.start();
@@ -375,7 +376,12 @@ test('Chrome — akun, arsip lokal dan pratinjau', async (t) => {
     await saved(page);
     await page.reload();
     await saved(page);
-    assert.match(await page.locator('#book .item-text').getAttribute('style'), /--x:11%/);
+    assert.equal(
+      await page
+        .locator('#book .item-text')
+        .evaluate((el) => el.style.getPropertyValue('--x').trim()),
+      '11%',
+    );
     assert.ok(writes.every((w) => !w.path.includes('/media/') && !w.body?.includes('data:image/')));
     await context.setOffline(true);
     await rename(page, 'Perubahan offline');

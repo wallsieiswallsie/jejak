@@ -4,16 +4,16 @@ Dokumen ini mendeskripsikan bentuk data yang digunakan saat ini. Ini bukan kontr
 
 ## Penyimpanan aktif
 
-| Komponen                   | Nilai saat ini                                                     |
-| -------------------------- | ------------------------------------------------------------------ |
-| Server lokal (`dev`)       | PostgreSQL dengan skema `jejak`, satu arsip per database.          |
-| HTML mandiri dan `preview` | IndexedDB `jejak-life-archive-v1`, versi `1`.                      |
-| Object store dan key       | `archive` dengan key `current`.                                    |
-| Isi key                    | Objek `session.state` secara utuh.                                 |
-| Cadangan unduhan           | JSON `{ "version": 3, "state": ... }`.                             |
-| Pemulihan yang diterima    | Versi cadangan `2` dan `3`, jika `state` lolos `validateBackup()`. |
+| Komponen                   | Nilai saat ini                                                          |
+| -------------------------- | ----------------------------------------------------------------------- |
+| Server lokal (`dev`)       | PostgreSQL dengan skema `jejak`, satu arsip per database.               |
+| HTML mandiri dan `preview` | IndexedDB `jejak-life-archive-v1`, versi `1`.                           |
+| Object store dan key       | `archive` dengan key `current`.                                         |
+| Isi key                    | Objek `session.state` secara utuh.                                      |
+| Cadangan unduhan           | JSON `{ "version": 4, "state": ... }`.                                  |
+| Pemulihan yang diterima    | Versi cadangan `2`, `3` dan `4`, jika `state` lolos `validateBackup()`. |
 
-Mode akun membaca data relasional melalui Hapi. Selama berjalan, state memuat referensi `jejak-media:<uuid>`, bukan gambar. Ekspor portabel versi 4 mengambil setiap gambar asli dari tempatnya dan menulisnya sebagai data URL, sehingga berkas cadangan tetap berdiri sendiri. Bila ada gambar yang tidak dapat dibaca, berkas ditandai tidak lengkap beserta daftarnya. ID sesi, revisi dan peta aset berada di luar state. Penggantian arsip melalui JSON tersedia pada dua mode lokal. [Migrasi akun](migrasi-akun.md) menerima salinan dari IndexedDB atau JSON versi 2 dan 3 dengan konfirmasi pada akun kosong.
+Mode akun membaca data relasional melalui Hapi. Selama berjalan, state memuat referensi `jejak-media:<uuid>`, bukan gambar. Ekspor portabel versi 4 mengambil setiap gambar asli dari tempatnya dan menulisnya sebagai data URL, sehingga berkas cadangan tetap berdiri sendiri. Bila ada gambar yang tidak dapat dibaca, berkas ditandai tidak lengkap beserta daftarnya. ID sesi, revisi dan peta aset berada di luar state. Penggantian arsip melalui JSON tersedia pada dua mode lokal. [Migrasi akun](migrasi-akun.md) menerima salinan dari IndexedDB atau JSON versi 2, 3 dan 4 dengan konfirmasi pada akun kosong.
 
 ## Skema PostgreSQL
 
@@ -46,7 +46,7 @@ Cadangan hanya memuat `session.state`. Pilihan objek, mode baca, posisi dialog, 
 ## Prosedur perubahan skema yang diusulkan
 
 1. Jelaskan field baru, nilai bawaan untuk data lama, dan dampak pada semua referensi di dokumen ini sebelum mengubah kode.
-2. Pertahankan pembacaan cadangan versi 2 dan 3, atau catat keputusan penghentian dukungan secara eksplisit. Bila format ekspor berubah, naikkan versi berkas dan sediakan migrasi saat pemulihan.
+2. Pertahankan pembacaan cadangan versi 2, 3 dan 4, atau catat keputusan penghentian dukungan secara eksplisit. Bila format ekspor berubah, naikkan versi berkas dan sediakan migrasi saat pemulihan.
 3. Bila struktur IndexedDB berubah, naikkan versi database dan migrasikan data di `onupgradeneeded`; jangan menimpa key `current` sebelum data lama dapat dibaca serta diuji.
 4. Tambahkan fixture sintetis untuk versi lama dan versi baru. Uji impor, pemulihan, simpan, muat ulang, lalu ekspor kembali. Periksa jumlah entitas, referensi, sampul, foto, dan stiker.
 5. Uji juga berkas rusak, referensi hilang, album bersiklus, dan keadaan storage penuh/gagal. Arsip aktif harus tetap utuh ketika berkas pemulihan ditolak.
@@ -56,7 +56,7 @@ Fixture pengujian harus berupa data buatan; jangan simpan cadangan pribadi di re
 
 ## Tempat, kunjungan dan lintasan (versi 4)
 
-Arsip menambah tiga koleksi yang divalidasi oleh `src/model/journey.js`. Cadangan versi 2 dan 3 tetap dapat dipulihkan dan menghasilkan koleksi kosong. Versi 4 ditolak oleh aplikasi lama.
+Arsip menambah tiga koleksi yang divalidasi oleh `src/model/journey.js`. Cadangan versi 2, 3 dan 4 tetap dapat dipulihkan dan menghasilkan koleksi kosong. Versi 4 ditolak oleh aplikasi lama.
 
 | Koleksi  | Isi                                                                                                                         |
 | -------- | --------------------------------------------------------------------------------------------------------------------------- |

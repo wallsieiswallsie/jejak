@@ -1,0 +1,37 @@
+name: JEJAK
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --include=dev
+      - name: Locate PostgreSQL binaries and Chrome
+        run: |
+          echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+          echo "JEJAK_TEST_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - run: npm run vendor:check
+      - run: npm run typecheck
+      - run: npm run test:components
+      - run: npm run check
+      - run: npm run build
+      - run: git diff --exit-code -- preview.html
+      - run: npm run test:e2e
+      - run: npm run test:api
+      - run: npm run test:production
+      - run: npm run test:browser
+      - run: npm run test:storage
+      - run: npm run test:library
+      - run: npm run test:acceptance
+      - run: npm run test:timeline
+      - run: npm run test:db
+      - run: npm run test:postgres

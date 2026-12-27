@@ -10,7 +10,7 @@ const emptyJourney = { revision: 0, places: [], visits: [], tracks: [] };
 test('Build akun hanya menyertakan UI dan API browser', () => {
   const html = compile({ account: true });
   assert.match(html, /data-storage="account"/);
-  assert.match(html, /id="accountGate"/);
+  assert.match(html, /id:["']accountGate["']/);
   assert.match(html, /\/api\/v1\//);
   assert.doesNotMatch(
     html,

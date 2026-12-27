@@ -326,6 +326,7 @@
   padding: 20px 14px;
 }
 .tabs {
+  flex: none;
   gap: 0;
   margin-bottom: 14px;
   overflow-x: auto;
