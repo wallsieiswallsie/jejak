@@ -1,3 +1,4 @@
+import { linkCopies } from './editorial.js';
 import { clone, uid } from '../shared/helpers.js';
 
 // A group belongs to a single spread. Keep links to media but give copies new identities.
@@ -6,14 +7,18 @@ import { clone, uid } from '../shared/helpers.js';
 /** @param {Item[]} items @returns {Item[]} */
 export function copyItems(items, nextId = uid) {
   const groups = new Map();
-  return clone(items).map((item) => {
-    item.id = nextId();
+  const ids = new Map();
+  const copies = clone(items).map((item) => {
+    const id = nextId();
+    ids.set(item.id, id);
+    item.id = id;
     if (item.group) {
       if (!groups.has(item.group)) groups.set(item.group, nextId());
       item.group = groups.get(item.group);
     }
     return item;
   });
+  return linkCopies(copies, ids);
 }
 
 /** @returns {Item} */

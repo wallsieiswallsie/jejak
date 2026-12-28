@@ -1,3 +1,4 @@
+import { validArt, validLinks } from '../../../model/editorial.js';
 import Boom from '@hapi/boom';
 import { fontFamilies } from '../../../fonts/catalog.js';
 import { fields, idParams, revisionInput, validId, validName } from '../collection-validation.js';
@@ -13,7 +14,13 @@ const paper = oneOf('plain', 'lined', 'grid', 'dot');
 const text = (value) => typeof value === 'string' && value.isWellFormed() && !value.includes('\0');
 const percent = range(0, 100);
 
-const common = { color, opacity: percent, group: validId };
+const common = {
+  scope: oneOf('page', 'spread'),
+  art: validArt,
+  color,
+  opacity: percent,
+  group: validId,
+};
 const typography = {
   font: (value) => typeof value === 'string' && Object.hasOwn(fontFamilies, value),
   size: range(2, 30),
@@ -99,6 +106,7 @@ export function validateItems(items) {
     if (ids.has(item.id)) throw Boom.badRequest();
     ids.add(item.id);
   }
+  if (!validLinks(items)) throw Boom.badRequest();
 }
 
 export function spreadParams(params) {

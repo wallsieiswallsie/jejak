@@ -1,3 +1,4 @@
+import { fill } from '../editor/templates.ts';
 import { closeDialog, showDialog } from '../app/dialogs.ts';
 import { signal } from '../app/signal.ts';
 import { leafSnapshot } from '../editor/markup.ts';
@@ -53,14 +54,15 @@ export function addPhoto(id: ID) {
   if (replacement) {
     const dest = resolveDestination(replacement);
     const existing = dest?.j.spreads[dest.i].items.find(
-      (x) => x.id === replacement.itemId && !x.locked && x.type === 'photo',
+      (x) => x.id === replacement.itemId && !x.locked && (x.type === 'photo' || x.type === 'shape'),
     );
-    if (!dest || existing?.type !== 'photo') {
+    if (!dest || !existing) {
       notify('Foto tujuan sudah tidak tersedia.');
       return;
     }
     change(() => {
-      existing.photo = id;
+      const items = dest.j.spreads[dest.i].items;
+      items[items.indexOf(existing)] = fill(existing, id);
       selectDestination(dest.j, dest.leaf);
       selectOnly(existing);
     });

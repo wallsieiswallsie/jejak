@@ -1,3 +1,4 @@
+import { fill } from '../editor/templates.ts';
 import { folderOptions } from '../albums/queries.ts';
 import { closeDialog, showDialog } from '../app/dialogs.ts';
 import { signal } from '../app/signal.ts';
@@ -225,15 +226,16 @@ function finishImport(incoming: Photo[], failed: number, intent: UploadIntent) {
   const dest = resolveDestination(intent);
   if (intent.kind === 'replace') {
     const it = dest?.j.spreads[dest.i].items.find(
-      (x) => x.id === intent.itemId && x.type === 'photo' && !x.locked,
+      (x) => x.id === intent.itemId && (x.type === 'photo' || x.type === 'shape') && !x.locked,
     );
-    if (!dest || it?.type !== 'photo') {
+    if (!dest || !it) {
       notify('Foto tujuan tidak tersedia.');
       return;
     }
     change(() => {
       session.state.photos.push(incoming[0]);
-      it.photo = incoming[0].id;
+      const items = dest.j.spreads[dest.i].items;
+      items[items.indexOf(it)] = fill(it, incoming[0].id);
       selectDestination(dest.j, dest.leaf);
       selectOnly(it);
     });

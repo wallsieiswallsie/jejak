@@ -18,7 +18,11 @@ function measureBook() {
     0,
     area.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 12,
   );
-  return { width, height, one: innerWidth <= 680 || fitPage(width, height, 2) < 300 };
+  return {
+    width,
+    height,
+    one: !session.fullSpread && (innerWidth <= 680 || fitPage(width, height, 2) < 300),
+  };
 }
 
 function setLayout(next: ReturnType<typeof bookLayout.read>) {
@@ -58,13 +62,13 @@ export function updatePageIndicator() {
 }
 
 let revision = 0;
-export function renderBook() {
+export function renderBook(draft?: import('../model/archive.ts').Item) {
   const j = journal();
   if (session.coverMode) bookView.publish({ cover: j.name });
   else {
     const first = session.state.spread * 2;
     bookView.publish({
-      pages: [leafSnapshot(j, first), leafSnapshot(j, first + 1)],
+      pages: [leafSnapshot(j, first, true, draft), leafSnapshot(j, first + 1, true, draft)],
       active: session.pageTarget,
       reading: session.readMode,
       selected: new Set(getSelected().map((it) => it.id)),

@@ -216,21 +216,19 @@ export function Fields({ it, demo }: { it: Item; demo: boolean }) {
             field="photoRatio"
             current={String(it.photoRatio || 1.35)}
           />
-          {!demo && (
-            <>
-              {range('Zoom foto', 'photoZoom', it.photoZoom ?? 100, 100, 250, 5, '%')}
-              {range('Crop horizontal', 'cropX', it.cropX ?? 50, 0, 100, 1, '%')}
-              {range('Crop vertikal', 'cropY', it.cropY ?? 50, 0, 100, 1, '%')}
-              <Choices
-                values={[
-                  ['cover', 'Isi frame'],
-                  ['contain', 'Muat utuh'],
-                ]}
-                field="fit"
-                current={it.fit || 'cover'}
-              />
-            </>
-          )}
+          <>
+            {range('Zoom foto', 'photoZoom', it.photoZoom ?? 100, 100, 250, 5, '%')}
+            {range('Crop horizontal', 'cropX', it.cropX ?? 50, 0, 100, 1, '%')}
+            {range('Crop vertikal', 'cropY', it.cropY ?? 50, 0, 100, 1, '%')}
+            <Choices
+              values={[
+                ['cover', 'Isi frame'],
+                ['contain', 'Muat utuh'],
+              ]}
+              field="fit"
+              current={it.fit || 'cover'}
+            />
+          </>
           <Actions
             values={[
               ['flipX', 'Balik H'],
@@ -282,9 +280,10 @@ export function Fields({ it, demo }: { it: Item; demo: boolean }) {
           values={[
             ['0', 'Halaman kiri'],
             ['1', 'Halaman kanan'],
+            ['spread', 'Dua halaman'],
           ]}
           field="itemPage"
-          current={String(it.page)}
+          current={it.scope === 'spread' ? 'spread' : String(it.page)}
         />
         {range('Transparansi', 'opacity', it.opacity ?? 100, 0, 100, 1, '%')}
       </Section>

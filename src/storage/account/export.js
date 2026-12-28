@@ -1,3 +1,4 @@
+import { backupVersion } from '../../model/backup.js';
 import { mediaId } from '../../shared/media.js';
 
 const parallel = 3;
@@ -90,7 +91,11 @@ export async function exportArchive(source, read, options = {}) {
   const parts = [];
   const place = (value) => mark + (parts.push(new Blob([value])) - 1) + ';';
   const { state, missing, bytes } = await collect(source, read, place, options);
-  const backup = { version: 4, ...(missing.length && { incomplete: missing }), state };
+  const backup = {
+    version: backupVersion(state),
+    ...(missing.length && { incomplete: missing }),
+    state,
+  };
   const pieces = JSON.stringify(backup, null, 2).split(new RegExp(mark + '(\\d+);'));
   const blob = new Blob(
     pieces.map((piece, i) => (i % 2 ? parts[Number(piece)] : piece)),

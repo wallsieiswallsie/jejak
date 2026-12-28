@@ -6,6 +6,10 @@ Rancangan PRD, alur pengguna, arsitektur, model data, pengujian, dan rencana ril
 
 Knex mengelola skema arsip lokal `jejak` dan fondasi relasional multi-pengguna `life_archive` dalam satu riwayat. Server lokal membaca skema `jejak`. Mode akun membaca `life_archive`. Tidak ada penyalinan data antarskema. Untuk database yang sudah terisi, cadangkan dahulu dan ikuti [panduan adopsi arsip](docs/database.md#adopsi-arsip-lokal).
 
+## Studio editorial
+
+Buka [petunjuk Studio dan lima desain](docs/studio-editorial.md) untuk mencoba Kolase, mask, teks dan diagram perjalanan. Cadangan editorial memakai v5 dan memerlukan aplikasi yang mendukung versi ini.
+
 ## Membuka prototipe
 
 Buka `preview.html` di Chrome, Edge, Firefox, atau Safari terbaru. CSS, JavaScript, font, dan gambar contoh sudah tertanam dalam satu file. Tidak perlu instalasi atau internet untuk membuka prototipe. Untuk penyimpanan yang konsisten, gunakan server lokal di bawah ini dengan alamat dan port yang sama setiap kali membuka aplikasi.
@@ -39,7 +43,7 @@ Tanpa pengaturan tambahan, foto akun disimpan di direktori privat server seperti
 
 ### Migrasi sukarela ke akun kosong
 
-Jalankan `npm run migrate` lalu `npm run api`. Di layar **Jurnal pertama**, pilih **Salin arsip lama ke akun**. JEJAK membaca IndexedDB hanya di profil browser, protokol, host dan port yang sama. Jika arsip berada di alamat lain atau file mandiri, unduh cadangan dari aplikasi asal lalu pilih JSON versi 2, 3 atau 4.
+Jalankan `npm run migrate` lalu `npm run api`. Di layar **Jurnal pertama**, pilih **Salin arsip lama ke akun**. JEJAK membaca IndexedDB hanya di profil browser, protokol, host dan port yang sama. Jika arsip berada di alamat lain atau file mandiri, unduh cadangan dari aplikasi asal lalu pilih JSON versi 2, 3, 4 atau 5.
 
 Periksa akun tujuan dan ringkasan, unduh cadangan sumber bila perlu, lalu pilih **Konfirmasi dan salin ke akun**. Tunggu hasil pemeriksaan dan buka arsip. Batas kiriman 64 MiB, gambar 10 MiB dan desain spread 1 MiB. Bila respons hilang, coba lagi dengan sumber yang sama. Data asal tetap utuh. Akun yang sudah berisi arsip atau media tidak bisa digabung atau ditimpa. Lihat [prosedur dan pemulihan](docs/migrasi-akun.md).
 
@@ -107,7 +111,7 @@ Migrasi skema tidak mengunggah data browser. Untuk memindahkan IndexedDB ke Post
 
 1. Di perangkat dan browser asal, buka **Cadangan → Unduh cadangan**.
 2. Buka JEJAK di alamat tujuan. Cadangkan dulu arsip yang sudah ada di sana.
-3. Pilih **Cadangan → Pulihkan cadangan**, lalu pilih JSON milik sendiri. Versi cadangan 2, 3 dan 4 didukung.
+3. Pilih **Cadangan → Pulihkan cadangan**, lalu pilih JSON milik sendiri. Versi cadangan 2 sampai 5 didukung.
 4. Periksa ringkasan sebelum memilih **Ganti dengan cadangan**. Tindakan ini mengganti arsip tujuan. Pastikan status penyimpanan berhasil dan periksa ulang setelah memuat ulang tab.
 
 ## Struktur source

@@ -54,6 +54,10 @@ Cadangan hanya memuat `session.state`. Pilihan objek, mode baca, posisi dialog, 
 
 Fixture pengujian harus berupa data buatan; jangan simpan cadangan pribadi di repositori atau paket distribusi.
 
+## Studio editorial (versi 5)
+
+Lihat [kontrak editor](studio-editorial.md#kontrak-data-dan-api). Pembaca menerima versi 2–5. Bila objek menyertakan scope atau art, ekspor memakai v5. Arsip tanpa keduanya tetap diekspor sebagai v4.
+
 ## Tempat, kunjungan dan lintasan (versi 4)
 
 Arsip menambah tiga koleksi yang divalidasi oleh `src/model/journey.js`. Cadangan versi 2, 3 dan 4 tetap dapat dipulihkan dan menghasilkan koleksi kosong. Versi 4 ditolak oleh aplikasi lama.

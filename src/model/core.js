@@ -1,3 +1,4 @@
+import { project, onLeaf, validArt, validLinks } from './editorial.js';
 import { copyJourney, validJourney } from './journey.js';
 import { mediaId } from '../shared/media.js';
 
@@ -134,9 +135,12 @@ export function validateBackup(s, { references = false } = {}) {
       j.spreads.every(
         (sp) =>
           ids(sp.items) &&
+          validLinks(sp.items) &&
           sp.items.every(
             (it) =>
               [0, 1].includes(it.page) &&
+              [undefined, 'page', 'spread'].includes(it.scope) &&
+              (it.art === undefined || validArt(it.art)) &&
               ['text', 'photo', 'label', 'tape', 'sticker', 'customSticker', 'shape'].includes(
                 it.type,
               ) &&
@@ -154,9 +158,9 @@ function planPhotos(j, leaf, n, fresh = false) {
     slots = [],
     additional = [];
   if (n === 1 && !fresh && leaf < total) {
-    const items = j.spreads[Math.floor(leaf / 2)].items.filter(
-      (it) => it.page === leaf % 2 && !it.hidden,
-    );
+    const items = j.spreads[Math.floor(leaf / 2)].items
+      .filter((it) => onLeaf(it, leaf % 2) && !it.hidden)
+      .map((it) => project(it, leaf % 2));
     if (!items.length)
       return {
         slots: [
@@ -242,7 +246,7 @@ function planPhotos(j, leaf, n, fresh = false) {
   if (
     !fresh &&
     leaf < total &&
-    !j.spreads[Math.floor(leaf / 2)].items.some((it) => it.page === leaf % 2)
+    !j.spreads[Math.floor(leaf / 2)].items.some((it) => onLeaf(it, leaf % 2))
   )
     additional.push(leaf);
   if (!fresh && leaf >= total) next = Math.max(total, leaf);

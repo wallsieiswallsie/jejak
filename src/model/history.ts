@@ -1,3 +1,4 @@
+import { attach } from '../editor/geometry.ts';
 import { setSelection } from '../editor/selection.ts';
 import { resetArchiveSelection } from '../photos/archive.ts';
 import { save } from '../storage/archive.js';
@@ -23,6 +24,9 @@ export function change(fn: () => unknown, { refresh = true, remember = true } = 
   if (remember) checkpoint();
   trackRemovals(() => {
     fn();
+    for (const j of session.state.journals)
+      for (const s of j.spreads)
+        if (s.items.some((x) => x.art?.target || x.art?.next)) attach(s.items);
     dropMissingLinks(session.state);
   });
   void save();

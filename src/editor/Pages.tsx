@@ -1,3 +1,6 @@
+import { contour } from './geometry.ts';
+import { dropPhoto } from './studio.ts';
+import { ArtContent, surface } from './Art.tsx';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import type { Item, Layer, Leaf } from '../model/archive.ts';
 import { fontFamilies } from '../fonts/catalog.js';
@@ -13,9 +16,10 @@ import { bookLayout, bookView, type Editing } from './views.ts';
 function elementStyle(it: Item, index: number): CSSProperties {
   const photo = it.type === 'photo' ? it : undefined;
   return {
-    '--x': round(it.x) + '%',
+    '--x': it.x + '%',
     '--y': round(it.y) + '%',
-    '--w': round(it.w) + '%',
+    '--w': it.w + '%',
+    height: it.h ? it.h + '%' : undefined,
     '--rot': (it.rot || 0) + 'deg',
     '--color': it.color || '#514b40',
     '--font': it.size || 7,
@@ -37,10 +41,75 @@ function elementStyle(it: Item, index: number): CSSProperties {
     textDecoration: it.underline ? 'underline' : 'none',
     letterSpacing: (it.spacing ?? 0) * 0.01 + 'em',
     lineHeight: it.lineHeight || 1.18,
-    zIndex: index + 10,
+    zIndex: it.art?.wrap === 'behind' ? 6 : it.art?.wrap === 'front' ? 19000 : index + 10,
+    mixBlendMode: it.art?.blend,
+    clipPath:
+      it.type === 'photo' &&
+      it.art?.points &&
+      !it.art.invert &&
+      !it.art.second &&
+      !it.art.glyph &&
+      !it.art.feather &&
+      !it.art.expand &&
+      !it.art.strokes &&
+      !it.art.shadow &&
+      !it.art.outline &&
+      it.frame === 'bare'
+        ? 'polygon(evenodd,' +
+          contour(it.art)
+            .map(([x, y]) => x + '% ' + y + '%')
+            .join(',') +
+          ')'
+        : undefined,
+    filter:
+      [
+        it.art?.relief === 'emboss'
+          ? 'drop-shadow(-.17cqw -.17cqw .1cqw #fff) drop-shadow(.25cqw .25cqw .14cqw #39261799)'
+          : it.art?.relief === 'deboss'
+            ? 'drop-shadow(-.24cqw -.24cqw .1cqw #39261799) drop-shadow(.17cqw .17cqw .14cqw #fff)'
+            : '',
+        it.art?.shadow
+          ? 'drop-shadow(' +
+            it.art.shadow / 10 +
+            'cqw ' +
+            Math.abs(it.art.shadow / 10) +
+            'cqw 1cqw #231b1859)'
+          : '',
+        it.type === 'photo' && it.art?.outline
+          ? [
+              [-1, 0],
+              [1, 0],
+              [0, -1],
+              [0, 1],
+            ]
+              .map(
+                ([x, y]) =>
+                  'drop-shadow(' +
+                  (x * it.art!.outline!) / 10 +
+                  'cqw ' +
+                  (y * it.art!.outline!) / 10 +
+                  'cqw 0 ' +
+                  (it.art?.edge || '#fff') +
+                  ')',
+              )
+              .join(' ')
+          : '',
+      ]
+        .join(' ')
+        .trim() || undefined,
   } as CSSProperties;
 }
-function PageItem({ layer, edit, thumb }: { layer: Layer; edit?: Editing; thumb: boolean }) {
+function PageItem({
+  layer,
+  edit,
+  thumb,
+  side,
+}: {
+  side: number;
+  layer: Layer;
+  edit?: Editing;
+  thumb: boolean;
+}) {
   const { item: it, photo, sticker, index, label } = layer;
   const variant =
     it.type === 'photo' && ['bare', 'circle', 'film'].includes(it.frame ?? '')
@@ -49,6 +118,18 @@ function PageItem({ layer, edit, thumb }: { layer: Layer; edit?: Editing; thumb:
         ? it.shape
         : '';
   const selected = edit?.selected.has(it.id);
+  const art =
+    it.art ||
+    (it.type === 'photo' && (it.photoZoom || it.cropX != null || it.cropY != null || it.fit)
+      ? {}
+      : undefined);
+  const chrome =
+    it.scope !== 'spread' ||
+    (it.x < 100 &&
+      it.x + it.w > 0 &&
+      ((it.x >= 0 && it.x + it.w <= 100) ||
+        edit?.active === side ||
+        (it.x > 0 && it.x + it.w > 100 && edit?.active === undefined)));
   const classes = [
     'item',
     'item-' + it.type,
@@ -62,19 +143,51 @@ function PageItem({ layer, edit, thumb }: { layer: Layer; edit?: Editing; thumb:
   return (
     <div
       className={classes}
-      style={elementStyle(it, index)}
+      onDragOver={
+        edit
+          ? (e) => {
+              if (
+                e.dataTransfer.types.includes('application/jejak-photo') &&
+                ['photo', 'shape'].includes(it.type) &&
+                !it.locked
+              ) {
+                e.preventDefault();
+                e.currentTarget.classList.add('drop-here');
+              }
+            }
+          : undefined
+      }
+      onDragLeave={(e) => e.currentTarget.classList.remove('drop-here')}
+      onDrop={
+        edit
+          ? (e) => {
+              e.preventDefault();
+              e.currentTarget.classList.remove('drop-here');
+              dropPhoto(e.dataTransfer.getData('application/jejak-photo'), it.id);
+            }
+          : undefined
+      }
+      style={{ ...elementStyle(it, index), ...(selected ? { clipPath: undefined } : {}) }}
       {...(edit
         ? {
             'data-item': it.id,
             role: 'button',
-            tabIndex: edit.reading ? -1 : 0,
+            tabIndex: edit.reading || !chrome ? -1 : 0,
             'aria-label': label,
           }
         : {})}
     >
-      <div className="element-content">
-        {'text' in it && it.text}
-        {it.type === 'photo' && (
+      <div className="element-content" style={it.art ? surface(it) : undefined}>
+        {art ? (
+          <ArtContent
+            layer={it.art ? layer : { ...layer, original: { ...layer.original!, art } }}
+            thumb={thumb}
+            edit={!!edit}
+          />
+        ) : (
+          'text' in it && it.text
+        )}
+        {!art && it.type === 'photo' && (
           <>
             <PhotoArt photo={photo} thumb={thumb} />
             <div className="photo-caption">{it.caption}</div>
@@ -86,7 +199,7 @@ function PageItem({ layer, edit, thumb }: { layer: Layer; edit?: Editing; thumb:
         <div
           className="selection-chrome"
           aria-hidden="true"
-          style={{ display: selected && !it.locked && !edit.reading ? 'block' : 'none' }}
+          style={{ display: chrome && selected && !it.locked && !edit.reading ? 'block' : 'none' }}
         >
           {['nw', 'ne', 'sw', 'se', 'rotate'].map((h) => (
             <span key={h} className={'handle ' + h} data-handle={h}>
@@ -133,10 +246,11 @@ export function Page({
       aria-hidden={mini || undefined}
     >
       {leaf.items.map((layer) => (
-        <PageItem key={layer.item.id} layer={layer} edit={edit} thumb={mini} />
+        <PageItem key={layer.item.id} side={leaf.side} layer={layer} edit={edit} thumb={mini} />
       ))}
       {edit && (
         <>
+          {session.guides && !edit.reading && <div className="print-guides" aria-hidden="true" />}
           <div className="guide vertical" />
           <div className="guide horizontal" />
         </>

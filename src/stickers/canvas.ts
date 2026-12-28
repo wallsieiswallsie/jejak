@@ -1,3 +1,4 @@
+import { flood } from './flood.ts';
 import { clamp } from '../shared/helpers.js';
 
 export type Mode = 'image' | 'draw' | 'text';
@@ -36,50 +37,12 @@ export function createStickerCanvas(output: HTMLCanvasElement) {
     const ctx = layers.image;
     const { x: left, y: top, w, h } = picture!;
     const frame = ctx.getImageData(0, 0, size, size);
-    const { data } = frame;
-    const seen = new Uint8Array(size * size);
-    const queue = new Int32Array(size * size);
-    const samples = [
+    flood(frame, tolerance, undefined, [
       [left + 2, top + 2],
       [left + w - 3, top + 2],
       [left + 2, top + h - 3],
       [left + w - 3, top + h - 3],
-    ]
-      .map(([x, y]) => {
-        const i =
-          (clamp(Math.floor(y), 0, size - 1) * size + clamp(Math.floor(x), 0, size - 1)) * 4;
-        return data.slice(i, i + 4);
-      })
-      .filter((c) => c[3] > 40);
-    let head = 0;
-    let tail = 0;
-    function enqueue(i: number) {
-      if (i < 0 || i >= size * size || seen[i]) return;
-      seen[i] = 1;
-      const n = i * 4;
-      const match =
-        data[n + 3] < 20 ||
-        samples.some(
-          (c) => Math.hypot(data[n] - c[0], data[n + 1] - c[1], data[n + 2] - c[2]) < tolerance,
-        );
-      if (!match) return;
-      data[n + 3] = 0;
-      queue[tail++] = i;
-    }
-    for (let i = 0; i < size; i++) {
-      enqueue(i);
-      enqueue((size - 1) * size + i);
-      enqueue(i * size);
-      enqueue(i * size + size - 1);
-    }
-    while (head < tail) {
-      const i = queue[head++];
-      const x = i % size;
-      if (x > 0) enqueue(i - 1);
-      if (x < size - 1) enqueue(i + 1);
-      enqueue(i - size);
-      enqueue(i + size);
-    }
+    ]);
     ctx.putImageData(frame, 0, 0);
   }
 

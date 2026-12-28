@@ -31,6 +31,8 @@ export const session = {
   paperScope: 'journal',
   inlineEdit: false,
   editorSingle: false,
+  fullSpread: false,
+  guides: false,
   resizeFrame: 0,
   readerLogicalLeaf: 0,
   clipboard: [] as Item[],

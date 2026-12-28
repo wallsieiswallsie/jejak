@@ -11,7 +11,7 @@ test('Cadangan v2, v3 dan v4 dapat diekspor ulang. Versi asing dan referensi rus
     const restored = importBackup(JSON.stringify({ version, state }));
     assert.deepEqual(JSON.parse(exportBackup(restored)), { version: 4, state });
   }
-  assert.throws(() => importBackup(JSON.stringify({ version: 5, state })));
+  assert.throws(() => importBackup(JSON.stringify({ version: 6, state })));
   // Arsip lama tanpa koleksi perjalanan dipulihkan dengan koleksi kosong.
   const { places, visits, tracks, ...old } = state;
   assert.deepEqual([places, visits, tracks], [[], [], []]);

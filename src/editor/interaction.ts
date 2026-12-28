@@ -23,7 +23,7 @@ export function selectItem(id: ID, { toggle = false } = {}) {
     ids = old;
   }
   setSelection(ids);
-  if (session.pageTarget !== it.page) {
+  if (it.scope !== 'spread' && session.pageTarget !== it.page) {
     session.pageTarget = it.page;
     void save();
   }

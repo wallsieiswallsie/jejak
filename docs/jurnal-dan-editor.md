@@ -71,6 +71,10 @@ Contoh PATCH setelah membuat jurnal
 
 **Kirim seluruh array `items` saat menyimpan objek.** Urutan dari belakang ke depan menentukan `layer` dalam satu spread. Sertakan kedua halaman dan objek tersembunyi atau terkunci. Susun ulang array untuk memindahkan layer. Objek yang dihilangkan dari array akan dihapus. `[]` mengosongkan spread. Jika hanya mengubah judul atau posisi, lewatkan properti `items` agar objek tetap utuh.
 
+### Studio editorial
+
+Lihat [kontrak cakupan, art dan relasi objek](studio-editorial.md#kontrak-data-dan-api). Atribut opsional tersebut turut dikirim pada PATCH dan dibaca melalui daftar izin style. ID media tetap berada di kolom item yang sama.
+
 ### Bentuk objek editor
 
 Gunakan bentuk datar dari `src/model/items.js`. `id` objek adalah string publik buatan editor, unik per spread dan dipetakan ke `journal_items.public_id`. Pertahankan nilainya untuk perubahan objek yang sama. ID dibatasi 255 unit UTF-16 tanpa garis miring atau karakter kontrol. Semua objek memerlukan `type`, `page`, koordinat relatif `x`, `y` dan lebar positif `w`. Tinggi `h` opsional dan positif bila diisi. Jika kosong, editor menghitung tinggi dari isi atau rasio. Rotasi `rot` dalam derajat antara −360 dan 360, bawaan 0. `hidden` dan `locked` berupa boolean dengan bawaan false. `color`, `opacity` (0–100) dan ID `group` opsional.

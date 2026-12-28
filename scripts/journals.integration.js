@@ -72,6 +72,18 @@ export async function checkJournals(
       id: 'b',
       type: 'photo',
       photo: photo.public_id,
+      scope: 'spread',
+      art: {
+        points: [
+          [0, 0],
+          [100, 0],
+          [100, 95],
+          [0, 100],
+        ],
+        saturation: -20,
+        glyph: 'A',
+        band: true,
+      },
       caption: 'Sore',
       frame: 'film',
       photoRatio: 1.35,
@@ -118,6 +130,8 @@ export async function checkJournals(
     assert.equal(rows.length, 7);
     assert.ok(rows[1].photo_id && rows[5].sticker_id);
     assert.equal(rows[1].style.cropX, 4);
+    assert.equal(rows[1].style.scope, 'spread');
+    assert.deepEqual(rows[1].style.art, items[1].art);
     assert.equal(rows[1].style.photo, undefined);
     assert.equal(rows[5].style.stickerId, undefined);
   });

@@ -1,3 +1,4 @@
+import { onLeaf } from '../model/editorial.js';
 import type { ID } from '../model/archive.ts';
 import { action, heightPct } from './actions.ts';
 import { renderPanel } from './inspector.ts';
@@ -12,7 +13,26 @@ import { render } from '../ui/render.ts';
 
 export function inlineText(id: ID) {
   const it = spread().items.find((x) => x.id === id);
-  if (!it || it.locked || !('text' in it)) return;
+  if (!it || it.locked) return;
+  if (it.type === 'photo') {
+    action('cropPhoto');
+    requestAnimationFrame(() => {
+      const tools = document.querySelector<HTMLDetailsElement>('#panel .crop-tools');
+      if (tools) {
+        tools.open = true;
+        tools.scrollIntoView({ block: 'nearest' });
+      }
+    });
+    return;
+  }
+  if (!('text' in it)) return;
+  if (it.art || it.scope === 'spread') {
+    action('openEdit');
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLTextAreaElement>('#panel textarea[data-field=text]')?.focus(),
+    );
+    return;
+  }
   selectOnly(it);
   session.panel = 'element';
   syncSelection();
@@ -110,7 +130,7 @@ export function editorKey(ev: KeyboardEvent) {
     ev.preventDefault();
     setSelection(
       spread()
-        .items.filter((x) => x.page === session.pageTarget && !x.hidden)
+        .items.filter((x) => onLeaf(x, session.pageTarget) && !x.hidden)
         .map((x) => x.id),
     );
     render();

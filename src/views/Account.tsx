@@ -165,7 +165,7 @@ function Migration({ hidden }: { hidden: boolean }) {
           className="btn outlined full"
           onClick={() => file.current?.click()}
         >
-          Pilih cadangan JSON versi 2, 3 atau 4
+          Pilih cadangan JSON versi 2, 3, 4 atau 5
         </button>
         <input
           type="file"

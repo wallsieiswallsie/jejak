@@ -75,11 +75,11 @@ export function setPaper(property: 'paper' | 'pageColor', value: string) {
 }
 
 export function heightPct(it: Item) {
-  const el = document.querySelector<HTMLElement>(
-    '#book .item[data-item="' + CSS.escape(it.id) + '"]',
-  );
+  const el = Array.from(
+    document.querySelectorAll<HTMLElement>('#book .item[data-item="' + CSS.escape(it.id) + '"]'),
+  ).find((n) => n.offsetHeight);
   const page = el?.closest<HTMLElement>('.page');
-  return el && page ? (el.offsetHeight / page.offsetHeight) * 100 : 20;
+  return el && page?.offsetHeight ? (el.offsetHeight / page.offsetHeight) * 100 : 20;
 }
 
 function alignSelected(action: string) {
@@ -88,7 +88,9 @@ function alignSelected(action: string) {
   const heights = new Map(list.map((it) => [it.id, heightPct(it)]));
   const height = (it: Item) => heights.get(it.id) ?? 20;
   change(() => {
-    const byPage = [0, 1].map((p) => list.filter((x) => x.page === p)).filter((x) => x.length);
+    const byPage = [0, 1, 2]
+      .map((p) => list.filter((x) => (x.scope === 'spread' ? 2 : x.page) === p))
+      .filter((x) => x.length);
     for (const group of byPage) {
       const minX = Math.min(...group.map((x) => x.x)),
         maxX = Math.max(...group.map((x) => x.x + x.w)),
@@ -159,8 +161,8 @@ function reorder(name: string, editable: Item[]) {
       spread().items = [...chosen, ...rest];
       return;
     }
-    for (const page of [0, 1]) {
-      const slots = items.flatMap((x, i) => (x.page === page ? [i] : []));
+    for (const page of items.some((x) => x.scope === 'spread') ? [-1] : [0, 1]) {
+      const slots = items.flatMap((x, i) => (page === -1 || x.page === page ? [i] : []));
       const rows = slots.map((i) => items[i]);
       const swap = (a: number, b: number) => {
         if (ids.has(rows[a].id) && !ids.has(rows[b].id)) [rows[a], rows[b]] = [rows[b], rows[a]];
@@ -306,7 +308,7 @@ export function action(name: string) {
     return;
   }
   if (name === 'group' && editable.length > 1) {
-    if (new Set(editable.map((x) => x.page)).size > 1) {
+    if (new Set(editable.map((x) => (x.scope === 'spread' ? 2 : x.page))).size > 1) {
       notify('Grup harus berada di halaman yang sama.');
       return;
     }

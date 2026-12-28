@@ -1,7 +1,8 @@
+import { rescope } from '../model/editorial.js';
 import type { DragEvent, FormEvent, MouseEvent } from 'react';
-import { renderSidebar } from '../journal/sidebar.ts';
+
 import type { ID, Item, Side } from '../model/archive.ts';
-import { change, checkpoint } from '../model/history.ts';
+import { change } from '../model/history.ts';
 import { journal, spread, stickerAsset } from '../model/queries.ts';
 import { gallery, session } from '../model/session.ts';
 import { activeDestination, clearPhotoIntent } from '../photos/destination.ts';
@@ -60,9 +61,15 @@ function choose(field: string, value: string) {
   const group = editableSelection();
   if (!group.length) return;
   change(() => {
+    if (field === 'photoRatio') for (const it of group) delete it.h;
     if (field === 'itemPage') {
+      if (value === 'spread') {
+        for (const it of group) rescope(it, value);
+        session.fullSpread = true;
+        return;
+      }
       session.pageTarget = Number(value) as Side;
-      for (const it of group) it.page = session.pageTarget;
+      for (const it of group) rescope(it, session.pageTarget);
     } else
       for (const it of group)
         Object.assign(it, { [field]: field === 'photoRatio' ? Number(value) : value });
@@ -137,7 +144,7 @@ export function editorClick(event: MouseEvent) {
 }
 
 // Satu gerakan penggeser hanya membuat satu titik urungkan dan satu penyimpanan.
-let sliding = false;
+let sliding: { original: Item; draft: Item; control: Control; frame: number } | null = null;
 const percent = ['opacity', 'cropX', 'cropY', 'photoZoom'];
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -145,13 +152,16 @@ export function editorInput(event: FormEvent) {
   const { value, dataset } = event.target as Control;
   const it = editableSelection()[0];
   if (!dataset.range || !it) return;
-  if (!sliding) {
-    checkpoint();
-    sliding = true;
-  }
+  if (!sliding)
+    sliding = { original: it, draft: { ...it }, control: event.target as Control, frame: 0 };
   const n = Number(value);
-  if (Number.isFinite(n)) updateItemValue(it, dataset.range, n);
-  renderBook();
+  if (Number.isFinite(n)) updateItemValue(sliding.draft, dataset.range, n);
+  if (!sliding.frame)
+    sliding.frame = requestAnimationFrame(() => {
+      if (!sliding) return;
+      sliding.frame = 0;
+      renderBook(sliding.draft);
+    });
   rangeText.publish({
     field: dataset.range,
     text: Math.round(n * 10) / 10 + (percent.includes(dataset.range) ? '%' : ''),
@@ -159,9 +169,21 @@ export function editorInput(event: FormEvent) {
 }
 export function endSlide() {
   if (!sliding) return;
-  sliding = false;
-  void save();
-  renderSidebar();
+  const { original, draft, frame } = sliding;
+  sliding = null;
+  cancelAnimationFrame(frame);
+  if (spread().items.includes(original) && JSON.stringify(draft) !== JSON.stringify(original))
+    change(() => Object.assign(original, draft));
+  else renderBook();
+}
+export function cancelSlide(e: Event) {
+  if (!sliding || (e instanceof KeyboardEvent && e.key !== 'Escape')) return;
+  const { control, frame } = sliding;
+  sliding = null;
+  cancelAnimationFrame(frame);
+  if (control instanceof HTMLInputElement) control.value = control.defaultValue;
+  renderBook();
+  renderPanel();
 }
 // Dipanggil saat nilai selesai diubah, bukan pada setiap ketukan.
 export function commitField(control: Control) {
@@ -177,13 +199,7 @@ export function commitField(control: Control) {
     change(() => Object.assign(it, { [dataset.field!]: value }));
   if (dataset.number && Number.isFinite(Number(value)))
     change(() => updateItemValue(it, dataset.number!, Number(value)));
-  if (dataset.range) {
-    sliding = false;
-    void save();
-    renderSidebar();
-    renderContext();
-    renderPanel();
-  }
+  if (dataset.range) endSlide();
 }
 export function setFont(id: string) {
   const it = editableSelection()[0];
@@ -212,7 +228,7 @@ export const layerDrag = {
       change(() => {
         const { items } = spread();
         items.splice(items.indexOf(source), 1);
-        source.page = target.page;
+        if (source.scope !== 'spread' && target.scope !== 'spread') source.page = target.page;
         items.splice(items.indexOf(target) + 1, 0, source);
         setSelection([source.id]);
       });

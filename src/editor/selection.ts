@@ -36,6 +36,9 @@ export const editableSelection = () => getSelected().filter((it) => !it.locked);
 export function itemLabel(it: Item) {
   if (it.type === 'photo') return photo(it.photo)?.name || 'Foto';
   if (it.type === 'customSticker') return stickerAsset(it.stickerId)?.name || 'Stiker pribadi';
+  if (it.type === 'shape' && it.art?.route) return 'Diagram perjalanan';
+  if (it.type === 'shape' && it.art?.slot) return 'Bingkai kosong ' + (it.art.glyph || '');
+  if (it.type === 'shape' && it.art?.open) return it.art.arrow ? 'Panah' : 'Garis anotasi';
   if (it.type === 'shape') return 'Bentuk ' + (it.shape || 'kotak');
   if (it.type === 'tape') return 'Selotip';
   return String(it.text || it.type)

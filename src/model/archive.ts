@@ -8,7 +8,84 @@ export interface Transform {
   rot?: number;
   page: Side;
 }
+export type Point = [number, number];
+export interface Art {
+  handles?: ([Point, Point] | null)[];
+  relief?: string;
+  gapLeft?: number;
+  gapRight?: number;
+  gapTop?: number;
+  gapBottom?: number;
+  points?: Point[];
+  second?: Point[];
+  quad?: Point[];
+  op?: string;
+  smooth?: boolean;
+  open?: boolean;
+  invert?: boolean;
+  dashed?: boolean;
+  arrow?: boolean;
+  band?: boolean;
+  glyph?: string;
+  face?: string;
+  angle?: number;
+  feather?: number;
+  expand?: number;
+  edge?: string;
+  outline?: number;
+  mode?: string;
+  pad?: number;
+  indent?: number;
+  paragraph?: number;
+  columns?: string;
+  reverse?: boolean;
+  offset?: number;
+  baseline?: number;
+  drop?: boolean;
+  gradient?: string;
+  wrap?: string;
+  gap?: number;
+  target?: ID;
+  anchor?: Point;
+  next?: ID;
+  material?: string;
+  scale?: number;
+  strength?: number;
+  shadow?: number;
+  fold?: number;
+  blend?: string;
+  brightness?: number;
+  contrast?: number;
+  exposure?: number;
+  saturation?: number;
+  temperature?: number;
+  tint?: number;
+  highlights?: number;
+  shadows?: number;
+  sharp?: number;
+  grain?: number;
+  blur?: number;
+  vignette?: number;
+  duo?: string;
+  route?: string;
+  from?: string;
+  to?: string;
+  zoom?: number;
+  place?: string;
+  auto?: string;
+  slot?: boolean;
+  strokes?: [boolean, number, Point[]][];
+  pins?: boolean;
+  paperFill?: string;
+  startY?: number;
+  wand?: Point;
+  tolerance?: number;
+  edges?: boolean;
+}
 interface Design extends Transform {
+  scope?: 'page' | 'spread';
+  art?: Art;
+  h?: number;
   id: ID;
   group?: ID;
   locked?: boolean;
@@ -134,6 +211,9 @@ export interface Archive {
 }
 // Potret satu halaman untuk komponen. Mutasi model sesudahnya tidak mengubah isinya.
 export interface Layer {
+  original?: Item;
+  peers?: Item[];
+  trip?: { pins?: (Photo | undefined)[]; route: Point[][]; labels: string[]; value?: string };
   item: Item;
   photo?: Photo;
   sticker?: Sticker;

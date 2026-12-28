@@ -3,7 +3,7 @@ import { renderPanel } from './inspector.ts';
 import { selectItem, syncSelection } from './interaction.ts';
 import { editableSelection, getSelected, setSelection } from './selection.ts';
 import { renderContext } from './toolbar.ts';
-import { checkpoint } from '../model/history.ts';
+import { change } from '../model/history.ts';
 import { spread } from '../model/queries.ts';
 import { session } from '../model/session.ts';
 import { clearPhotoIntent } from '../photos/destination.ts';
@@ -30,7 +30,7 @@ function pageBounds(page) {
 function endDrag(ev) {
   if (!drag || ev.pointerId !== drag.pointer) return;
   if (drag.moved) {
-    if (drag.mode === 'move' && ev.type === 'pointerup') {
+    if (!drag.wide && drag.mode === 'move' && ev.type === 'pointerup') {
       const dest = 1 - drag.anchorPage,
         dr = pageBounds(dest);
       if (
@@ -43,7 +43,7 @@ function endDrag(ev) {
         const offsetX = ((ev.clientX - dr.left) / dr.width) * 100 - (drag.maxX - drag.minX) / 2,
           offsetY = ((ev.clientY - dr.top) / dr.height) * 100 - (drag.maxY - drag.minY) / 2;
         drag.entries.forEach((before) => {
-          const it = spread().items.find((it) => it.id === before.id);
+          const it = before.draft;
           if (it) {
             it.page = dest;
             it.x = round(clamp(before.x - drag.minX + offsetX, 0, 100 - it.w));
@@ -55,8 +55,14 @@ function endDrag(ev) {
         session.pageTarget = dest;
       }
     }
-    save();
-    render();
+    const entries = drag.entries;
+    drag = null;
+    if (ev.type === 'pointerup')
+      change(() => {
+        for (const { original, draft } of entries)
+          if (spread().items.includes(original)) Object.assign(original, draft);
+      });
+    else render();
   }
   clearGuides();
   drag = null;
@@ -87,6 +93,8 @@ export function bindEditorDrag(book) {
     if (ev.button !== undefined && ev.button !== 0) return;
     const it = spread().items.find((x) => x.id === el.dataset.item);
     if (!it) return;
+    if (it.scope === 'spread' && session.pageTarget !== Number(pageEl.dataset.page))
+      session.pageTarget = Number(pageEl.dataset.page);
     const alreadySelected = getSelected().some((x) => x.id === it.id);
     if (ev.pointerType === 'touch' && !alreadySelected && !handle) {
       selectItem(it.id, {
@@ -100,11 +108,23 @@ export function bindEditorDrag(book) {
       toggle: !handle && (ev.shiftKey || session.multiMode),
     });
     if (!getSelected().some((x) => x.id === it.id) || it.locked) return;
-    const list = editableSelection().filter((x) => x.page === it.page),
-      r = pageEl.getBoundingClientRect();
+    const wide = it.scope === 'spread',
+      list = editableSelection().filter((x) =>
+        wide ? x.scope === 'spread' : x.scope !== 'spread' && x.page === it.page,
+      );
+    const box = pageEl.getBoundingClientRect(),
+      r = wide
+        ? {
+            width: box.width * 2,
+            height: box.height,
+            top: box.top,
+            left: box.left - Number(pageEl.dataset.page) * box.width,
+          }
+        : box;
     if (!list.length) return;
     const entries = list.map((x) => {
-      const node = queryAll('#book .item').find((n) => n.dataset.item === x.id);
+      const nodes = queryAll('#book .item').filter((n) => n.dataset.item === x.id),
+        node = nodes.find((n) => n.closest('.page') === pageEl) || nodes[0];
       return {
         id: x.id,
         x: x.x,
@@ -114,6 +134,9 @@ export function bindEditorDrag(book) {
         size: x.size || 7,
         height: node ? (node.offsetHeight / r.height) * 100 : 20,
         el: node,
+        nodes,
+        original: x,
+        draft: { ...x },
       };
     });
     const minX = Math.min(...entries.map((x) => x.x)),
@@ -130,6 +153,7 @@ export function bindEditorDrag(book) {
           ? targetRect.top + targetRect.height / 2
           : r.top + ((minY + maxY) / 2 / 100) * r.height;
     drag = {
+      wide,
       pointer: ev.pointerId,
       mode: handle?.dataset.handle || 'move',
       startX: ev.clientX,
@@ -150,21 +174,22 @@ export function bindEditorDrag(book) {
     // Keep click and double-click targeted at the item, including inline text.
     el.setPointerCapture(ev.pointerId);
   });
-  on('pointermove', (ev) => {
+  let frame = 0,
+    pending;
+  function update(ev) {
     if (!drag || ev.pointerId !== drag.pointer) return;
     const dx = ev.clientX - drag.startX,
       dy = ev.clientY - drag.startY,
       r = drag.rect;
     if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 3) return;
     if (!drag.moved) {
-      checkpoint();
       drag.moved = true;
     }
     const anchor = drag.entries.find((x) => x.id === drag.anchor),
       items = drag.entries
         .map((x) => ({
           before: x,
-          it: spread().items.find((it) => it.id === x.id),
+          it: x.draft,
         }))
         .filter((x) => x.it);
     clearGuides();
@@ -176,10 +201,17 @@ export function bindEditorDrag(book) {
       if (!ev.altKey) {
         const pageEl = anchor.el?.closest('.page'),
           ids = new Set(drag.entries.map((x) => x.id)),
-          xs = [0, 50, 100],
+          xs = session.guides ? [0, 5, 25, 50, 75, 95, 100] : [0, 50, 100],
           ys = [0, 50, 100];
         spread()
-          .items.filter((x) => x.page === drag.anchorPage && !x.hidden && !ids.has(x.id))
+          .items.filter(
+            (x) =>
+              (drag.wide
+                ? x.scope === 'spread'
+                : x.page === drag.anchorPage && x.scope !== 'spread') &&
+              !x.hidden &&
+              !ids.has(x.id),
+          )
           .forEach((x) => {
             const h = heightPct(x);
             xs.push(x.x, x.x + x.w / 2, x.x + x.w);
@@ -204,7 +236,8 @@ export function bindEditorDrag(book) {
           px = clamp(px + sx.delta, -drag.minX, 100 - drag.maxX);
           const g = pageEl?.querySelector('.guide.vertical');
           if (g) {
-            g.style.left = sx.pos + '%';
+            g.style.left =
+              (drag.wide ? sx.pos * 2 - 100 * Number(pageEl.dataset.page) : sx.pos) + '%';
             g.classList.add('visible');
           }
         }
@@ -270,19 +303,47 @@ export function bindEditorDrag(book) {
       });
     }
     items.forEach(({ before, it }) => {
-      if (before.el) {
-        before.el.style.setProperty('--x', it.x + '%');
-        before.el.style.setProperty('--y', it.y + '%');
-        before.el.style.setProperty('--w', it.w + '%');
-        before.el.style.setProperty('--rot', (it.rot || 0) + 'deg');
-        before.el.style.setProperty('--font', it.size || 7);
+      for (const node of before.nodes) {
+        const side = Number(node.closest('.page').dataset.page);
+        node.style.setProperty('--x', (drag.wide ? it.x * 2 - side * 100 : it.x) + '%');
+        node.style.setProperty('--y', it.y + '%');
+        node.style.setProperty('--w', (drag.wide ? it.w * 2 : it.w) + '%');
+        node.style.setProperty('--rot', (it.rot || 0) + 'deg');
+        node.style.setProperty('--font', it.size || 7);
       }
     });
+  }
+  function flush() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    if (pending) update(pending);
+    pending = null;
+  }
+  on('pointermove', (e) => {
+    if (e.pointerId !== drag?.pointer) return;
+    pending = e;
+    if (!frame) frame = requestAnimationFrame(flush);
   });
-  on('pointerup', endDrag);
-  on('pointercancel', endDrag);
-  on('lostpointercapture', endDrag);
+  function finish(e) {
+    if (e.pointerId !== drag?.pointer) return;
+    flush();
+    endDrag(e);
+  }
+  on('pointerup', finish);
+  on('pointercancel', finish);
+  on('lostpointercapture', finish);
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape' && drag) {
+        e.stopImmediatePropagation();
+        finish({ pointerId: drag.pointer, type: 'cancel' });
+      }
+    },
+    { capture: true, signal: abort.signal },
+  );
   return () => {
+    cancelAnimationFrame(frame);
     abort.abort();
     drag = null;
   };

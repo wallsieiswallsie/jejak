@@ -1,4 +1,5 @@
 import { backupLocation } from '../app/signal.ts';
+import { validArt, validLinks } from '../model/editorial.js';
 import { basicState } from '../model/core.js';
 import { copyJourney } from '../model/journey.js';
 import { removals } from '../model/removals.js';
@@ -91,7 +92,7 @@ export async function start(render, account) {
     store = account.store;
     savedLabel = 'Tersimpan di akun';
     backupLocation.publish(
-      'Cadangan versi 4 menyertakan gambar, jurnal, album, stiker dan riwayat lokasi di Linimasa. Pulihkan di pratinjau, arsip lokal atau akun kosong. Migrasi tidak dapat menimpa akun ini.',
+      'Cadangan versi 4 atau 5 (Studio editorial) menyertakan gambar, jurnal, album, stiker dan riwayat lokasi di Linimasa. Pulihkan di pratinjau, arsip lokal atau akun kosong. Migrasi tidak dapat menimpa akun ini.',
     );
     session.state = account.state;
     session.pageTarget = session.state.leafSide === 1 ? 1 : 0;
@@ -118,7 +119,17 @@ export async function start(render, account) {
     if (state == null) {
       empty = true;
     } else {
-      if (!basicState(state)) throw new Error('Arsip tidak valid.');
+      if (
+        !basicState(state) ||
+        state.journals.some((j) =>
+          j.spreads.some(
+            (sp) =>
+              !validLinks(sp.items) ||
+              sp.items.some((i) => i.art !== undefined && !validArt(i.art)),
+          ),
+        )
+      )
+        throw new Error('Arsip tidak valid.');
       // Arsip lama belum punya koleksi perjalanan.
       session.state = { ...state, ...copyJourney(state) };
       session.state.spread = Math.max(0, Math.min(state.spread || 0, journal().spreads.length - 1));

@@ -1,3 +1,4 @@
+import { Studio } from './Studio.tsx';
 import { Fragment, useEffect } from 'react';
 import { commitOn } from '../shared/commit.ts';
 import {
@@ -5,6 +6,7 @@ import {
   editorClick,
   editorInput,
   endSlide,
+  cancelSlide,
   layerDrag,
   uploadToJournal,
 } from './commands.ts';
@@ -125,7 +127,11 @@ function Assets({ state: s }: { state: Panel }) {
         <Section title="Foto kenangan">
           <p>
             {s.replacing
-              ? 'Pilih foto pengganti atau batalkan.'
+              ? 'Pilih pengganti untuk ' +
+                (s.selected[0]?.label || 'bingkai') +
+                ' di halaman ' +
+                s.page +
+                '.'
               : 'Tambahkan ke halaman ' + s.page + '.'}
           </p>
           <Sides page={s.pageTarget} />
@@ -149,7 +155,13 @@ function Assets({ state: s }: { state: Panel }) {
             <Section key={String(demo)} title={demo ? 'Foto contoh' : 'Foto saya'}>
               <div className="photo-grid">
                 {photos.map((p) => (
-                  <button key={p.id} className="picker-item" data-pick-photo={p.id}>
+                  <button
+                    key={p.id}
+                    draggable
+                    onDragStart={(e) => e.dataTransfer.setData('application/jejak-photo', p.id)}
+                    className="picker-item"
+                    data-pick-photo={p.id}
+                  >
                     <PhotoArt photo={p} thumb />
                     <span>{p.name}</span>
                   </button>
@@ -204,12 +216,12 @@ function Layers({ state: s }: { state: Panel }) {
     <Section title="Urutan objek">
       <p>Seret baris untuk mengubah urutan. Lapisan teratas berada paling depan.</p>
       <Actions values={ordering} />
-      {['kiri', 'kanan'].map((name, i) => (
+      {['kiri', 'kanan', 'ganda'].map((name, i) => (
         <Fragment key={name}>
           <div className="layer-page-title">Halaman {name}</div>
           <div className="layer-list">
             {s.layers
-              .filter((x) => x.item.page === i)
+              .filter((x) => (x.item.scope === 'spread' ? 2 : x.item.page) === i)
               .map(({ item: it, label, selected }) => (
                 <div
                   key={it.id}
@@ -359,7 +371,13 @@ export function Inspector() {
   useEffect(() => {
     // Penggeser dapat dilepas di luar panel.
     document.addEventListener('pointerup', endSlide);
-    return () => document.removeEventListener('pointerup', endSlide);
+    document.addEventListener('pointercancel', cancelSlide);
+    document.addEventListener('keydown', cancelSlide, true);
+    return () => {
+      document.removeEventListener('pointerup', endSlide);
+      document.removeEventListener('pointercancel', cancelSlide);
+      document.removeEventListener('keydown', cancelSlide, true);
+    };
   }, []);
   return (
     <>
@@ -382,7 +400,8 @@ export function Inspector() {
         ))}
       </div>
       <div id="panel" ref={commit} onClick={editorClick} onInput={editorInput}>
-        {s && (
+        {s && <Studio s={s} />}
+        {s && s.panel !== 'studio' && (
           <Fragment key={s.revision}>
             {s.panel === 'style' ? (
               <Design state={s} />
